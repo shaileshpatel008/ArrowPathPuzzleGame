@@ -22,6 +22,63 @@ abstract final class GameSheets {
 
   static Future<void> pause(GameController c) =>
       AppSheet.show<void>(_PauseSheet(c: c));
+
+  static Future<void> timeUp(GameController c) =>
+      AppSheet.show<void>(_TimeUpSheet(c: c), dismissible: false);
+}
+
+class _TimeUpSheet extends StatelessWidget {
+  const _TimeUpSheet({required this.c});
+
+  final GameController c;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Icon(Icons.timer_off_rounded, size: 40, color: p.danger),
+        const SizedBox(height: 10),
+        Text(
+          'time_up_title'.tr,
+          textAlign: TextAlign.center,
+          style: context.text.headlineSmall,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'cleared_x_of_y'.trParams({
+            'n': '${c.cleared}',
+            'total': '${c.total}',
+          }),
+          textAlign: TextAlign.center,
+          style: context.text.bodyMedium,
+        ),
+        const SizedBox(height: 14),
+        AppProgressBar(value: c.cleared / c.total, height: 10),
+        const SizedBox(height: 16),
+        AppButton(
+          label: 'try_again'.tr,
+          icon: Icons.restart_alt_rounded,
+          onTap: () {
+            Get.back<void>();
+            c.restart();
+          },
+        ),
+        const SizedBox(height: 6),
+        TextButton(
+          onPressed: () {
+            Get.back<void>();
+            c.exitToLevels();
+          },
+          child: Text(
+            'back_home'.tr,
+            style: TextStyle(color: p.muted, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _OutOfHeartsSheet extends StatelessWidget {
@@ -319,6 +376,11 @@ class _PauseSheet extends StatelessWidget {
                   label: 'music'.tr,
                   value: s.music.value,
                   onChanged: (v) => s.music.value = v,
+                ),
+                _QuickToggle(
+                  label: 'aim_mode'.tr,
+                  value: c.aim.value,
+                  onChanged: (_) => c.toggleAim(),
                 ),
                 _QuickToggle(
                   label: 'vibration'.tr,

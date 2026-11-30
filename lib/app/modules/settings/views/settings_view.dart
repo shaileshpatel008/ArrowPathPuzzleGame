@@ -26,15 +26,24 @@ class SettingsView extends GetView<SettingsController> {
           children: [
             SizedBox(
               height: 48,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'tab_settings'.tr,
-                    style: context.text.headlineSmall,
+              child: Row(
+                children: [
+                  if (Navigator.of(context).canPop()) ...[
+                    CircleIconButton(
+                      icon: Icons.chevron_left_rounded,
+                      onTap: Get.back<void>,
+                      semanticLabel: 'back'.tr,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'tab_settings'.tr,
+                      style: context.text.headlineSmall,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
             SectionLabel(
@@ -48,6 +57,12 @@ class SettingsView extends GetView<SettingsController> {
                   sub: 'aim_default_sub'.tr,
                   value: s.aimByDefault.value,
                   onChanged: (v) => s.aimByDefault.value = v,
+                ),
+                _ToggleRow(
+                  label: 'colour_by_direction'.tr,
+                  sub: 'colour_by_direction_sub'.tr,
+                  value: s.colourByDirection.value,
+                  onChanged: (v) => s.colourByDirection.value = v,
                 ),
                 _ToggleRow(
                   label: 'sound_effects'.tr,

@@ -3,107 +3,162 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 import '../../../config/app_config.dart';
+import '../../../core/widgets/feedback.dart';
 import '../../../data/game/level_catalog.dart';
+import '../../../data/game/shape_library.dart';
 import '../../../data/models/level_result.dart';
 import '../../../data/services/ads_service.dart';
 import '../../../data/services/audio_service.dart';
 import '../../../data/services/platform_service.dart';
+import '../../../data/services/player_stats_service.dart';
 import '../../../data/services/progress_service.dart';
 import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
 import '../../shell/controllers/shell_controller.dart';
+import '../views/share_card.dart';
 
 class ResultController extends GetxController {
   final AdsService _ads = Get.find();
   final AudioService _audio = Get.find();
-  final ProgressService _progress = Get.find();
+  final ProgressService progress = Get.find();
   final WalletService _wallet = Get.find();
   final PlatformService _platform = Get.find();
+  final PlayerStatsService stats = Get.find();
 
   late final LevelResult result;
+  late final ShapeDef shape;
   bool _leaving = false;
 
   @override
   void onInit() {
     super.onInit();
     result = Get.arguments as LevelResult;
+    shape = result.args.shape;
   }
 
   @override
   void onReady() {
     super.onReady();
-    // Star "pings" timed with the star animations in the view.
     for (var i = 0; i < result.stars; i++) {
       Future<void>.delayed(
-        Duration(milliseconds: 520 + i * 220),
+        Duration(milliseconds: 1100 + i * 200),
         () => _audio.play(Sfx.star),
       );
     }
+    for (final a in result.outcome.unlocked) {
+      Future<void>.delayed(const Duration(milliseconds: 1600), () {
+        AppToast.show(
+          'achievement_toast'.trParams({'name': a.titleKey.tr}),
+          tone: ToastTone.good,
+        );
+      });
+    }
     if (result.args.mode == GameMode.campaign &&
-        _progress.shouldAskForReview(result.args.level)) {
+        progress.shouldAskForReview(result.args.level)) {
       Future<void>.delayed(
-        const Duration(milliseconds: 1800),
+        const Duration(milliseconds: 2200),
         _platform.requestReview,
       );
     }
   }
 
-  bool get isDaily => result.args.mode == GameMode.daily;
-  bool get hasNext => !isDaily && result.args.level < LevelCatalog.totalLevels;
+  GameMode get mode => result.args.mode;
+  bool get collects => result.args.collects;
+  GameArgs? get nextArgs => result.args.next;
 
-  String get headline {
-    if (isDaily) return 'daily_solved'.tr;
-    if (result.perfect) return 'perfect_clear'.tr;
-    return result.stars >= 2 ? 'great_job'.tr : 'level_cleared'.tr;
-  }
+  String get topLabel => switch (mode) {
+    GameMode.campaign => 'level_n_cleared'.trParams({
+      'n': '${result.args.level}',
+    }),
+    GameMode.daily => 'daily_challenge'.tr,
+    GameMode.endless => 'mode_endless'.tr,
+    GameMode.zen => 'mode_zen'.tr,
+    GameMode.timed => 'mode_timed'.tr,
+    GameMode.weekly => 'weekly_cup'.tr,
+    GameMode.event => 'event_label'.tr,
+  };
 
-  String get subline {
-    if (result.perfect) return 'no_crash_no_hint'.tr;
-    return 'crashes_n'.trParams({'n': '${result.crashes}'});
-  }
+  String get headline => switch (mode) {
+    GameMode.daily => 'daily_solved'.tr,
+    GameMode.weekly when result.cupTotal != null => 'cup_finished'.tr,
+    GameMode.weekly => 'cup_board_done'.trParams({
+      'n': '${result.args.index + 1}',
+      'total': '${LevelCatalog.weeklyBoards}',
+    }),
+    _ => 'shape_complete'.trParams({'shape': shape.nameKey.tr}),
+  };
 
-  String get time {
-    final s = result.duration.inSeconds;
+  String get time => fmt(result.duration);
+
+  static String fmt(Duration d) {
+    final s = d.inSeconds;
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
+  String get subline {
+    final base = 'result_line'.trParams({
+      'arrows': '${result.arrows}',
+      'crashes': '${result.crashes}',
+      'time': time,
+    });
+    if (result.cupTotal != null) {
+      return '$base\n${'cup_total'.trParams({'time': fmt(result.cupTotal!)})}';
+    }
+    if (mode == GameMode.daily) {
+      return '$base\n${'streak_days'.trParams({'n': '${result.streak}'})}';
+    }
+    return base;
+  }
+
+  String get primaryLabel => switch (mode) {
+    GameMode.campaign when nextArgs != null => 'next_shape'.tr,
+    GameMode.weekly when nextArgs != null => 'next_board'.tr,
+    GameMode.endless || GameMode.zen || GameMode.timed => 'next_board'.tr,
+    GameMode.event => 'view_album'.tr,
+    _ => 'back_home'.tr,
+  };
+
   Future<void> next() async {
-    if (_leaving) return;
-    _leaving = true;
+    if (!_begin()) return;
     await _beforeLeavingWin();
-    if (hasNext) {
-      await Get.offNamed<void>(
-        Routes.game,
-        arguments: GameArgs.campaign(result.args.level + 1),
-      );
+    final n = nextArgs;
+    if (mode == GameMode.event) {
+      await _toShell(ShellTab.album);
+    } else if (n != null) {
+      await Get.offNamed<void>(Routes.game, arguments: n);
     } else {
-      await _toShell(isDaily ? ShellTab.daily : ShellTab.levels);
+      await _toShell(ShellTab.home);
     }
   }
 
-  Future<void> replay() async {
-    if (_leaving) return;
-    _leaving = true;
+  Future<void> openAlbum() async {
+    if (!_begin()) return;
     await _beforeLeavingWin();
-    await Get.offNamed<void>(Routes.game, arguments: result.args);
+    await _toShell(ShellTab.album);
   }
 
-  Future<void> allLevels() async {
-    if (_leaving) return;
-    _leaving = true;
+  Future<void> close() async {
+    if (!_begin()) return;
     await _beforeLeavingWin();
-    await _toShell(isDaily ? ShellTab.daily : ShellTab.levels);
+    await _toShell(mode == GameMode.campaign ? ShellTab.levels : ShellTab.home);
+  }
+
+  Future<void> share() => ShareCardSheet.show(this);
+
+  bool _begin() {
+    if (_leaving) return false;
+    _leaving = true;
+    return true;
   }
 
   /// Natural break after a win: maybe the one-time Plus offer, otherwise
   /// maybe an interstitial (frequency-capped inside AdsService).
   Future<void> _beforeLeavingWin() async {
-    final level = result.args.level;
-    if (!isDaily &&
-        level >= AppConfig.plusOfferAfterLevel &&
-        !_progress.plusOfferShown.value &&
+    final level = progress.highestCleared.value;
+    if (level >= AppConfig.plusOfferAfterLevel &&
+        !progress.plusOfferShown.value &&
         !_wallet.isPlus.value) {
-      await _progress.markPlusOfferShown();
+      await progress.markPlusOfferShown();
       await Get.toNamed<void>(Routes.plus, arguments: 'offer');
       return;
     }

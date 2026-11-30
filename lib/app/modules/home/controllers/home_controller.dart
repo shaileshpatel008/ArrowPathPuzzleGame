@@ -4,8 +4,11 @@ import 'package:get/get.dart';
 
 import '../../../config/app_config.dart';
 import '../../../data/game/level_catalog.dart';
-import '../../../data/game/level_spec.dart';
+import '../../../data/game/puzzle.dart';
+import '../../../data/game/seasonal_event.dart';
+import '../../../data/game/shape_library.dart';
 import '../../../data/models/level_result.dart';
+import '../../../data/services/player_stats_service.dart';
 import '../../../data/services/progress_service.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../data/services/wallet_service.dart';
@@ -16,6 +19,7 @@ class HomeController extends GetxController {
   final ProgressService progress = Get.find();
   final WalletService wallet = Get.find();
   final SettingsService settings = Get.find();
+  final PlayerStatsService stats = Get.find();
 
   /// "6h 42m" until the daily puzzle resets (local midnight).
   final resetsIn = ''.obs;
@@ -36,13 +40,11 @@ class HomeController extends GetxController {
 
   int get nextLevel => progress.nextLevel;
   Chapter get chapter => LevelCatalog.chapterOf(nextLevel);
-  LevelSpec get nextSpec => LevelCatalog.level(nextLevel);
+  Puzzle get nextPuzzle => LevelCatalog.level(nextLevel);
+  ShapeDef get nextShape => LevelCatalog.shapeFor(nextLevel);
 
-  int get chapterCleared =>
-      (progress.highestCleared.value - chapter.firstLevel + 1).clamp(
-        0,
-        chapter.levelCount,
-      );
+  /// Album number the next shape would get ("Ready for shape #13?").
+  int get nextShapeNumber => stats.albumCount + 1;
 
   String get greetingKey {
     final h = DateTime.now().hour;
@@ -55,22 +57,49 @@ class HomeController extends GetxController {
       !wallet.isPlus.value &&
       progress.highestCleared.value >= AppConfig.freeLevelsWithoutAds;
 
+  SeasonalEvent? get liveEvent => SeasonalEvents.live(DateTime.now());
+
+  /// The latest three pictures for the album strip (newest first).
+  List<ShapeDef> get albumThumbs {
+    final ids = stats.s.album.toList().reversed.take(3);
+    final list = ids.map(ShapeLibrary.byId).toList();
+    for (final s in ShapeLibrary.classic) {
+      if (list.length >= 3) break;
+      if (!list.contains(s)) list.add(s);
+    }
+    return list;
+  }
+
   void play() =>
       Get.toNamed<void>(Routes.game, arguments: GameArgs.campaign(nextLevel));
 
   void playDaily() {
     if (progress.solvedToday) {
-      Get.find<ShellController>().select(ShellTab.daily);
+      openDaily();
     } else {
       Get.toNamed<void>(Routes.game, arguments: GameArgs.daily(DateTime.now()));
     }
   }
 
+  void playEndless() => Get.toNamed<void>(
+    Routes.game,
+    arguments: GameArgs.endless(stats.s.endlessNext),
+  );
+
+  void playZen() =>
+      Get.toNamed<void>(Routes.game, arguments: GameArgs.zen(stats.s.zenNext));
+
+  void playTimed() => Get.toNamed<void>(
+    Routes.game,
+    arguments: GameArgs.timed(stats.s.timedNext),
+  );
+
   void openStore() => Get.toNamed<void>(Routes.store);
   void openThemes() => Get.toNamed<void>(Routes.themes);
-  void openStats() => Get.toNamed<void>(Routes.stats);
   void openPlus() => Get.toNamed<void>(Routes.plus);
-  void openDaily() => Get.find<ShellController>().select(ShellTab.daily);
+  void openDaily() => Get.toNamed<void>(Routes.daily);
+  void openAlbum() => Get.find<ShellController>().select(ShellTab.album);
+  void openProfile() => Get.find<ShellController>().select(ShellTab.profile);
 
   @override
   void onClose() {

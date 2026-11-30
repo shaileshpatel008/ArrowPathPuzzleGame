@@ -7,7 +7,12 @@
 // Any layout overflow makes the run fail, so this doubles as a UI smoke test.
 
 import 'package:arrowpathpuzzle/app/core/constants/storage_keys.dart';
+import 'package:arrowpathpuzzle/app/core/utils/day.dart';
+import 'package:arrowpathpuzzle/app/data/game/board_logic.dart';
+import 'package:arrowpathpuzzle/app/data/game/shape_library.dart';
 import 'package:arrowpathpuzzle/app/data/models/level_result.dart';
+import 'package:arrowpathpuzzle/app/data/models/player_stats.dart';
+import 'package:arrowpathpuzzle/app/data/services/player_stats_service.dart';
 import 'package:arrowpathpuzzle/app/modules/game/controllers/game_controller.dart';
 import 'package:arrowpathpuzzle/app/modules/shell/controllers/shell_controller.dart';
 import 'package:arrowpathpuzzle/app/routes/app_routes.dart';
@@ -33,6 +38,50 @@ Future<void> settle(WidgetTester t, [int ms = 1600]) async {
   }
 }
 
+/// A mid-game player for v2: twelve pictures, brain stats, a cup run.
+void seedV2(MemoryStorage s) {
+  final st = PlayerStats();
+  st.album.addAll(ShapeLibrary.classic.take(12).map((e) => e.id));
+  st.album.add('diya');
+  st.achievements.addAll(['first_picture', 'flawless_10', 'week_streak']);
+  st
+    ..totalTaps = 940
+    ..totalSafe = 865
+    ..focusBest = 41
+    ..boards = 87
+    ..zenCleared = 9
+    ..timedWins = 4;
+  final week = Day.weekIndex(DateTime.now());
+  st.weeks[week] = WeekStats(
+    taps: 210,
+    safeTaps: 193,
+    playMs: 252000,
+    arrows: 140,
+    boards: 11,
+  );
+  st.weeks[week - 1] = WeekStats(
+    taps: 300,
+    safeTaps: 264,
+    playMs: 430000,
+    arrows: 200,
+    boards: 14,
+  );
+  st.cupFor(week)
+    ..board = 2
+    ..ms = 151000;
+  s.m[StorageKeys.player] = st.encode();
+  s.m[StorageKeys.highestCleared] = 86;
+  s.m[StorageKeys.stars] = {
+    for (var l = 1; l <= 86; l++) '$l': l % 6 == 0 ? 2 : 3,
+  };
+}
+
+Future<GameController> openGame(WidgetTester t, GameArgs args) async {
+  Get.toNamed<void>(Routes.game, arguments: args);
+  await settle(t);
+  return Get.find<GameController>();
+}
+
 final shots = <Shot>[
   (
     name: '01_splash',
@@ -52,164 +101,184 @@ final shots = <Shot>[
     name: '03_home',
     route: Routes.shell,
     skin: 'daylight',
-    tweak: null,
+    tweak: seedV2,
     act: null,
   ),
   (
-    name: '04_levels',
+    name: '04_game',
     route: Routes.shell,
     skin: 'daylight',
-    tweak: null,
-    act: (t) async => Get.find<ShellController>().select(ShellTab.levels),
+    tweak: seedV2,
+    act: (t) async {
+      final c = await openGame(t, const GameArgs.campaign(87));
+      for (var i = 0; i < 6; i++) {
+        c.tapArrow(BoardLogic.bestHint(c.puzzle, c.remaining)!);
+        await settle(t, 200);
+      }
+      c.useHint();
+    },
   ),
   (
-    name: '05_game_hint',
+    name: '05_game_colour',
     route: Routes.shell,
     skin: 'daylight',
-    tweak: null,
+    tweak: (s) {
+      seedV2(s);
+      s.m[StorageKeys.colourByDirection] = true;
+    },
     act: (t) async {
-      Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(24));
-      await settle(t, 1500);
-      final c = Get.find<GameController>();
-      final free = c.arrows.where((a) => c.remaining.contains(a.id)).toList();
-      c.tapArrow(free.last.id);
-      await settle(t, 900);
-      c.useHint();
+      final c = await openGame(t, const GameArgs.campaign(140));
+      for (var i = 0; i < 9; i++) {
+        c.tapArrow(BoardLogic.bestHint(c.puzzle, c.remaining)!);
+        await settle(t, 150);
+      }
     },
   ),
   (
     name: '06_game_crash',
     route: Routes.shell,
     skin: 'daylight',
-    tweak: null,
+    tweak: seedV2,
     act: (t) async {
-      Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(24));
-      await settle(t, 1500);
-      final c = Get.find<GameController>();
-      for (final a in c.arrows) {
-        final before = c.hearts.value;
-        c.tapArrow(a.id);
-        if (c.hearts.value < before) break;
-        await settle(t, 600);
-      }
+      final c = await openGame(t, const GameArgs.campaign(87));
+      final free = BoardLogic.freeIds(c.puzzle, c.remaining).toSet();
+      final blocked = c.remaining.firstWhere((id) => !free.contains(id));
+      c.tapArrow(blocked);
+      await settle(t, 120);
     },
   ),
   (
-    name: '07_level_cleared',
+    name: '07_game_zoom',
     route: Routes.shell,
     skin: 'daylight',
-    tweak: null,
+    tweak: seedV2,
+    act: (t) async {
+      final c = await openGame(t, const GameArgs.campaign(200));
+      c.cycleZoom();
+      await settle(t, 600);
+      c.cycleZoom();
+    },
+  ),
+  (
+    name: '08_cleared',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
     act: (t) async {
       Get.toNamed<void>(
         Routes.result,
         arguments: const LevelResult(
-          args: GameArgs.campaign(24),
+          args: GameArgs.campaign(87),
           stars: 3,
-          taps: 18,
+          taps: 26,
           crashes: 0,
           heartsLeft: 3,
           hintsUsed: 0,
-          duration: Duration(seconds: 52),
-          earnedHint: true,
+          duration: Duration(seconds: 72),
+          earnedHint: false,
           firstClear: true,
           streak: 0,
+          arrows: 26,
+          outcome: BoardOutcome(newPicture: true, albumCount: 13, unlocked: []),
         ),
       );
+      await settle(t, 2400);
     },
   ),
   (
-    name: '08_out_of_hearts',
+    name: '09_album',
     route: Routes.shell,
     skin: 'daylight',
-    tweak: null,
-    act: (t) async {
-      Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(24));
-      await settle(t, 1500);
-      final c = Get.find<GameController>();
-      var guard = 0;
-      while (c.hearts.value > 0 && guard++ < 200) {
-        final ids = c.arrows
-            .where((a) => c.remaining.contains(a.id))
-            .map((a) => a.id)
-            .toList();
-        // Tap the first blocked arrow we can find.
-        for (final id in ids) {
-          final before = c.hearts.value;
-          c.tapArrow(id);
-          if (c.hearts.value < before) break;
-        }
-        await settle(t, 300);
-      }
+    tweak: seedV2,
+    act: (t) async => Get.find<ShellController>().select(ShellTab.album),
+  ),
+  (
+    name: '10_profile',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async => Get.find<ShellController>().select(ShellTab.profile),
+  ),
+  (
+    name: '11_levels',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async => Get.find<ShellController>().select(ShellTab.levels),
+  ),
+  (
+    name: '12_daily',
+    route: Routes.daily,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: null,
+  ),
+  (
+    name: '13_zen',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async => openGame(t, const GameArgs.zen(3)),
+  ),
+  (
+    name: '14_timed',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async => openGame(t, const GameArgs.timed(2)),
+  ),
+  (
+    name: '15_out_of_hints',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: (s) {
+      seedV2(s);
+      s.m[StorageKeys.hints] = 0;
     },
+    act: (t) async =>
+        (await openGame(t, const GameArgs.campaign(24))).useHint(),
   ),
   (
-    name: '09_out_of_hints',
-    route: Routes.shell,
-    skin: 'daylight',
-    tweak: (s) => s.m[StorageKeys.hints] = 0,
-    act: (t) async {
-      Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(24));
-      await settle(t, 1200);
-      Get.find<GameController>().useHint();
-    },
-  ),
-  (
-    name: '10_daily',
-    route: Routes.shell,
-    skin: 'daylight',
-    tweak: null,
-    act: (t) async => Get.find<ShellController>().select(ShellTab.daily),
-  ),
-  (
-    name: '11_themes',
+    name: '16_themes',
     route: Routes.themes,
     skin: 'daylight',
-    tweak: null,
+    tweak: seedV2,
     act: null,
   ),
   (
-    name: '12_stats',
-    route: Routes.stats,
+    name: '17_settings',
+    route: Routes.settings,
     skin: 'daylight',
-    tweak: null,
+    tweak: seedV2,
     act: null,
   ),
   (
-    name: '13_settings',
-    route: Routes.shell,
-    skin: 'daylight',
-    tweak: null,
-    act: (t) async => Get.find<ShellController>().select(ShellTab.settings),
-  ),
-  (
-    name: '14_shop',
+    name: '18_shop',
     route: Routes.store,
     skin: 'daylight',
-    tweak: null,
+    tweak: seedV2,
     act: null,
   ),
   (
-    name: '15_plus',
+    name: '19_plus',
     route: Routes.plus,
     skin: 'daylight',
-    tweak: null,
+    tweak: seedV2,
     act: null,
   ),
   (
-    name: '16_home_midnight',
+    name: '20_home_midnight',
     route: Routes.shell,
     skin: 'midnight',
-    tweak: null,
+    tweak: seedV2,
     act: null,
   ),
   (
-    name: '17_game_neon',
+    name: '21_game_neon',
     route: Routes.shell,
     skin: 'neon',
-    tweak: null,
-    act: (t) async {
-      Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(60));
-    },
+    tweak: seedV2,
+    act: (t) async => openGame(t, const GameArgs.campaign(60)),
   ),
 ];
 
@@ -219,6 +288,8 @@ void main() {
     'review_390x844': (Size(390, 844), 2.0),
     // Small phone + Play-compliant 1:2 ratio (1080x2160).
     'store_1080x2160': (Size(360, 720), 3.0),
+    // 10-inch tablet, landscape (Play tablet screenshots).
+    'tablet_1280x800': (Size(1280, 800), 2.0),
   };
 
   setUpAll(loadFonts);

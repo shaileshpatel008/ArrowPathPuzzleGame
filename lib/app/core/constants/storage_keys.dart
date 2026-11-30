@@ -11,6 +11,7 @@ abstract final class StorageKeys {
   static const haptics = 'settings.haptics';
   static const colorBlind = 'settings.colorBlind';
   static const reduceMotion = 'settings.reduceMotion';
+  static const colourByDirection = 'settings.colourByDirection';
 
   // progress
   static const onboardingDone = 'progress.onboardingDone';
@@ -25,6 +26,11 @@ abstract final class StorageKeys {
   static const reviewAsked = 'progress.reviewAsked';
   static const levelsSinceInterstitial = 'ads.levelsSinceInterstitial';
   static const updatePromptAt = 'update.promptAt';
+
+  // v2: album, brain stats, modes, achievements (one JSON document)
+  static const player = 'player.v2';
+  static const playGamesLinked = 'games.linked';
+  static const cloudSavedAt = 'games.cloudSavedAt';
 
   // daily
   static const dailySolved = 'daily.solved';

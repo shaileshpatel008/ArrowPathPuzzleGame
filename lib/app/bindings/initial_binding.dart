@@ -9,6 +9,8 @@ import '../data/services/consent_service.dart';
 import '../data/services/iap_service.dart';
 import '../data/services/lifecycle_service.dart';
 import '../data/services/platform_service.dart';
+import '../data/services/play_games_service.dart';
+import '../data/services/player_stats_service.dart';
 import '../data/services/progress_service.dart';
 import '../data/services/settings_service.dart';
 import '../data/services/storage_service.dart';
@@ -31,6 +33,9 @@ abstract final class InitialBinding {
     final settings = Get.put(SettingsService(storage).init(), permanent: true);
     final progress = Get.put(ProgressService(storage).init(), permanent: true);
     final wallet = Get.put(WalletService(storage).init(), permanent: true);
+    Get.put(PlayerStatsService(storage, progress).init(), permanent: true);
+    final games = Get.put(PlayGamesService(storage), permanent: true);
+    _guard('play games', games.init);
 
     final platform = Get.put(PlatformService(), permanent: true);
     _background('platform', platform.init);

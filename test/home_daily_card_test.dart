@@ -31,7 +31,7 @@ void main() {
     await t.pumpWidget(app(Routes.shell));
     await pumpFor(t, const Duration(seconds: 1));
     expect(t.takeException(), isNull);
-    expect(find.text('Solved today. See you tomorrow!'), findsOneWidget);
+    expect(find.text('Solved today · see streak'), findsOneWidget);
     await cleanUp(t);
   });
 
@@ -41,13 +41,13 @@ void main() {
     );
     await t.pumpWidget(app(Routes.shell));
     await pumpFor(t, const Duration(seconds: 1));
-    expect(find.textContaining('Resets in'), findsOneWidget);
+    expect(find.textContaining('New puzzle ·'), findsOneWidget);
 
     await Get.find<ProgressService>().recordDailySolve(DateTime.now());
     await pumpFor(t, const Duration(milliseconds: 500));
 
     expect(t.takeException(), isNull);
-    expect(find.text('Solved today. See you tomorrow!'), findsOneWidget);
+    expect(find.text('Solved today · see streak'), findsOneWidget);
     await cleanUp(t);
   });
 }

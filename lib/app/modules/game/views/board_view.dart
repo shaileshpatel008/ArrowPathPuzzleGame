@@ -1,74 +1,405 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart' hide Direction;
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/context_ext.dart';
-import '../../../core/widgets/painters.dart';
 import '../../../data/game/direction.dart';
+import '../../../data/game/puzzle.dart';
 import '../controllers/game_controller.dart';
-import '../models/board_arrow.dart';
+import '../models/board_fx.dart';
 
-/// Geometry of the board for a given pixel size.
-class BoardMetrics {
-  BoardMetrics(double side, this.n)
-    : pad = side * 0.04,
-      gap = math.max(3, side * 0.016) {
-    cell = (side - pad * 2 - gap * (n - 1)) / n;
-    inner = side - pad * 2;
-  }
+/// Colours used in "colour by direction" mode.
+Color directionColor(Direction d, AppPalette p) => switch (d) {
+  Direction.up => const Color(0xFF2E4BFF),
+  Direction.right => const Color(0xFFE8590C),
+  Direction.down => const Color(0xFF0E9F8E),
+  Direction.left => p.ink,
+};
 
-  final int n;
-  final double pad;
-  final double gap;
-  late final double cell;
-  late final double inner;
+enum _Kind { exit, bump, back }
 
-  double get step => cell + gap;
-  Offset origin(int row, int col) => Offset(col * step, row * step);
+class _Anim {
+  _Anim(this.kind, this.start, this.ms, this.distance);
+
+  final _Kind kind;
+  final Duration start;
+  final int ms;
+  final double distance;
+
+  double progress(Duration now) =>
+      ((now - start).inMicroseconds / (ms * 1000)).clamp(0.0, 1.0);
 }
 
-class BoardView extends StatelessWidget {
+/// Everything the painter needs for one frame.
+class BoardFrame {
+  BoardFrame({
+    required this.puzzle,
+    required this.alive,
+    required this.offsets,
+    required this.windows,
+    required this.opacity,
+    required this.bumping,
+    required this.colourMode,
+    required this.hintId,
+    required this.aimedId,
+    required this.aimRay,
+    required this.aimBlocked,
+    required this.flash,
+    required this.pulse,
+  });
+
+  final Puzzle puzzle;
+
+  /// Arrows still on the board (exiting ones are drawn from [offsets]).
+  final Set<int> alive;
+
+  /// Distance travelled along the path, per arrow, in cells.
+  final Map<int, double> offsets;
+
+  /// Visible part of an arrow while it draws itself in (0..1 from the head).
+  final Map<int, double> windows;
+  final Map<int, double> opacity;
+  final Set<int> bumping;
+  final bool colourMode;
+  final int? hintId;
+  final int? aimedId;
+  final List<Cell> aimRay;
+  final bool aimBlocked;
+  final Set<int> flash;
+
+  /// 0..1 loop used for the hint glow.
+  final double pulse;
+}
+
+/// The shaped board. Taps anywhere near an arrow count (forgiving hit
+/// test); press and hold previews its way out; pinch or the Zoom button
+/// zooms in, with a mini-map while zoomed.
+class BoardView extends StatefulWidget {
   const BoardView({super.key, required this.controller});
 
   final GameController controller;
 
   @override
+  State<BoardView> createState() => _BoardViewState();
+}
+
+class _BoardViewState extends State<BoardView>
+    with SingleTickerProviderStateMixin {
+  GameController get c => widget.controller;
+
+  late final Ticker _ticker;
+  final _frame = ValueNotifier<int>(0);
+  final _anims = <int, _Anim>{};
+  final _tc = TransformationController();
+  Duration _now = Duration.zero;
+  Duration? _introStart;
+  StreamSubscription<BoardFx>? _sub;
+  Worker? _zoomWorker;
+  final _workers = <Worker>[];
+  bool _reduceMotion = false;
+  Size _childSize = Size.zero;
+  Matrix4? _zoomFrom;
+  Matrix4? _zoomTo;
+  Duration? _zoomStart;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_onTick);
+    // The controller announced the intro before this widget existed.
+    _introStart = Duration.zero;
+    _sub = c.fx.listen(_onFx);
+    _zoomWorker = ever<int>(c.zoomRequests, (_) => _zoomNext());
+    _tc.addListener(_onTransform);
+    // Any state change repaints once; animations keep the clock running.
+    _workers.addAll([
+      ever(c.remaining, (_) => _kick()),
+      ever(c.hintId, (_) => _kick()),
+      ever(c.aimedId, (_) => _kick()),
+      ever(c.aimRay, (_) => _kick()),
+      ever(c.flashIds, (_) => _kick()),
+      ever(c.settings.colourByDirection, (_) => _kick()),
+    ]);
+    _kick();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = context.reduceMotion;
+    if (_reduceMotion) _introStart = null;
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    unawaited(_sub?.cancel());
+    _zoomWorker?.dispose();
+    for (final w in _workers) {
+      w.dispose();
+    }
+    _tc
+      ..removeListener(_onTransform)
+      ..dispose();
+    _frame.dispose();
+    super.dispose();
+  }
+
+  // ----- Animation clock -----------------------------------------------------
+
+  /// True while something on the board is moving.
+  bool get _busy =>
+      _anims.isNotEmpty ||
+      _introStart != null ||
+      _zoomStart != null ||
+      c.hintId.value != null;
+
+  /// Starts the frame clock (it stops by itself when idle).
+  void _kick() {
+    if (!mounted) return;
+    if (!_ticker.isActive) {
+      _lastTick = Duration.zero;
+      _ticker.start();
+    }
+    _frame.value++;
+  }
+
+  /// Animation time: advances with frames only, so it never jumps after the
+  /// clock was idle (and follows the test clock in widget tests).
+  Duration _lastTick = Duration.zero;
+
+  void _onTick(Duration elapsed) {
+    _now += elapsed - _lastTick;
+    _lastTick = elapsed;
+    _anims.removeWhere((_, a) => a.progress(_now) >= 1);
+    if (_introStart != null && (_now - _introStart!).inMilliseconds > 1400) {
+      _introStart = null;
+    }
+    if (_zoomStart != null) {
+      final t = Curves.easeOutCubic.transform(
+        ((_now - _zoomStart!).inMilliseconds / 320).clamp(0.0, 1.0),
+      );
+      final m = Matrix4.zero();
+      for (var i = 0; i < 16; i++) {
+        m.storage[i] = ui.lerpDouble(
+          _zoomFrom!.storage[i],
+          _zoomTo!.storage[i],
+          t,
+        )!;
+      }
+      _tc.value = m;
+      if (t >= 1) _zoomStart = null;
+    }
+    _frame.value++;
+    if (!_busy) _ticker.stop();
+  }
+
+  void _onFx(BoardFx fx) {
+    if (_reduceMotion) {
+      _anims.remove(fx.id);
+      if (fx is IntroFx) _introStart = null;
+      _kick();
+      return;
+    }
+    final len = c.byId[fx.id]?.length.toDouble() ?? 0;
+    switch (fx) {
+      case ExitFx(:final distance):
+        final d = distance + len;
+        _anims[fx.id] = _Anim(
+          _Kind.exit,
+          _now,
+          (240 + d * 26).clamp(320, 900).round(),
+          d,
+        );
+      case BumpFx(:final distance):
+        _anims[fx.id] = _Anim(_Kind.bump, _now, 360, distance + .32);
+      case ReturnFx(:final distance):
+        final d = distance + len;
+        _anims[fx.id] = _Anim(
+          _Kind.back,
+          _now,
+          (220 + d * 20).clamp(300, 700).round(),
+          d,
+        );
+      case IntroFx():
+        _anims.clear();
+        _introStart = _now;
+    }
+    _kick();
+  }
+
+  // ----- Zoom ----------------------------------------------------------------
+
+  double get _scale => _tc.value.getMaxScaleOnAxis();
+
+  void _onTransform() {
+    final z = _scale > 1.05;
+    if (c.zoomed.value != z) c.zoomed.value = z;
+  }
+
+  void _zoomNext() {
+    final s = _scale;
+    final target = s < 1.3 ? 1.6 : (s < 1.9 ? 2.2 : 1.0);
+    final size = _childSize;
+    if (size.isEmpty) return;
+    // Keep the middle of what the player is looking at in the middle.
+    final centre = _tc.toScene(size.center(Offset.zero));
+    var tx = size.width / 2 - centre.dx * target;
+    var ty = size.height / 2 - centre.dy * target;
+    tx = tx.clamp(size.width - size.width * target, 0.0);
+    ty = ty.clamp(size.height - size.height * target, 0.0);
+    final to = Matrix4.identity()
+      ..translateByDouble(tx, ty, 0, 1)
+      ..scaleByDouble(target, target, 1, 1);
+    if (_reduceMotion) {
+      _tc.value = to;
+      return;
+    }
+    _zoomFrom = _tc.value.clone();
+    _zoomTo = to;
+    _zoomStart = _now;
+    _kick();
+  }
+
+  // ----- Frame ---------------------------------------------------------------
+
+  BoardFrame _buildFrame() {
+    final p = c.puzzle;
+    final offsets = <int, double>{};
+    final windows = <int, double>{};
+    final opacity = <int, double>{};
+    final bumping = <int>{};
+    for (final e in _anims.entries) {
+      final a = e.value;
+      final t = a.progress(_now);
+      switch (a.kind) {
+        case _Kind.exit:
+          offsets[e.key] = Curves.easeInCubic.transform(t) * a.distance;
+          opacity[e.key] = t < .7 ? 1 : 1 - (t - .7) / .3;
+        case _Kind.bump:
+          offsets[e.key] = math.sin(math.pi * t) * a.distance;
+          bumping.add(e.key);
+        case _Kind.back:
+          offsets[e.key] = (1 - Curves.easeOutCubic.transform(t)) * a.distance;
+          opacity[e.key] = t < .3 ? t / .3 : 1;
+      }
+    }
+    if (_introStart != null) {
+      final ms = (_now - _introStart!).inMilliseconds;
+      final n = p.snakes.length;
+      for (var i = 0; i < n; i++) {
+        // Stagger the arrows over ~700 ms; each draws in over 450 ms.
+        final local = ((ms - i * (700 / math.max(1, n))) / 450).clamp(0.0, 1.0);
+        final v = Curves.easeOutCubic.transform(local);
+        windows[p.snakes[i].id] = v;
+        opacity[p.snakes[i].id] = local == 0 ? 0 : math.min(1, local * 2.5);
+      }
+    }
+    return BoardFrame(
+      puzzle: p,
+      alive: c.remaining.toSet(),
+      offsets: offsets,
+      windows: windows,
+      opacity: opacity,
+      bumping: bumping,
+      colourMode: c.settings.colourByDirection.value,
+      hintId: c.hintId.value,
+      aimedId: c.aimedId.value,
+      aimRay: c.aimRay.toList(),
+      aimBlocked: c.aimBlocked.value,
+      flash: c.flashIds.toSet(),
+      pulse: (_now.inMilliseconds % 1400) / 1400,
+    );
+  }
+
+  Offset _toGrid(Offset local) {
+    final cell = _childSize.width / c.puzzle.cols;
+    return Offset(local.dx / cell, local.dy / cell);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = context.pal;
+    final puzzle = c.puzzle;
     return LayoutBuilder(
       builder: (context, box) {
-        final side = math.min(math.min(box.maxWidth, box.maxHeight), 460.0);
-        final m = BoardMetrics(side, controller.spec.size);
+        final side = math.min(box.maxWidth, box.maxHeight);
+        final pad = (side * .035).clamp(8.0, 24.0);
+        final radius = (side * .085).clamp(20.0, 40.0);
+        final inner = side - pad * 2;
+        _childSize = Size.square(inner);
+        final maxScale = (puzzle.size / 7).clamp(2.2, 4.0);
         return Center(
           child: Container(
             width: side,
             height: side,
-            padding: EdgeInsets.all(m.pad),
+            padding: EdgeInsets.all(pad),
             decoration: BoxDecoration(
               color: p.surface,
-              borderRadius: BorderRadius.circular(side * 0.085),
+              borderRadius: BorderRadius.circular(radius),
               border: Border.all(color: p.line),
             ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(painter: _GridPainter(m, p.cell)),
-                ),
-                Positioned.fill(
-                  child: _PathOverlay(controller: controller, m: m),
-                ),
-                for (final a in controller.arrows)
-                  ArrowTileView(
-                    key: ValueKey(a.id),
-                    arrow: a,
-                    m: m,
-                    controller: controller,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(radius - pad * .6),
+              child: Stack(
+                children: [
+                  InteractiveViewer(
+                    transformationController: _tc,
+                    maxScale: maxScale,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (d) {
+                        final g = _toGrid(d.localPosition);
+                        c.tapAt(g.dx, g.dy);
+                      },
+                      onLongPressStart: (d) {
+                        final g = _toGrid(d.localPosition);
+                        c.previewAt(g.dx, g.dy);
+                      },
+                      onLongPressEnd: (_) => c.endPreview(),
+                      child: Semantics(
+                        label: 'board_semantics'.trParams({
+                          'shape': c.shape.nameKey.tr,
+                          'n': '${c.remaining.length}',
+                        }),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            size: Size.square(inner),
+                            painter: _BoardPainter(
+                              frame: _buildFrame,
+                              repaint: _frame,
+                              pal: p,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-              ],
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: Obx(
+                      () => AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: c.zoomed.value
+                            ? _MiniMap(
+                                key: const ValueKey('map'),
+                                puzzle: puzzle,
+                                tc: _tc,
+                                viewport: _childSize,
+                                alive: {...c.remaining},
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -77,457 +408,309 @@ class BoardView extends StatelessWidget {
   }
 }
 
-class _GridPainter extends CustomPainter {
-  _GridPainter(this.m, this.color);
+// ----- Painting ----------------------------------------------------------------
 
-  final BoardMetrics m;
-  final Color color;
+class _BoardPainter extends CustomPainter {
+  _BoardPainter({
+    required this.frame,
+    required Listenable repaint,
+    required this.pal,
+  }) : super(repaint: repaint);
+
+  final BoardFrame Function() frame;
+  final AppPalette pal;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final r = Radius.circular(m.cell * 0.28);
-    for (var row = 0; row < m.n; row++) {
-      for (var col = 0; col < m.n; col++) {
-        final o = m.origin(row, col);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(o & Size.square(m.cell), r),
-          paint,
-        );
+    final f = frame();
+    final p = f.puzzle;
+    final s = size.width / p.cols;
+
+    // Occupied cells (arrows still on the board, not mid-exit).
+    final occupied = <int>{};
+    for (final snake in p.snakes) {
+      if (!f.alive.contains(snake.id)) continue;
+      for (final c in snake.cells) {
+        occupied.add(c.row * p.cols + c.col);
       }
+    }
+
+    // Empty cells of the shape show as soft dots.
+    final dot = Paint()..color = Color.lerp(pal.line, pal.muted, .25)!;
+    for (var r = 0; r < p.rows; r++) {
+      for (var c = 0; c < p.cols; c++) {
+        if (!p.mask.contains(r, c) || occupied.contains(r * p.cols + c)) {
+          continue;
+        }
+        canvas.drawCircle(Offset((c + .5) * s, (r + .5) * s), s * .09, dot);
+      }
+    }
+
+    // Aim preview: the way out, green when clear and red when blocked.
+    if (f.aimedId != null) {
+      final snake = p.snakes[f.aimedId!];
+      final col = f.aimBlocked ? pal.danger : pal.primary;
+      final ray = Paint()
+        ..color = col.withValues(alpha: .35)
+        ..strokeWidth = s * .16
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      final head = _centre(snake.head, s);
+      final end = f.aimRay.isEmpty
+          ? head
+          : _centre(f.aimRay.last, s) +
+                Offset(
+                  snake.direction.dCol * s * .5,
+                  snake.direction.dRow * s * .5,
+                );
+      _dashed(canvas, head, end, ray, s * .35, s * .25);
+    }
+
+    for (final snake in p.snakes) {
+      final alive = f.alive.contains(snake.id);
+      final offset = f.offsets[snake.id];
+      if (!alive && offset == null) continue;
+      var colour = f.colourMode
+          ? directionColor(snake.direction, pal)
+          : pal.ink;
+      if (snake.id == f.aimedId) {
+        colour = f.aimBlocked ? pal.danger : pal.primary;
+      }
+      if (f.flash.contains(snake.id) || f.bumping.contains(snake.id)) {
+        colour = pal.danger;
+      }
+      final opacity = (f.opacity[snake.id] ?? 1).clamp(0.0, 1.0);
+      if (opacity <= 0) continue;
+      final window = f.windows[snake.id] ?? 1;
+      final glow = snake.id == f.hintId;
+      _drawSnake(
+        canvas,
+        snake,
+        s,
+        offset ?? 0,
+        window,
+        colour.withValues(alpha: colour.a * opacity),
+        glow ? .35 + .3 * math.sin(f.pulse * math.pi * 2).abs() : null,
+      );
+    }
+  }
+
+  static Offset _centre(Cell c, double s) =>
+      Offset((c.col + .5) * s, (c.row + .5) * s);
+
+  /// Draws [snake] moved [offset] cells along its own path. [window] is the
+  /// visible share of its length, measured from the head.
+  void _drawSnake(
+    Canvas canvas,
+    Snake snake,
+    double s,
+    double offset,
+    double window,
+    Color colour,
+    double? glow,
+  ) {
+    // Track: tail → head, then straight on past the edge.
+    final body = snake.cells.reversed.map((c) => _centre(c, s)).toList();
+    final dir = Offset(
+      snake.direction.dCol.toDouble(),
+      snake.direction.dRow.toDouble(),
+    );
+    final extra = offset.ceil() + 2;
+    final track = [
+      ...body,
+      for (var k = 1; k <= extra; k++) body.last + dir * (s * k),
+    ];
+    final len = (body.length - 1).toDouble();
+    final end = offset + len;
+    final start = offset + len * (1 - window.clamp(0.0, 1.0));
+
+    Offset at(double d) {
+      final i = d.floor().clamp(0, track.length - 2);
+      final t = d - i;
+      return Offset.lerp(track[i], track[i + 1], t)!;
+    }
+
+    final path = Path();
+    final first = at(start);
+    path.moveTo(first.dx, first.dy);
+    for (var i = start.floor() + 1; i < end; i++) {
+      if (i <= start) continue;
+      path.lineTo(track[i].dx, track[i].dy);
+    }
+    final head = at(end);
+    path.lineTo(head.dx, head.dy);
+
+    // Direction the head is moving in.
+    final seg = end.floor().clamp(0, track.length - 2);
+    var u = track[seg + 1] - track[seg];
+    if (u.distance == 0) u = dir;
+    u = u / u.distance;
+    final perp = Offset(-u.dy, u.dx);
+
+    if (glow != null) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFFF5B700).withValues(alpha: glow)
+          ..strokeWidth = s * .95
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * .12),
+      );
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = colour
+        ..strokeWidth = s * .27
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke,
+    );
+    final tip = head + u * (s * .46);
+    final back = head - u * (s * .06);
+    canvas.drawPath(
+      Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(back.dx + perp.dx * s * .33, back.dy + perp.dy * s * .33)
+        ..lineTo(back.dx - perp.dx * s * .33, back.dy - perp.dy * s * .33)
+        ..close(),
+      Paint()..color = colour,
+    );
+  }
+
+  static void _dashed(
+    Canvas canvas,
+    Offset a,
+    Offset b,
+    Paint paint,
+    double dash,
+    double gap,
+  ) {
+    final total = (b - a).distance;
+    if (total == 0) return;
+    final u = (b - a) / total;
+    var d = 0.0;
+    while (d < total) {
+      final e = math.min(total, d + dash);
+      canvas.drawLine(a + u * d, a + u * e, paint);
+      d = e + gap;
     }
   }
 
   @override
-  bool shouldRepaint(_GridPainter old) =>
-      old.color != color || old.m.cell != m.cell;
+  bool shouldRepaint(_BoardPainter old) => old.pal != pal;
 }
 
-class _PathOverlay extends StatelessWidget {
-  const _PathOverlay({required this.controller, required this.m});
+// ----- Mini-map --------------------------------------------------------------
 
-  final GameController controller;
-  final BoardMetrics m;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    return Obx(() {
-      final tone = controller.pathTone.value;
-      final version = controller.pathVersion.value;
-      if (tone == PathTone.none || controller.path.isEmpty) {
-        return const SizedBox.shrink();
-      }
-      final (Color bg, Color dot) = switch (tone) {
-        PathTone.blocked => (p.dangerSoft, p.danger),
-        PathTone.hint => (p.warnSoft, p.warn),
-        _ => (p.primarySoft, p.primary),
-      };
-      final reduce = context.reduceMotion;
-      return Stack(
-        children: [
-          for (final (i, c) in controller.path.indexed)
-            Positioned(
-              left: c.col * m.step,
-              top: c.row * m.step,
-              width: m.cell,
-              height: m.cell,
-              child: _cell(bg, dot, reduce, i, version),
-            ),
-        ],
-      );
-    });
-  }
-
-  Widget _cell(Color bg, Color dot, bool reduce, int i, int version) {
-    final w = DecoratedBox(
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(m.cell * 0.28),
-      ),
-      child: Center(
-        child: Container(
-          width: m.cell * 0.2,
-          height: m.cell * 0.2,
-          decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-        ),
-      ),
-    );
-    if (reduce) return w;
-    return w
-        .animate(key: ValueKey('p$version-$i'))
-        .fadeIn(delay: (i * 35).ms, duration: 160.ms)
-        .scaleXY(
-          begin: 0.6,
-          end: 1,
-          delay: (i * 35).ms,
-          duration: 220.ms,
-          curve: Curves.easeOutBack,
-        );
-  }
-}
-
-/// One arrow tile. Owns its animations and reacts to [BoardArrow.fx].
-class ArrowTileView extends StatefulWidget {
-  const ArrowTileView({
+class _MiniMap extends StatelessWidget {
+  const _MiniMap({
     super.key,
-    required this.arrow,
-    required this.m,
-    required this.controller,
+    required this.puzzle,
+    required this.tc,
+    required this.viewport,
+    required this.alive,
   });
 
-  final BoardArrow arrow;
-  final BoardMetrics m;
-  final GameController controller;
-
-  @override
-  State<ArrowTileView> createState() => _ArrowTileViewState();
-}
-
-class _ArrowTileViewState extends State<ArrowTileView>
-    with TickerProviderStateMixin {
-  late final AnimationController _enter = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 380),
-  );
-  late final AnimationController _exit = AnimationController(vsync: this);
-  late final AnimationController _bump = AnimationController(vsync: this);
-  late final AnimationController _shake = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 420),
-  );
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-  Worker? _fxWorker;
-  int _exitCells = 0;
-  int _bumpCells = 0;
-  bool _pressed = false;
-
-  BoardArrow get a => widget.arrow;
-
-  @override
-  void initState() {
-    super.initState();
-    _fxWorker = ever<ArrowFx>(a.fx, _onFx);
-    _exit.addStatusListener((s) {
-      if (s == AnimationStatus.completed) a.gone.value = true;
-    });
-  }
-
-  bool _started = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Inherited widgets (MediaQuery for "reduce motion") are only safe to
-    // read from here on, so the first effect is played now.
-    if (!_started) {
-      _started = true;
-      _onFx(a.fx.value);
-    }
-  }
-
-  bool get _reduce => context.reduceMotion;
-
-  Future<void> _onFx(ArrowFx fx) async {
-    if (fx.delayMs > 0 && !_reduce) {
-      await Future<void>.delayed(Duration(milliseconds: fx.delayMs));
-    }
-    if (!mounted || a.fx.value.token != fx.token) return;
-    switch (fx.kind) {
-      case ArrowFxKind.idle:
-        _enter.value = 1;
-      case ArrowFxKind.enter:
-      case ArrowFxKind.undo:
-        _exit.value = 0;
-        _bump.value = 0;
-        _enter.value = 0;
-        if (_reduce) {
-          _enter.value = 1;
-        } else {
-          await _enter.forward();
-        }
-      case ArrowFxKind.exit:
-        _exitCells = fx.cells;
-        _exit.duration = Duration(
-          milliseconds: (150 + 42 * fx.cells).clamp(180, 560),
-        );
-        if (_reduce) {
-          _exit.value = 1;
-          a.gone.value = true;
-        } else {
-          await _exit.forward(from: 0);
-        }
-      case ArrowFxKind.bump:
-        _bumpCells = fx.cells;
-        _bump.duration = Duration(milliseconds: 520 + 40 * fx.cells);
-        if (!_reduce) await _bump.forward(from: 0);
-      case ArrowFxKind.shake:
-        if (!_reduce) await _shake.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _fxWorker?.dispose();
-    _enter.dispose();
-    _exit.dispose();
-    _bump.dispose();
-    _shake.dispose();
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  /// Forward travel during the bump: out quickly, back with a spring.
-  double _bumpOffset(double t) {
-    final reach = _bumpCells * widget.m.step + widget.m.cell * 0.16;
-    if (t < 0.28) return reach * Curves.easeIn.transform(t / 0.28);
-    return reach * (1 - Curves.elasticOut.transform((t - 0.28) / 0.72));
-  }
+  final Puzzle puzzle;
+  final TransformationController tc;
+  final Size viewport;
+  final Set<int> alive;
 
   @override
   Widget build(BuildContext context) {
-    final m = widget.m;
-    final c = widget.controller;
-    final s = a.spec;
-    final o = m.origin(s.row, s.col);
-    final dir = s.direction;
-    final unit = Offset(dir.dCol.toDouble(), dir.dRow.toDouble());
     final p = context.pal;
-
-    final visual = Obx(() {
-      if (a.gone.value) return const SizedBox.shrink();
-      final isHint = c.hintId.value == a.id;
-      final isAim = c.aimedId.value == a.id;
-      final isFlash = c.flashIds.contains(a.id);
-      final Color? ring = isFlash
-          ? p.danger
-          : (isHint ? p.warn : (isAim ? p.primary : null));
-      final pulsing = (isHint || isAim) && !context.reduceMotion;
-      if (pulsing && !_pulse.isAnimating) {
-        _pulse.repeat(reverse: true);
-      } else if (!pulsing && _pulse.isAnimating) {
-        _pulse.stop();
-        _pulse.value = 0;
-      }
-      final colorBlind = c.settings.colorBlind.value;
-      final skin = p.skin;
-
-      return Positioned(
-        left: o.dx,
-        top: o.dy,
-        width: m.cell,
-        height: m.cell,
-        child: AnimatedBuilder(
-          animation: Listenable.merge([_enter, _exit, _bump, _shake, _pulse]),
-          builder: (context, _) {
-            final exitT = Curves.easeInCubic.transform(_exit.value);
-            final travel = exitT * _exitCells * m.step;
-            final bump = _bump.isAnimating || _bump.value > 0
-                ? _bumpOffset(_bump.value)
-                : 0.0;
-            final shake = _shake.isAnimating
-                ? math.sin(_shake.value * math.pi * 7) *
-                      (1 - _shake.value) *
-                      m.cell *
-                      0.09
-                : 0.0;
-            final offset =
-                unit * (travel + bump) +
-                Offset(dir.dRow != 0 ? shake : 0, dir.dCol != 0 ? shake : 0);
-            final enterT = Curves.easeOutBack.transform(
-              _enter.value.clamp(0.0, 1.0),
-            );
-            final scale =
-                (_pressed ? 0.9 : 1.0) *
-                (0.2 + 0.8 * enterT) *
-                (1 - 0.15 * exitT);
-            final opacity =
-                (_enter.value.clamp(0.0, 1.0)) *
-                (1 - ((_exit.value - 0.55) / 0.45).clamp(0.0, 1.0));
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                if (_exit.value > 0)
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _TrailPainter(
-                        unit: unit,
-                        length: travel,
-                        color: skin.tileFor(dir),
-                        fade: 1 - _exit.value,
-                        cell: m.cell,
-                      ),
-                    ),
-                  ),
-                Transform.translate(
-                  offset: offset,
-                  child: Transform.scale(
-                    scale: scale,
-                    child: Opacity(
-                      opacity: opacity.clamp(0.0, 1.0),
-                      child: CustomPaint(
-                        size: Size.square(m.cell),
-                        painter: _TilePainter(
-                          color: skin.tileFor(dir),
-                          glyph: skin.glyph,
-                          direction: dir,
-                          ring: ring,
-                          ringPulse: _pulse.value,
-                          colorBlind: colorBlind,
-                          surface: p.surface,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+    return IgnorePointer(
+      child: Container(
+        width: 76,
+        height: 76,
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: p.surface.withValues(alpha: .94),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: p.line),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .08),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
-      );
-    });
-
-    final hitArea = Obx(() {
-      if (!c.remaining.contains(a.id)) return const SizedBox.shrink();
-      return Positioned(
-        left: o.dx,
-        top: o.dy,
-        width: m.cell,
-        height: m.cell,
-        child: Semantics(
-          button: true,
-          label: _label(dir, s.row, s.col),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => _setPressed(true),
-            onTapCancel: () => _setPressed(false),
-            onTapUp: (_) => _setPressed(false),
-            onTap: () => c.tapArrow(a.id),
+        child: CustomPaint(
+          painter: _MiniMapPainter(
+            puzzle: puzzle,
+            tc: tc,
+            viewport: viewport,
+            alive: alive.toSet(),
+            ink: p.ink,
+            soft: p.line,
+            frame: p.primary,
           ),
         ),
-      );
-    });
-
-    // The hit area stays on the grid cell; the visual may fly away.
-    return Positioned.fill(
-      child: Stack(clipBehavior: Clip.none, children: [visual, hitArea]),
+      ),
     );
-  }
-
-  String _label(Direction d, int row, int col) => 'arrow_a11y'.trParams({
-    'dir': 'dir_${d.name}'.tr,
-    'row': '${row + 1}',
-    'col': '${col + 1}',
-  });
-
-  void _setPressed(bool v) {
-    if (_pressed != v && mounted) setState(() => _pressed = v);
   }
 }
 
-class _TilePainter extends CustomPainter {
-  _TilePainter({
-    required this.color,
-    required this.glyph,
-    required this.direction,
-    required this.ring,
-    required this.ringPulse,
-    required this.colorBlind,
-    required this.surface,
-  });
+class _MiniMapPainter extends CustomPainter {
+  _MiniMapPainter({
+    required this.puzzle,
+    required this.tc,
+    required this.viewport,
+    required this.alive,
+    required this.ink,
+    required this.soft,
+    required this.frame,
+  }) : super(repaint: tc);
 
-  final Color color;
-  final Color glyph;
-  final Direction direction;
-  final Color? ring;
-  final double ringPulse;
-  final bool colorBlind;
-  final Color surface;
+  final Puzzle puzzle;
+  final TransformationController tc;
+  final Size viewport;
+  final Set<int> alive;
+  final Color ink;
+  final Color soft;
+  final Color frame;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    if (ring != null) {
-      final grow = size.width * (0.1 + 0.05 * ringPulse);
-      final rr = RRect.fromRectAndRadius(
-        rect.inflate(grow),
-        Radius.circular(size.width * 0.36),
-      );
-      canvas.drawRRect(
-        rr,
-        Paint()..color = ring!.withValues(alpha: 0.9 - 0.3 * ringPulse),
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          rect.inflate(size.width * 0.05),
-          Radius.circular(size.width * 0.32),
-        ),
-        Paint()..color = surface,
-      );
+    final s = size.width / puzzle.cols;
+    final occupied = <int>{
+      for (final sn in puzzle.snakes)
+        if (alive.contains(sn.id))
+          for (final c in sn.cells) c.row * puzzle.cols + c.col,
+    };
+    final on = Paint()..color = ink.withValues(alpha: .75);
+    final off = Paint()..color = soft;
+    for (var r = 0; r < puzzle.rows; r++) {
+      for (var c = 0; c < puzzle.cols; c++) {
+        if (!puzzle.mask.contains(r, c)) continue;
+        final filled = occupied.contains(r * puzzle.cols + c);
+        canvas.drawRect(
+          Rect.fromLTWH(c * s, r * s, s * .9, s * .9),
+          filled ? on : off,
+        );
+      }
     }
-    paintTile(canvas, rect, color);
-    final face = Rect.fromLTWH(0, 0, size.width, size.height * 0.915);
-    paintArrowGlyph(canvas, face, direction, glyph);
-    if (colorBlind) paintDirectionMarker(canvas, face, direction, glyph);
-  }
-
-  @override
-  bool shouldRepaint(_TilePainter old) =>
-      old.color != color ||
-      old.ring != ring ||
-      old.ringPulse != ringPulse ||
-      old.colorBlind != colorBlind ||
-      old.glyph != glyph;
-}
-
-/// Motion streak left behind by an arrow leaving the board.
-class _TrailPainter extends CustomPainter {
-  _TrailPainter({
-    required this.unit,
-    required this.length,
-    required this.color,
-    required this.fade,
-    required this.cell,
-  });
-
-  final Offset unit;
-  final double length;
-  final Color color;
-  final double fade;
-  final double cell;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (length <= 0) return;
-    final c = Offset(size.width / 2, size.height / 2);
-    final end = c + unit * length;
-    final thickness = cell * 0.34;
-    final rect = Rect.fromPoints(
-      c - Offset(unit.dy.abs(), unit.dx.abs()) * thickness / 2,
-      end + Offset(unit.dy.abs(), unit.dx.abs()) * thickness / 2,
-    );
-    final paint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment(-unit.dx, -unit.dy),
-        end: Alignment(unit.dx, unit.dy),
-        colors: [
-          color.withValues(alpha: 0),
-          color.withValues(alpha: 0.38 * fade),
-        ],
-      ).createShader(rect);
+    if (viewport.isEmpty) return;
+    final tl = tc.toScene(Offset.zero);
+    final br = tc.toScene(viewport.bottomRight(Offset.zero));
+    final k = size.width / viewport.width;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(thickness / 2)),
-      paint,
+      RRect.fromRectAndRadius(
+        Rect.fromPoints(tl * k, br * k),
+        const Radius.circular(3),
+      ),
+      Paint()
+        ..color = frame
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
     );
   }
 
   @override
-  bool shouldRepaint(_TrailPainter old) =>
-      old.length != length || old.fade != fade;
+  bool shouldRepaint(_MiniMapPainter old) =>
+      old.alive.length != alive.length || old.ink != ink;
 }
-
-/// Palette helper used by tests and previews.
-Color tileColorFor(AppPalette p, Direction d) => p.skin.tileFor(d);

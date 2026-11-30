@@ -10,8 +10,10 @@ enum Direction {
   final int dRow;
   final int dCol;
 
-  /// Clockwise quarter turns from "up" (used to rotate the arrow glyph).
+  /// Clockwise quarter turns from "up" (used to rotate glyphs).
   final int quarterTurns;
+
+  Direction get opposite => Direction.values[(index + 2) % 4];
 
   String get code => switch (this) {
     Direction.up => 'U',

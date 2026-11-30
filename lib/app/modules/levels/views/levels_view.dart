@@ -196,7 +196,8 @@ class _ChapterCard extends StatelessWidget {
                 Text(
                   'chapter_boards'.trParams({
                     'n': '${chapter.number}',
-                    'size': '${chapter.size}',
+                    'from': '${chapter.sizeFrom}',
+                    'to': '${chapter.sizeTo}',
                   }).toUpperCase(),
                   style: context.text.labelSmall,
                 ),

@@ -5,6 +5,7 @@ import '../../../core/widgets/feedback.dart';
 import '../../../data/services/consent_service.dart';
 import '../../../data/services/iap_service.dart';
 import '../../../data/services/platform_service.dart';
+import '../../../data/services/player_stats_service.dart';
 import '../../../data/services/progress_service.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../data/services/wallet_service.dart';
@@ -63,6 +64,7 @@ class SettingsController extends GetxController {
     );
     if (ok == true) {
       await _progress.resetAll();
+      await Get.find<PlayerStatsService>().resetAll();
       AppToast.show('reset_done'.tr);
     }
   }

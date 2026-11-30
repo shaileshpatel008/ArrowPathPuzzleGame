@@ -61,9 +61,8 @@ class ThemesView extends GetView<ThemesController> {
                         child: MiniBoard(
                           spec: c.preview,
                           size: 128,
-                          cellColor: current.cell,
+                          cellColor: current.line,
                           tileColor: current.tileFor,
-                          glyphColor: current.glyph,
                         ),
                       ),
                     ),

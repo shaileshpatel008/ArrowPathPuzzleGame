@@ -8,6 +8,7 @@
     <application
         android:label="Arrow Path"
         android:name="${applicationName}"
+        android:appCategory="game"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="true"
@@ -36,6 +37,15 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-7616025727863605~3469827240"/>
+
+        <!-- Google Play Games Services (leaderboards, achievements, cloud
+             save). Once Play Games is set up in Play Console, put the numeric
+             project id in res/values/games-ids.xml and uncomment this.
+             See README.md, "Play Games Services".
+        <meta-data
+            android:name="com.google.android.gms.games.APP_ID"
+            android:value="@string/game_services_project_id" />
+        -->
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

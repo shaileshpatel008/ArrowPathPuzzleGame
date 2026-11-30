@@ -11,6 +11,8 @@ import 'package:arrowpathpuzzle/app/data/services/consent_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/iap_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/lifecycle_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/platform_service.dart';
+import 'package:arrowpathpuzzle/app/data/services/play_games_service.dart';
+import 'package:arrowpathpuzzle/app/data/services/player_stats_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/progress_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/settings_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/storage_service.dart';
@@ -142,6 +144,8 @@ Future<void> setupServices({
   final settings = Get.put(SettingsService(storage).init(), permanent: true);
   final progress = Get.put(ProgressService(storage).init(), permanent: true);
   final wallet = Get.put(WalletService(storage).init(), permanent: true);
+  Get.put(PlayerStatsService(storage, progress).init(), permanent: true);
+  Get.put(PlayGamesService(storage), permanent: true);
   Get.put(PlatformService()..version.value = '1.0.0 (1)', permanent: true);
   Get.put<AudioService>(SilentAudio(settings), permanent: true);
   final consent = Get.put(ConsentService(), permanent: true);

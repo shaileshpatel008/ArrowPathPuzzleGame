@@ -1,17 +1,99 @@
+import '../game/level_catalog.dart';
+import '../game/puzzle.dart';
+import '../game/shape_library.dart';
+import '../services/player_stats_service.dart';
+
 /// Which kind of puzzle is being played.
-enum GameMode { campaign, daily }
+enum GameMode { campaign, daily, endless, zen, timed, weekly, event }
 
 /// Arguments for the game screen.
 class GameArgs {
-  const GameArgs.campaign(this.level) : mode = GameMode.campaign, date = null;
-  const GameArgs.daily(DateTime this.date) : mode = GameMode.daily, level = 0;
+  const GameArgs.campaign(this.level)
+    : mode = GameMode.campaign,
+      date = null,
+      index = 0,
+      shapeId = null;
+  const GameArgs.daily(DateTime this.date)
+    : mode = GameMode.daily,
+      level = 0,
+      index = 0,
+      shapeId = null;
+  const GameArgs.endless(this.index)
+    : mode = GameMode.endless,
+      level = 0,
+      date = null,
+      shapeId = null;
+  const GameArgs.zen(this.index)
+    : mode = GameMode.zen,
+      level = 0,
+      date = null,
+      shapeId = null;
+  const GameArgs.timed(this.index)
+    : mode = GameMode.timed,
+      level = 0,
+      date = null,
+      shapeId = null;
+
+  /// [week] is the ISO week index, [board] 0..4.
+  const GameArgs.weekly(int week, int board)
+    : mode = GameMode.weekly,
+      level = week,
+      index = board,
+      date = null,
+      shapeId = null;
+  const GameArgs.event(String this.shapeId)
+    : mode = GameMode.event,
+      level = 0,
+      index = 0,
+      date = null;
 
   final GameMode mode;
+
+  /// Campaign level, or the week for the Weekly Cup.
   final int level;
   final DateTime? date;
+
+  /// Board number in endless, zen, timed and weekly modes.
+  final int index;
+  final String? shapeId;
+
+  Puzzle get puzzle => switch (mode) {
+    GameMode.campaign => LevelCatalog.level(level),
+    GameMode.daily => LevelCatalog.daily(date!),
+    GameMode.endless => LevelCatalog.endless(index),
+    GameMode.zen => LevelCatalog.zen(index),
+    GameMode.timed => LevelCatalog.timed(index),
+    GameMode.weekly => LevelCatalog.weekly(level, index),
+    GameMode.event => LevelCatalog.event(shapeId!),
+  };
+
+  /// Zen is the only mode without hearts.
+  bool get hasHearts => mode != GameMode.zen;
+
+  /// Shows a running clock.
+  bool get showsClock => mode == GameMode.timed || mode == GameMode.weekly;
+
+  /// Campaign and event pictures go into the Shape Album.
+  bool get collects => mode == GameMode.campaign || mode == GameMode.event;
+
+  /// The board after this one in the same mode.
+  GameArgs? get next => switch (mode) {
+    GameMode.campaign =>
+      level < LevelCatalog.totalLevels ? GameArgs.campaign(level + 1) : null,
+    GameMode.endless => GameArgs.endless(index + 1),
+    GameMode.zen => GameArgs.zen(index + 1),
+    GameMode.timed => GameArgs.timed(index + 1),
+    GameMode.weekly =>
+      index + 1 < LevelCatalog.weeklyBoards
+          ? GameArgs.weekly(level, index + 1)
+          : null,
+    GameMode.daily || GameMode.event => null,
+  };
+
+  ShapeDef get shape => ShapeLibrary.byId(puzzle.shapeId);
 }
 
-/// Summary of a finished puzzle, shown on the result screen.
+/// Summary of a finished puzzle, shown on the cleared screen.
 class LevelResult {
   const LevelResult({
     required this.args,
@@ -24,6 +106,9 @@ class LevelResult {
     required this.earnedHint,
     required this.firstClear,
     required this.streak,
+    required this.arrows,
+    required this.outcome,
+    this.cupTotal,
   });
 
   final GameArgs args;
@@ -38,6 +123,13 @@ class LevelResult {
 
   /// Daily streak after solving (daily mode only).
   final int streak;
+
+  /// Number of arrows on the board.
+  final int arrows;
+  final BoardOutcome outcome;
+
+  /// Weekly Cup total once all five boards are done.
+  final Duration? cupTotal;
 
   bool get perfect => crashes == 0 && hintsUsed == 0;
 

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-enum ShellTab { home, levels, daily, settings }
+enum ShellTab { home, levels, album, profile }
 
 class ShellController extends GetxController {
   final tab = ShellTab.home.obs;

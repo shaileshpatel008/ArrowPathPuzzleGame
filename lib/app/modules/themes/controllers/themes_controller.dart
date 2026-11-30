@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../../../core/theme/skins.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../data/game/level_catalog.dart';
-import '../../../data/game/level_spec.dart';
+import '../../../data/game/puzzle.dart';
 import '../../../data/services/audio_service.dart';
 import '../../../data/services/progress_service.dart';
 import '../../../data/services/settings_service.dart';
@@ -17,7 +17,7 @@ class ThemesController extends GetxController {
   final AudioService _audio = Get.find();
 
   /// A small puzzle used for the live preview.
-  final LevelSpec preview = LevelCatalog.level(6);
+  final Puzzle preview = LevelCatalog.level(6);
 
   List<Skin> get skins => Skins.all;
 

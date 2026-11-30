@@ -1,19 +1,20 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../modules/game/bindings/game_binding.dart';
 import '../modules/game/views/game_view.dart';
+import '../modules/daily/views/daily_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/plus/bindings/plus_binding.dart';
 import '../modules/plus/views/plus_view.dart';
 import '../modules/result/bindings/result_binding.dart';
 import '../modules/result/views/result_view.dart';
+import '../modules/settings/views/settings_view.dart';
 import '../modules/shell/bindings/shell_binding.dart';
 import '../modules/shell/views/shell_view.dart';
 import '../modules/splash/bindings/splash_binding.dart';
 import '../modules/splash/views/splash_view.dart';
-import '../modules/stats/bindings/stats_binding.dart';
-import '../modules/stats/views/stats_view.dart';
 import '../modules/store/bindings/store_binding.dart';
 import '../modules/store/views/store_view.dart';
 import '../modules/themes/bindings/themes_binding.dart';
@@ -68,9 +69,16 @@ abstract final class AppPages {
       transitionDuration: _fast,
     ),
     GetPage(
-      name: Routes.stats,
-      page: () => const StatsView(),
-      binding: StatsBinding(),
+      name: Routes.daily,
+      page: () => const Scaffold(body: DailyView()),
+      binding: DailyBinding(),
+      transition: Transition.rightToLeftWithFade,
+      transitionDuration: _fast,
+    ),
+    GetPage(
+      name: Routes.settings,
+      page: () => const Scaffold(body: SettingsView()),
+      binding: SettingsBinding(),
       transition: Transition.rightToLeftWithFade,
       transitionDuration: _fast,
     ),

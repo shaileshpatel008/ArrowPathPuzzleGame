@@ -3,52 +3,67 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 import '../../../config/app_config.dart';
-import '../../../core/utils/day.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../data/game/board_logic.dart';
 import '../../../data/game/level_catalog.dart';
-import '../../../data/game/level_spec.dart';
+import '../../../data/game/puzzle.dart';
+import '../../../data/game/shape_library.dart';
 import '../../../data/models/level_result.dart';
 import '../../../data/services/ads_service.dart';
 import '../../../data/services/audio_service.dart';
+import '../../../data/services/player_stats_service.dart';
 import '../../../data/services/progress_service.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
-import '../models/board_arrow.dart';
+import '../models/board_fx.dart';
 import '../views/game_sheets.dart';
 
 class GameController extends GetxController {
   final ProgressService progress = Get.find();
   final WalletService wallet = Get.find();
   final SettingsService settings = Get.find();
+  final PlayerStatsService stats = Get.find();
   final AudioService _audio = Get.find();
   final AdsService ads = Get.find();
 
   late final GameArgs args;
-  late final LevelSpec spec;
-  late final List<BoardArrow> arrows;
-  late final Map<int, BoardArrow> _byId;
+  late final Puzzle puzzle;
+  late final Map<int, Snake> byId;
+  late final ShapeDef shape;
 
   final remaining = <int>{}.obs;
   final hearts = AppConfig.heartsPerLevel.obs;
+
+  /// Aim mode: the first tap on an arrow previews its way out.
   final aim = false.obs;
   final aimedId = RxnInt();
+  final aimRay = <Cell>[].obs;
+  final aimBlocked = false.obs;
   final hintId = RxnInt();
   final flashIds = <int>{}.obs;
-  final path = <Cell>[].obs;
-  final pathTone = PathTone.none.obs;
-  final pathVersion = 0.obs;
   final status = GameStatus.playing.obs;
+  final elapsed = Duration.zero.obs;
+
+  /// Bumped by the Zoom button; the board decides the next zoom level.
+  final zoomRequests = 0.obs;
+
+  /// Set by the board while it is zoomed in.
+  final zoomed = false.obs;
   late final Rx<GameMessage> message;
+
+  final _fx = StreamController<BoardFx>.broadcast();
+  Stream<BoardFx> get fx => _fx.stream;
 
   final _history = <int>[];
   final _watch = Stopwatch();
+  Timer? _clock;
+  Timer? _flashTimer;
   int _taps = 0;
   int _crashes = 0;
   int _hintsUsed = 0;
   int _unflushedArrows = 0;
-  Timer? _flashTimer;
+  bool _recorded = false;
 
   // ----- Setup ----------------------------------------------------------------
 
@@ -57,41 +72,75 @@ class GameController extends GetxController {
     super.onInit();
     final a = Get.arguments;
     args = a is GameArgs ? a : GameArgs.campaign(progress.nextLevel);
-    spec = args.mode == GameMode.daily
-        ? LevelCatalog.daily(args.date!)
-        : LevelCatalog.level(args.level);
-    arrows = spec.arrows.map(BoardArrow.new).toList();
-    _byId = {for (final b in arrows) b.id: b};
+    puzzle = args.puzzle;
+    shape = ShapeLibrary.byId(puzzle.shapeId);
+    byId = {for (final s in puzzle.snakes) s.id: s};
     aim.value = settings.aimByDefault.value;
     message = GameMessage(_startMessage, MsgTone.info).obs;
     _reset(initial: true);
   }
 
-  String get _startMessage => args.mode == GameMode.campaign && args.level == 1
-      ? 'msg_first_level'.tr
-      : 'msg_start'.tr;
+  String get _startMessage {
+    if (args.mode == GameMode.campaign && args.level == 1) {
+      return 'msg_first_level'.tr;
+    }
+    return switch (args.mode) {
+      GameMode.zen => 'msg_zen'.tr,
+      GameMode.timed => 'msg_timed'.trParams({'n': '$timeLimit'}),
+      GameMode.weekly => 'msg_weekly'.trParams({'n': '${args.index + 1}'}),
+      _ => 'msg_start'.tr,
+    };
+  }
 
-  bool get isDaily => args.mode == GameMode.daily;
-  int get total => arrows.length;
+  int get total => puzzle.snakes.length;
   int get cleared => total - remaining.length;
+  bool get isDaily => args.mode == GameMode.daily;
+  bool get hasHearts => args.hasHearts;
+  bool get showsClock => args.showsClock;
 
-  String get title => isDaily
-      ? 'daily_challenge'.tr
-      : 'level_n'.trParams({'n': '${args.level}'});
+  /// Seconds allowed in timed mode.
+  int get timeLimit => LevelCatalog.timeLimitFor(puzzle);
+
+  int get secondsLeft =>
+      (timeLimit - elapsed.value.inSeconds).clamp(0, timeLimit);
+
+  String get title => switch (args.mode) {
+    GameMode.campaign => 'level_n'.trParams({'n': '${args.level}'}),
+    GameMode.daily => 'daily_challenge'.tr,
+    GameMode.endless => 'mode_endless'.tr,
+    GameMode.zen => 'mode_zen'.tr,
+    GameMode.timed => 'mode_timed'.tr,
+    GameMode.weekly => 'weekly_cup'.tr,
+    GameMode.event => shape.nameKey.tr,
+  };
 
   String get subtitle {
-    if (isDaily) return Day.key(args.date!);
-    final ch = LevelCatalog.chapterOf(args.level);
-    return 'chapter_label'.trParams({
-      'num': '${ch.number}',
-      'title': ch.titleKey.tr,
-    });
+    final size = '${puzzle.size}×${puzzle.size}';
+    final name = shape.nameKey.tr;
+    return switch (args.mode) {
+      GameMode.campaign => 'game_sub_shapes'.trParams({
+        'shape': puzzle.size >= 20
+            ? 'big_shape'.trParams({'shape': name})
+            : name,
+        'size': size,
+      }),
+      GameMode.endless => 'game_sub_endless'.trParams({
+        'n': '${stats.s.endlessRun + 1}',
+        'size': size,
+      }),
+      GameMode.weekly => 'game_sub_weekly'.trParams({
+        'n': '${args.index + 1}',
+        'total': '${LevelCatalog.weeklyBoards}',
+      }),
+      GameMode.event => 'game_sub_event'.trParams({'size': size}),
+      _ => 'game_sub_shape'.trParams({'shape': name, 'size': size}),
+    };
   }
 
   void _reset({bool initial = false}) {
     remaining
       ..clear()
-      ..addAll(arrows.map((a) => a.id));
+      ..addAll(puzzle.snakes.map((s) => s.id));
     _history.clear();
     hearts.value = AppConfig.heartsPerLevel;
     _taps = 0;
@@ -99,45 +148,80 @@ class GameController extends GetxController {
     _hintsUsed = 0;
     status.value = GameStatus.playing;
     _clearHighlights();
-    for (final (i, a) in arrows.indexed) {
-      a.gone.value = false;
-      a.play(ArrowFxKind.enter, delayMs: (initial ? 120 : 0) + i * 16);
-    }
+    _fx.add(const IntroFx());
     _watch
       ..reset()
       ..start();
+    elapsed.value = Duration.zero;
+    _clock?.cancel();
+    _clock = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
     if (!initial) _say('msg_restart'.tr, MsgTone.info);
+  }
+
+  void _tick() {
+    if (status.value != GameStatus.playing) return;
+    final e = _watch.elapsed;
+    if (e.inSeconds != elapsed.value.inSeconds) elapsed.value = e;
+    if (args.mode == GameMode.timed && e.inSeconds >= timeLimit) _timeUp();
   }
 
   // ----- Rules ----------------------------------------------------------------
 
-  List<ArrowSpec> get _remainingSpecs =>
-      arrows.where((a) => remaining.contains(a.id)).map((a) => a.spec).toList();
+  RayResult _ray(int id) => BoardLogic.cast(
+    puzzle,
+    byId[id]!,
+    BoardLogic.occupancy(puzzle, remaining),
+  );
 
-  RayResult _ray(int id) =>
-      BoardLogic.castAgainst(_byId[id]!.spec, spec.size, _remainingSpecs);
+  /// A tap at fractional grid coordinates (x = column, y = row).
+  void tapAt(double x, double y) {
+    final id = BoardLogic.hitTest(puzzle, remaining, x, y);
+    if (id != null) tapArrow(id);
+  }
+
+  /// Press and hold: preview where the arrow would go.
+  void previewAt(double x, double y) {
+    if (status.value != GameStatus.playing) return;
+    final id = BoardLogic.hitTest(puzzle, remaining, x, y);
+    if (id == null) return;
+    _showAim(id);
+  }
+
+  void endPreview() {
+    if (aim.value) return;
+    aimedId.value = null;
+    aimRay.clear();
+    flashIds.clear();
+  }
+
+  void _showAim(int id) {
+    final ray = _ray(id);
+    aimedId.value = id;
+    aimRay.assignAll(ray.cells);
+    aimBlocked.value = !ray.isClear;
+    flashIds.assignAll([if (!ray.isClear) ray.blockerId!]);
+    _say(
+      ray.isClear ? 'msg_aim_clear'.tr : 'msg_aim_blocked'.tr,
+      ray.isClear ? MsgTone.info : MsgTone.warn,
+    );
+    _audio.play(Sfx.tap);
+    settings.tick();
+  }
 
   void tapArrow(int id) {
     if (status.value != GameStatus.playing || !remaining.contains(id)) return;
     hintId.value = null;
 
     if (aim.value && aimedId.value != id) {
-      final ray = _ray(id);
-      aimedId.value = id;
-      _showPath(ray.cells, ray.isClear ? PathTone.aim : PathTone.blocked);
-      flashIds.assignAll([if (!ray.isClear) ray.blockerId!]);
-      _say(
-        ray.isClear ? 'msg_aim_clear'.tr : 'msg_aim_blocked'.tr,
-        ray.isClear ? MsgTone.info : MsgTone.warn,
-      );
-      _audio.play(Sfx.tap);
-      settings.tick();
+      _showAim(id);
       return;
     }
 
     _taps++;
     aimedId.value = null;
+    aimRay.clear();
     final ray = _ray(id);
+    stats.recordTap(safe: ray.isClear);
     if (ray.isClear) {
       _clear(id, ray);
     } else {
@@ -149,8 +233,8 @@ class GameController extends GetxController {
     remaining.remove(id);
     _history.add(id);
     _unflushedArrows++;
-    _byId[id]!.play(ArrowFxKind.exit, cells: ray.cells.length + 2);
-    _clearHighlights();
+    _fx.add(ExitFx(id, ray.cells.length + 1));
+    flashIds.clear();
     _audio.play(Sfx.whoosh);
     settings.lightImpact();
     if (remaining.isEmpty) {
@@ -161,26 +245,21 @@ class GameController extends GetxController {
   }
 
   void _crash(int id, RayResult ray) {
-    hearts.value--;
     _crashes++;
-    _byId[id]!.play(ArrowFxKind.bump, cells: ray.cells.length);
-    _byId[ray.blockerId!]!.play(
-      ArrowFxKind.shake,
-      delayMs: 60 + ray.cells.length * 30,
-    );
-    _showPath(ray.cells, PathTone.blocked);
+    _fx.add(BumpFx(id, ray.cells.length, ray.blockerId!));
     flashIds.assignAll([id, ray.blockerId!]);
     _audio.play(Sfx.crash);
     settings.heavyImpact();
     _flashTimer?.cancel();
-    _flashTimer = Timer(const Duration(milliseconds: 900), () {
-      flashIds.clear();
-      if (pathTone.value == PathTone.blocked) {
-        _showPath(const [], PathTone.none);
-      }
-    });
+    _flashTimer = Timer(const Duration(milliseconds: 900), flashIds.clear);
+    if (!hasHearts) {
+      _say('msg_zen_crash'.tr, MsgTone.warn);
+      return;
+    }
+    hearts.value--;
     if (hearts.value <= 0) {
       status.value = GameStatus.lost;
+      _watch.stop();
       _say('msg_out_of_hearts'.tr, MsgTone.bad);
       unawaited(_flushArrows());
       Future<void>.delayed(const Duration(milliseconds: 650), () {
@@ -189,34 +268,84 @@ class GameController extends GetxController {
         }
       });
     } else {
-      _say('msg_crash'.tr, MsgTone.bad);
+      _say(
+        args.mode == GameMode.weekly ? 'msg_crash_penalty'.tr : 'msg_crash'.tr,
+        MsgTone.bad,
+      );
+    }
+  }
+
+  void _timeUp() {
+    if (status.value != GameStatus.playing) return;
+    status.value = GameStatus.lost;
+    _watch.stop();
+    _say('msg_time_up'.tr, MsgTone.bad);
+    _audio.play(Sfx.crash);
+    unawaited(_flushArrows());
+    unawaited(_recordLoss());
+    unawaited(GameSheets.timeUp(this));
+  }
+
+  Future<void> _recordLoss() async {
+    if (_recorded) return;
+    _recorded = true;
+    await stats.recordAbandoned(_watch.elapsed);
+    switch (args.mode) {
+      case GameMode.endless:
+        await stats.onEndlessLost();
+      case GameMode.timed:
+        await stats.onTimedLost();
+      default:
+        break;
     }
   }
 
   Future<void> _win() async {
     status.value = GameStatus.won;
     _watch.stop();
+    _clock?.cancel();
+    _recorded = true;
     _say('msg_cleared'.tr, MsgTone.good);
     await _flushArrows();
     final stars = LevelResult.starsFor(_crashes);
     var earnedHint = false;
     var firstClear = false;
     var streak = 0;
-    if (isDaily) {
-      streak = await progress.recordDailySolve(args.date!);
-    } else {
-      final outcome = await progress.recordLevelClear(
-        level: args.level,
-        starCount: stars,
-        usedHint: _hintsUsed > 0,
-      );
-      earnedHint = outcome.earnedHint;
-      firstClear = outcome.firstClear;
-      if (earnedHint) wallet.addHints(1);
+    Duration? cupTotal;
+    switch (args.mode) {
+      case GameMode.campaign:
+        final o = await progress.recordLevelClear(
+          level: args.level,
+          starCount: stars,
+          usedHint: _hintsUsed > 0,
+        );
+        earnedHint = o.earnedHint;
+        firstClear = o.firstClear;
+        if (earnedHint) wallet.addHints(1);
+      case GameMode.daily:
+        streak = await progress.recordDailySolve(args.date!);
+      case GameMode.endless:
+        await stats.onEndlessWin();
+      case GameMode.zen:
+        await stats.onZenWin();
+      case GameMode.timed:
+        await stats.onTimedWin(_watch.elapsed);
+      case GameMode.weekly:
+        final t = await stats.onCupBoard(_watch.elapsed, crashes: _crashes);
+        if (t != null) cupTotal = Duration(milliseconds: t);
+      case GameMode.event:
+        break;
     }
+    final outcome = await stats.recordBoard(
+      shapeId: puzzle.shapeId,
+      size: puzzle.size,
+      arrows: total,
+      played: _watch.elapsed,
+      collect: args.collects,
+    );
     _audio.play(Sfx.win);
     settings.success();
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await Future<void>.delayed(const Duration(milliseconds: 750));
     if (isClosed) return;
     await Get.offNamed<void>(
       Routes.result,
@@ -231,6 +360,9 @@ class GameController extends GetxController {
         earnedHint: earnedHint,
         firstClear: firstClear,
         streak: streak,
+        arrows: total,
+        outcome: outcome,
+        cupTotal: cupTotal,
       ),
     );
   }
@@ -246,9 +378,7 @@ class GameController extends GetxController {
     final id = _history.removeLast();
     remaining.add(id);
     _unflushedArrows = (_unflushedArrows - 1).clamp(0, 1 << 30);
-    final a = _byId[id]!;
-    a.gone.value = false;
-    a.play(ArrowFxKind.undo);
+    _fx.add(ReturnFx(id, _ray(id).cells.length + 1));
     _clearHighlights();
     _audio.play(Sfx.tap);
     _say('msg_undone'.tr, MsgTone.info);
@@ -260,46 +390,45 @@ class GameController extends GetxController {
       unawaited(GameSheets.outOfHints(this));
       return;
     }
-    final free = BoardLogic.freeArrows(spec.size, _remainingSpecs);
-    if (free.isEmpty) return;
-    // Prefer the arrow that unblocks the most others.
-    free.sort((a, b) => _blocks(b).compareTo(_blocks(a)));
-    final pick = free.first;
+    final pick = BoardLogic.bestHint(puzzle, remaining);
+    if (pick == null) return;
     wallet.spendHint();
     _hintsUsed++;
     unawaited(progress.addHintUsed());
     aimedId.value = null;
+    aimRay.clear();
     flashIds.clear();
-    hintId.value = pick.id;
-    _showPath(_ray(pick.id).cells, PathTone.hint);
+    hintId.value = pick;
     _audio.play(Sfx.hint);
     settings.tick();
     _say('msg_hint'.tr, MsgTone.warn);
   }
 
-  int _blocks(ArrowSpec a) {
-    var n = 0;
-    final specs = _remainingSpecs;
-    for (final other in specs) {
-      if (other.id == a.id) continue;
-      if (BoardLogic.castAgainst(other, spec.size, specs).blockerId == a.id) {
-        n++;
-      }
-    }
-    return n;
-  }
-
   void toggleAim() {
     aim.toggle();
-    aimedId.value = null;
     _clearHighlights();
     _audio.play(Sfx.tap);
     _say(aim.value ? 'msg_aim_on'.tr : 'msg_aim_off'.tr, MsgTone.info);
   }
 
+  void cycleZoom() {
+    zoomRequests.value++;
+    _audio.play(Sfx.tap);
+    settings.tick();
+  }
+
+  void setColourMode(bool on) {
+    if (settings.colourByDirection.value == on) return;
+    settings.colourByDirection.value = on;
+    _audio.play(Sfx.tap);
+    settings.tick();
+  }
+
   void restart() {
     _audio.play(Sfx.tap);
+    if (status.value == GameStatus.lost) unawaited(_recordLoss());
     unawaited(_flushArrows());
+    _recorded = false;
     _reset();
   }
 
@@ -324,6 +453,7 @@ class GameController extends GetxController {
   void _revive() {
     hearts.value = 1;
     status.value = GameStatus.playing;
+    _watch.start();
     _audio.play(Sfx.reward);
     _say('msg_revived'.tr, MsgTone.good);
   }
@@ -339,7 +469,14 @@ class GameController extends GetxController {
     }
   }
 
-  Future<void> pause() => GameSheets.pause(this);
+  Future<void> pause() async {
+    final wasRunning = _watch.isRunning;
+    _watch.stop();
+    await GameSheets.pause(this);
+    if (wasRunning && status.value == GameStatus.playing && !isClosed) {
+      _watch.start();
+    }
+  }
 
   void exitToLevels() {
     Get.back<void>();
@@ -347,16 +484,11 @@ class GameController extends GetxController {
 
   // ----- Helpers --------------------------------------------------------------
 
-  void _showPath(List<Cell> cells, PathTone tone) {
-    path.assignAll(cells);
-    pathTone.value = tone;
-    pathVersion.value++;
-  }
-
   void _clearHighlights() {
     hintId.value = null;
+    aimedId.value = null;
+    aimRay.clear();
     flashIds.clear();
-    _showPath(const [], PathTone.none);
   }
 
   void _say(String text, MsgTone tone) =>
@@ -370,8 +502,11 @@ class GameController extends GetxController {
 
   @override
   void onClose() {
+    _clock?.cancel();
     _flashTimer?.cancel();
+    if (!_recorded && _taps > 0) unawaited(_recordLoss());
     unawaited(_flushArrows());
+    unawaited(_fx.close());
     super.onClose();
   }
 }

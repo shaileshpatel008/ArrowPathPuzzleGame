@@ -29,15 +29,24 @@ class DailyView extends GetView<DailyController> {
           children: [
             SizedBox(
               height: 48,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'daily_challenge'.tr,
-                    style: context.text.headlineSmall,
+              child: Row(
+                children: [
+                  if (Navigator.of(context).canPop()) ...[
+                    CircleIconButton(
+                      icon: Icons.chevron_left_rounded,
+                      onTap: Get.back<void>,
+                      semanticLabel: 'back'.tr,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'daily_challenge'.tr,
+                      style: context.text.headlineSmall,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
             const SizedBox(height: 10),
@@ -243,7 +252,7 @@ class DailyView extends GetView<DailyController> {
                               'daily_card_title'.trParams({
                                 'size': '${LevelCatalog.dailySize}',
                                 'n':
-                                    '${LevelCatalog.daily(today).arrows.length}',
+                                    '${LevelCatalog.daily(today).snakes.length}',
                               }),
                               style: displayStyle(19, color: p.onContrast),
                             ),

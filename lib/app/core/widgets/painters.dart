@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../data/game/direction.dart';
-import '../../data/game/level_spec.dart';
+import '../../data/game/puzzle.dart';
 
 /// Draws an arrow glyph pointing [direction] inside [rect].
 void paintArrowGlyph(
@@ -168,67 +168,99 @@ class _LogoPainter extends CustomPainter {
   bool shouldRepaint(_LogoPainter old) => old.t != t || old.light != light;
 }
 
-/// Static preview of a puzzle (home hero card, theme previews).
+/// Static preview of a puzzle (home hero card, theme previews, album).
 class MiniBoard extends StatelessWidget {
   const MiniBoard({
     super.key,
     required this.spec,
-    required this.cellColor,
     required this.tileColor,
-    required this.glyphColor,
+    this.cellColor,
     this.size = 96,
+    this.strokeFactor = .3,
   });
 
-  final LevelSpec spec;
-  final Color cellColor;
+  final Puzzle spec;
+
+  /// Colour of each arrow by its direction.
   final Color Function(Direction) tileColor;
-  final Color glyphColor;
+
+  /// Dots on empty cells (null hides them).
+  final Color? cellColor;
   final double size;
+  final double strokeFactor;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
     child: CustomPaint(
-      painter: _MiniBoardPainter(spec, cellColor, tileColor, glyphColor),
+      painter: _MiniBoardPainter(spec, cellColor, tileColor, strokeFactor),
     ),
   );
 }
 
 class _MiniBoardPainter extends CustomPainter {
-  _MiniBoardPainter(this.spec, this.cell, this.tile, this.glyph);
+  _MiniBoardPainter(this.spec, this.cell, this.tile, this.stroke);
 
-  final LevelSpec spec;
-  final Color cell;
+  final Puzzle spec;
+  final Color? cell;
   final Color Function(Direction) tile;
-  final Color glyph;
+  final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final n = spec.size;
-    final gap = size.width * 0.045;
-    final c = (size.width - gap * (n - 1)) / n;
-    final occupied = {for (final a in spec.arrows) a.row * n + a.col: a};
-    for (var r = 0; r < n; r++) {
-      for (var col = 0; col < n; col++) {
-        final rect = Rect.fromLTWH(col * (c + gap), r * (c + gap), c, c);
-        final a = occupied[r * n + col];
-        if (a == null) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(rect, Radius.circular(c * 0.28)),
-            Paint()..color = cell,
-          );
-        } else {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(rect, Radius.circular(c * 0.28)),
-            Paint()..color = tile(a.direction),
-          );
-          paintArrowGlyph(canvas, rect, a.direction, glyph, strokeFactor: 0.13);
+    final s = size.width / spec.cols;
+    Offset ctr(Cell c) => Offset((c.col + .5) * s, (c.row + .5) * s);
+    if (cell != null) {
+      final used = {
+        for (final sn in spec.snakes)
+          for (final c in sn.cells) c,
+      };
+      final dot = Paint()..color = cell!;
+      for (var r = 0; r < spec.rows; r++) {
+        for (var c = 0; c < spec.cols; c++) {
+          if (spec.mask.contains(r, c) && !used.contains(Cell(r, c))) {
+            canvas.drawCircle(ctr(Cell(r, c)), s * .09, dot);
+          }
         }
       }
+    }
+    for (final sn in spec.snakes) {
+      final colour = tile(sn.direction);
+      final path = Path();
+      final pts = sn.cells.reversed.map(ctr).toList();
+      path.moveTo(pts.first.dx, pts.first.dy);
+      for (final p in pts.skip(1)) {
+        path.lineTo(p.dx, p.dy);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = colour
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      final h = pts.last;
+      final u = Offset(
+        sn.direction.dCol.toDouble(),
+        sn.direction.dRow.toDouble(),
+      );
+      final pp = Offset(-u.dy, u.dx);
+      final tip = h + u * (s * .46);
+      final back = h - u * (s * .06);
+      canvas.drawPath(
+        Path()
+          ..moveTo(tip.dx, tip.dy)
+          ..lineTo(back.dx + pp.dx * s * .34, back.dy + pp.dy * s * .34)
+          ..lineTo(back.dx - pp.dx * s * .34, back.dy - pp.dy * s * .34)
+          ..close(),
+        Paint()..color = colour,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_MiniBoardPainter old) =>
-      old.spec != spec || old.cell != cell || old.glyph != glyph;
+      old.spec != spec || old.cell != cell || old.stroke != stroke;
 }

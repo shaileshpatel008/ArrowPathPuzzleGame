@@ -1,7 +1,15 @@
 # Arrow Path Puzzle
 
-Tap the arrows, find the right order and clear the board.
-Flutter + GetX, AdMob (with UMP consent) and Google Play Billing.
+Long, bendy arrows on shaped boards: tap one and it slides out along its own
+path. Clear the board to reveal a picture for your Shape Album.
+Flutter + GetX, AdMob (with UMP consent), Google Play Billing and Google Play
+Games Services (Weekly Cup leaderboard, achievements, cloud backup).
+
+**v2 features:** 200 shape levels (7×7 up to 24×24), Daily, Endless, Zen
+(no hearts), Timed and the Weekly Star Cup; hint glow, press-and-hold aim,
+undo, zoom with mini-map, "colour by direction"; Shape Album with seasonal
+packs (Diwali, Winter); share card (WhatsApp, Instagram…); brain stats and
+achievements; phone and tablet layouts (side rail, two-panel game).
 
 - **Package:** `com.shaileshpatel008.arrowpathpuzzle`
 - **Flutter:** 3.47 or newer (built and tested on 3.50.1) · **Dart:** 3.13+ · **minSdk:** 24 · **targetSdk:** Flutter default (latest)
@@ -13,7 +21,7 @@ Flutter + GetX, AdMob (with UMP consent) and Google Play Billing.
 ```bash
 flutter pub get
 flutter run            # debug: always uses Google TEST ads
-flutter test           # 13 unit tests (levels, streaks, stars)
+flutter test           # engine, streak and screen tests
 ```
 
 The game works fully offline. The shop shows prices only when the app was
@@ -31,6 +39,7 @@ lib/
    ├─ config/                     # ⚙️ everything you edit before release
    │  ├─ app_config.dart          # name, URLs, gameplay tuning
    │  ├─ ad_config.dart           # AdMob unit IDs + frequency rules
+   │  ├─ games_config.dart        # Play Games leaderboard + achievement IDs
    │  └─ iap_config.dart          # Play product IDs
    ├─ core/
    │  ├─ constants/storage_keys.dart
@@ -39,13 +48,14 @@ lib/
    │  ├─ utils/day.dart           # calendar-day maths
    │  └─ widgets/                 # Pressable, AppButton, sheets, confetti, painters…
    ├─ data/
-   │  ├─ game/                    # pure Dart engine (no Flutter): rules, generator, levels
-   │  ├─ models/                  # GameArgs, LevelResult, StreakState
+   │  ├─ game/                    # pure Dart engine: long arrows, shapes, generator, levels, events
+   │  ├─ models/                  # GameArgs, LevelResult, StreakState, PlayerStats
    │  └─ services/                # GetxServices: storage, settings, progress,
-   │                              # wallet, audio, consent, ads, iap, platform, lifecycle
+   │                              # wallet, audio, consent, ads, iap, platform, lifecycle,
+   │                              # player stats (album, brain stats), play games
    ├─ modules/                    # one folder per screen: bindings/ controllers/ views/
    │  ├─ splash  onboarding  shell  home  levels  game  result
-   │  └─ daily  themes  stats  settings  store  plus
+   │  └─ album  profile  daily  themes  settings  store  plus  update
    └─ routes/                     # app_routes.dart + app_pages.dart
 assets/  audio (generated SFX + music loop) · branding (icon, splash) · fonts (OFL)
 docs/    Play policy checklist + GitHub Pages site (privacy.html, terms.html)
@@ -113,6 +123,37 @@ and owned items and subscriptions are re-read from Play on every launch.
 
 **Before you scale:** replace `LocalPurchaseVerifier` with server-side
 verification (Google Play Developer API). See `purchase_verifier.dart`.
+
+## 4a. Play Games Services (Weekly Cup, achievements, cloud backup)
+
+The game runs fine without this; the Profile screen then shows
+"Connect Play Games" and nothing is sent anywhere. To switch it on:
+
+1. Play Console → **Grow users → Play Games Services → Setup and management →
+   Configuration**: create the Play Games project and link the app (add an
+   Android OAuth credential for the upload key and the Play app-signing key).
+2. Copy the numeric **Project ID** and create
+   `android/app/src/main/res/values/games-ids.xml`:
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <resources>
+       <string name="game_services_project_id" translatable="false">YOUR_PROJECT_ID</string>
+   </resources>
+   ```
+   Then uncomment the `com.google.android.gms.games.APP_ID` meta-data in
+   `android/app/src/main/AndroidManifest.xml`.
+3. **Leaderboards:** create *Weekly Star Cup* (format Time, smaller is better)
+   and *Endless best run* (Numeric, larger is better).
+4. **Achievements:** create the 8 achievements listed in
+   `lib/app/config/games_config.dart` (First picture, Flawless 10, Week streak,
+   Zen master, Speedster, Collector, Century, Big thinker).
+5. Paste every id (`CgkI…`) into `games_config.dart`.
+6. Turn on **Saved games** in the Play Games configuration (cloud backup).
+7. Add testers under Play Games → Testers and publish the configuration.
+
+Every Play Games call is guarded with a timeout and only happens after the
+player taps "Connect Play Games", so a missing or wrong setup can never
+crash the game.
 
 ## 4b. In-app updates (Google Play)
 

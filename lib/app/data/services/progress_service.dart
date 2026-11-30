@@ -192,6 +192,36 @@ class ProgressService extends GetxService {
     return true;
   }
 
+  /// Merges a cloud backup, keeping the best of local and remote.
+  Future<void> mergeBackup({
+    required int highest,
+    required Map<int, int> stars,
+    required List<String> daily,
+  }) async {
+    if (highest > highestCleared.value) {
+      highestCleared.value = highest.clamp(0, LevelCatalog.totalLevels);
+      await _storage.write(StorageKeys.highestCleared, highestCleared.value);
+    }
+    var changed = false;
+    stars.forEach((level, count) {
+      if (count > starsFor(level)) {
+        this.stars[level] = count;
+        changed = true;
+      }
+    });
+    if (changed) {
+      await _storage.write(
+        StorageKeys.stars,
+        this.stars.map((k, v) => MapEntry(k.toString(), v)),
+      );
+    }
+    final before = dailySolved.length;
+    dailySolved.addAll(daily);
+    if (dailySolved.length != before) {
+      await _storage.write(StorageKeys.dailySolved, dailySolved.toList());
+    }
+  }
+
   Future<void> resetAll() async {
     await _storage.resetProgress();
     init();

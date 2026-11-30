@@ -19,6 +19,9 @@ class SettingsService extends GetxService {
   late final RxBool colorBlind;
   late final RxBool reduceMotion;
 
+  /// Draw arrows in four colours, one per direction.
+  late final RxBool colourByDirection;
+
   SettingsService init() {
     skinId = (_storage.readString(StorageKeys.skinId) ?? Skins.daylight.id).obs;
     aimByDefault = _bool(StorageKeys.aimByDefault, false);
@@ -27,6 +30,7 @@ class SettingsService extends GetxService {
     haptics = _bool(StorageKeys.haptics, true);
     colorBlind = _bool(StorageKeys.colorBlind, false);
     reduceMotion = _bool(StorageKeys.reduceMotion, false);
+    colourByDirection = _bool(StorageKeys.colourByDirection, false);
     ever<String>(skinId, (v) => _storage.write(StorageKeys.skinId, v));
     return this;
   }

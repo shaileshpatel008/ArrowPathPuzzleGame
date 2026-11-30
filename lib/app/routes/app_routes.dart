@@ -5,7 +5,8 @@ abstract final class Routes {
   static const game = '/game';
   static const result = '/result';
   static const themes = '/themes';
-  static const stats = '/stats';
+  static const daily = '/daily';
+  static const settings = '/settings';
   static const store = '/store';
   static const plus = '/plus';
 }
