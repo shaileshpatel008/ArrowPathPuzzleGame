@@ -5,6 +5,11 @@
 /// Also put the numeric project id in
 /// `android/app/src/main/res/values/games-ids.xml`. See README.md.
 abstract final class GamesConfig {
+  /// Set to true once the Play Games project id is in games-ids.xml and the
+  /// APP_ID meta-data in AndroidManifest.xml is uncommented. Players who
+  /// already use Play Games are then signed in silently at launch.
+  static const projectConfigured = false;
+
   /// Weekly Star Cup leaderboard. Set it to "smaller is better" and format
   /// "Time (milliseconds)".
   static const weeklyCupLeaderboard = 'REPLACE_WEEKLY_CUP_LEADERBOARD_ID';

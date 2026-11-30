@@ -48,9 +48,28 @@ class PlayGamesService extends GetxService {
 
   bool get linked => _storage.readBool(StorageKeys.playGamesLinked);
 
+  /// Run after every successful sign-in (syncs achievements and scores).
+  final onSignedIn = <Future<void> Function()>[];
+
   PlayGamesService init() {
-    if (supported && linked) unawaited(_restoreSession());
+    if (supported && (GamesConfig.projectConfigured || linked)) {
+      // Play Games signs returning players in automatically at launch; pick
+      // that up once the first screen is showing.
+      Future<void>.delayed(const Duration(seconds: 2), _restoreSession);
+    }
     return this;
+  }
+
+  Future<void> _afterSignIn() async {
+    playerName.value = await _call('name', Player.getPlayerName);
+    await _storage.write(StorageKeys.playGamesLinked, true);
+    for (final f in onSignedIn) {
+      try {
+        await f();
+      } catch (e) {
+        _log('sync failed: $e');
+      }
+    }
   }
 
   void _log(String m) {
@@ -70,9 +89,9 @@ class PlayGamesService extends GetxService {
 
   Future<void> _restoreSession() async {
     final ok = await _call('isSignedIn', () => GameAuth.isSignedIn);
-    if (ok == true) {
+    if (ok == true && !signedIn.value) {
       signedIn.value = true;
-      playerName.value = await _call('name', Player.getPlayerName);
+      await _afterSignIn();
     }
   }
 
@@ -87,10 +106,7 @@ class PlayGamesService extends GetxService {
           r != null ||
           (await _call('isSignedIn', () => GameAuth.isSignedIn) ?? false);
       signedIn.value = ok;
-      if (ok) {
-        playerName.value = await _call('name', Player.getPlayerName);
-        await _storage.write(StorageKeys.playGamesLinked, true);
-      }
+      if (ok) await _afterSignIn();
       return ok;
     } finally {
       busy.value = false;

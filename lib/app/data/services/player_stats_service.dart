@@ -226,6 +226,18 @@ class PlayerStatsService extends GetxService {
     return fresh;
   }
 
+  /// Sends what was earned offline to Play Games after signing in.
+  Future<void> syncToGames() async {
+    final g = _games;
+    if (g == null || !g.signedIn.value) return;
+    checkAchievements();
+    for (final id in s.achievements) {
+      await g.unlock(id);
+    }
+    if (s.endlessBest > 0) await g.submitEndless(s.endlessBest);
+    if (cup.bestMs > 0) await g.submitCup(cup.bestMs);
+  }
+
   // ----- Cloud backup --------------------------------------------------------
 
   /// Everything worth backing up, as JSON.

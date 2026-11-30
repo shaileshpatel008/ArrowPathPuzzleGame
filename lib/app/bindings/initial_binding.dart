@@ -33,8 +33,12 @@ abstract final class InitialBinding {
     final settings = Get.put(SettingsService(storage).init(), permanent: true);
     final progress = Get.put(ProgressService(storage).init(), permanent: true);
     final wallet = Get.put(WalletService(storage).init(), permanent: true);
-    Get.put(PlayerStatsService(storage, progress).init(), permanent: true);
-    final games = Get.put(PlayGamesService(storage), permanent: true);
+    final stats = Get.put(
+      PlayerStatsService(storage, progress).init(),
+      permanent: true,
+    );
+    final games = Get.put(PlayGamesService(storage), permanent: true)
+      ..onSignedIn.add(stats.syncToGames);
     _guard('play games', games.init);
 
     final platform = Get.put(PlatformService(), permanent: true);
