@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play Games Services project id (Play Console > Play Games
+     Services > Setup and management > Configuration). -->
+<resources>
+    <string name="game_services_project_id" translatable="false">821012434043</string>
+</resources>

@@ -132,22 +132,16 @@ The game runs fine without this; the Profile screen then shows
 1. Play Console → **Grow users → Play Games Services → Setup and management →
    Configuration**: create the Play Games project and link the app (add an
    Android OAuth credential for the upload key and the Play app-signing key).
-2. Copy the numeric **Project ID** and create
-   `android/app/src/main/res/values/games-ids.xml`:
-   ```xml
-   <?xml version="1.0" encoding="utf-8"?>
-   <resources>
-       <string name="game_services_project_id" translatable="false">YOUR_PROJECT_ID</string>
-   </resources>
-   ```
-   Then uncomment the `com.google.android.gms.games.APP_ID` meta-data in
-   `android/app/src/main/AndroidManifest.xml`.
+2. The numeric **Project ID** is in
+   `android/app/src/main/res/values/games-ids.xml` (currently `821012434043`)
+   and the `com.google.android.gms.games.APP_ID` meta-data in
+   `AndroidManifest.xml` points at it.
 3. **Leaderboards:** create *Weekly Star Cup* (format Time, smaller is better)
    and *Endless best run* (Numeric, larger is better).
 4. **Achievements:** create the 8 achievements listed in
    `lib/app/config/games_config.dart` (First picture, Flawless 10, Week streak,
    Zen master, Speedster, Collector, Century, Big thinker).
-5. Paste every id (`CgkI…`) into `games_config.dart`.
+5. Every id (`CgkI…`) is in `games_config.dart` (already filled in).
 6. Turn on **Saved games** in the Play Games configuration (cloud backup).
 7. Add testers under Play Games → Testers and publish the configuration.
 

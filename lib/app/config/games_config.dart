@@ -8,25 +8,25 @@ abstract final class GamesConfig {
   /// Set to true once the Play Games project id is in games-ids.xml and the
   /// APP_ID meta-data in AndroidManifest.xml is uncommented. Players who
   /// already use Play Games are then signed in silently at launch.
-  static const projectConfigured = false;
+  static const projectConfigured = true;
 
   /// Weekly Star Cup leaderboard. Set it to "smaller is better" and format
   /// "Time (milliseconds)".
-  static const weeklyCupLeaderboard = 'REPLACE_WEEKLY_CUP_LEADERBOARD_ID';
+  static const weeklyCupLeaderboard = 'CgkI-5iewfIXEAIQAQ';
 
   /// Longest Endless run ("larger is better", numeric).
-  static const endlessLeaderboard = 'REPLACE_ENDLESS_LEADERBOARD_ID';
+  static const endlessLeaderboard = 'CgkI-5iewfIXEAIQAg';
 
   /// Achievement ids by local achievement id (see `Achievements.all`).
   static const achievements = <String, String>{
-    'first_picture': 'REPLACE_ACH_FIRST_PICTURE',
-    'flawless_10': 'REPLACE_ACH_FLAWLESS_10',
-    'week_streak': 'REPLACE_ACH_WEEK_STREAK',
-    'zen_master': 'REPLACE_ACH_ZEN_MASTER',
-    'speedster': 'REPLACE_ACH_SPEEDSTER',
-    'collector': 'REPLACE_ACH_COLLECTOR',
-    'century': 'REPLACE_ACH_CENTURY',
-    'big_board': 'REPLACE_ACH_BIG_BOARD',
+    'first_picture': 'CgkI-5iewfIXEAIQAw',
+    'flawless_10': 'CgkI-5iewfIXEAIQBA',
+    'week_streak': 'CgkI-5iewfIXEAIQBQ',
+    'zen_master': 'CgkI-5iewfIXEAIQBg',
+    'speedster': 'CgkI-5iewfIXEAIQBw',
+    'collector': 'CgkI-5iewfIXEAIQCA',
+    'century': 'CgkI-5iewfIXEAIQCQ',
+    'big_board': 'CgkI-5iewfIXEAIQCg',
   };
 
   /// Name of the saved game that holds the cloud backup.
