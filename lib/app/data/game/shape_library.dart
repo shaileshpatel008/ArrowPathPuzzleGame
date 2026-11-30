@@ -16,7 +16,7 @@ class ShapeDef {
 
   final String id;
 
-  /// `classic` or a seasonal event id.
+  /// `classic` or a seasonal event id (see `SeasonalEvents`).
   final String pack;
 
   /// Colours used when the finished picture is revealed, light to dark.
@@ -116,6 +116,9 @@ abstract final class ShapeLibrary {
     final a = x * x + y * y - 1;
     return a * a * a - x * x * y * y * y <= 0;
   }
+
+  static ShapeFn heartAt(double cx, double cy, double scale) =>
+      (u, v) => _heart((u - cx) / scale, (v - cy) / scale);
 
   static ShapeFn _flame(double cx, double top, double bottom, double w) => any([
     circle(cx, bottom - w, w),
@@ -459,10 +462,10 @@ abstract final class ShapeLibrary {
 
   // ----- Seasonal packs ------------------------------------------------------
 
-  static final diwali = <ShapeDef>[
+  static final lights = <ShapeDef>[
     ShapeDef(
       id: 'diya',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _fire,
       fn: any([
         both(ellipse(0, .18, .98, .66), (u, v) => v >= .18),
@@ -472,7 +475,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'rangoli',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _pink,
       fn: minus(
         polar((a) => .58 + .4 * math.cos(4 * a).abs()),
@@ -481,7 +484,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'lantern',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _orange,
       fn: any([
         (u, v) => u.abs() / .78 + (v - .02).abs() / .72 <= 1,
@@ -493,7 +496,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'firework',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _gold,
       fn: any([
         circle(0, 0, .42),
@@ -502,7 +505,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'lotus',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _pink,
       fn: any([
         ellipse(0, -.16, .28, .74),
@@ -515,7 +518,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'kalash',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _gold,
       fn: any([
         circle(0, .3, .64),
@@ -526,22 +529,22 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'candle',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _red,
       fn: any([rect(-.5, -.22, .5, .96), _flame(0, -1, -.3, .26)]),
     ),
     ShapeDef(
       id: 'fourstar',
-      pack: 'diwali',
+      pack: 'lights',
       shades: _fire,
       fn: starPoly(4, 1.0, .5),
     ),
   ];
 
-  static final winter = <ShapeDef>[
+  static final holiday = <ShapeDef>[
     ShapeDef(
       id: 'snowflake',
-      pack: 'winter',
+      pack: 'holiday',
       shades: _sky,
       fn: any([
         polar((a) => .38 + .6 * math.pow(math.cos(3 * a).abs(), 6)),
@@ -550,7 +553,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'gift',
-      pack: 'winter',
+      pack: 'holiday',
       shades: _red,
       fn: any([
         rect(-.86, -.36, .86, .96),
@@ -560,7 +563,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'snowman',
-      pack: 'winter',
+      pack: 'holiday',
       shades: _slate,
       fn: any([
         circle(0, .46, .52),
@@ -570,7 +573,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'mitten',
-      pack: 'winter',
+      pack: 'holiday',
       shades: _teal,
       fn: any([
         ellipse(.08, -.18, .52, .74),
@@ -580,7 +583,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'ornament',
-      pack: 'winter',
+      pack: 'holiday',
       shades: _purple,
       fn: any([
         circle(0, .2, .76),
@@ -590,7 +593,7 @@ abstract final class ShapeLibrary {
     ),
     ShapeDef(
       id: 'pine',
-      pack: 'winter',
+      pack: 'holiday',
       shades: _green,
       fn: any([
         starPoly(5, .3, .13, cy: -.7),
@@ -601,7 +604,466 @@ abstract final class ShapeLibrary {
     ),
   ];
 
-  static final all = <ShapeDef>[...classic, ...diwali, ...winter];
+  // Packs below are seasonal and not tied to any one country or religion.
+
+  static final love = <ShapeDef>[
+    ShapeDef(
+      id: 'twinhearts',
+      pack: 'love',
+      shades: _red,
+      fn: any([heartAt(-.3, -.18, .66), heartAt(.32, .26, .66)]),
+    ),
+    ShapeDef(
+      id: 'loveletter',
+      pack: 'love',
+      shades: _pink,
+      fn: minus(rect(-.96, -.62, .96, .62), heartAt(0, .05, .36)),
+    ),
+    ShapeDef(
+      id: 'rose',
+      pack: 'love',
+      shades: _red,
+      fn: any([
+        circle(-.2, -.5, .3),
+        circle(.2, -.5, .3),
+        circle(0, -.66, .3),
+        circle(0, -.32, .32),
+        rect(-.08, -.1, .08, .98),
+        rotated(ellipse(.32, .34, .3, .13), -30, cx: .32, cy: .34),
+        rotated(ellipse(-.3, .56, .28, .12), 30, cx: -.3, cy: .56),
+      ]),
+    ),
+    ShapeDef(
+      id: 'balloon',
+      pack: 'love',
+      shades: _pink,
+      fn: any([
+        ellipse(0, -.28, .62, .7),
+        poly([0, .36, .16, .54, -.16, .54]),
+        rect(-.05, .5, .05, .98),
+      ]),
+    ),
+    ShapeDef(
+      id: 'gemring',
+      pack: 'love',
+      shades: _gold,
+      fn: any([
+        minus(circle(0, .28, .66), circle(0, .28, .44)),
+        poly([-.36, -.6, -.18, -.86, .18, -.86, .36, -.6, 0, -.3]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'cupcake',
+      pack: 'love',
+      shades: _pink,
+      fn: any([
+        poly([-.72, .06, .72, .06, .5, .96, -.5, .96]),
+        circle(-.42, -.06, .36),
+        circle(.42, -.06, .36),
+        circle(0, -.3, .44),
+        circle(0, -.82, .16),
+      ]),
+    ),
+  ];
+
+  static final bloom = <ShapeDef>[
+    ShapeDef(
+      id: 'tulip',
+      pack: 'bloom',
+      shades: _pink,
+      fn: any([
+        both(ellipse(0, -.4, .5, .56), (u, v) => v >= -.62),
+        poly([-.5, -.4, -.5, -.96, -.18, -.62]),
+        poly([.5, -.4, .5, -.96, .18, -.62]),
+        poly([-.16, -.62, 0, -.98, .16, -.62]),
+        rect(-.07, .1, .07, .98),
+        rotated(ellipse(-.3, .52, .3, .12), 35, cx: -.3, cy: .52),
+        rotated(ellipse(.3, .62, .3, .12), -35, cx: .3, cy: .62),
+      ]),
+    ),
+    ShapeDef(
+      id: 'bee',
+      pack: 'bloom',
+      shades: _gold,
+      fn: any([
+        minus(
+          ellipse(0, .16, .78, .56),
+          any([rect(-.34, -.5, -.18, .8), rect(.14, -.5, .3, .8)]),
+        ),
+        circle(-.3, -.52, .32),
+        circle(.3, -.52, .32),
+        poly([.74, .1, .98, .16, .74, .26]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'egg',
+      pack: 'bloom',
+      shades: _sky,
+      fn: (u, v) {
+        final w = .72 * (1 - .16 * -v);
+        final x = u / w, y = (v - .04) / .94;
+        return x * x + y * y <= 1;
+      },
+    ),
+    ShapeDef(
+      id: 'sprout',
+      pack: 'bloom',
+      shades: _green,
+      fn: any([
+        rotated(ellipse(-.36, -.5, .38, .2), 25, cx: -.36, cy: -.5),
+        rotated(ellipse(.36, -.62, .38, .2), -25, cx: .36, cy: -.62),
+        rect(-.07, -.5, .07, .3),
+        poly([-.62, .24, .62, .24, .46, .96, -.46, .96]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'rainbow',
+      pack: 'bloom',
+      shades: _purple,
+      fn: both(
+        minus(circle(0, .44, .98), circle(0, .44, .48)),
+        (u, v) => v <= .44,
+      ),
+    ),
+    ShapeDef(
+      id: 'bird',
+      pack: 'bloom',
+      shades: _sky,
+      fn: any([
+        ellipse(-.06, .18, .6, .44),
+        circle(.44, -.24, .3),
+        poly([.7, -.3, .98, -.2, .7, -.12]),
+        poly([-.56, .1, -.98, -.22, -.9, .3]),
+        rotated(ellipse(-.1, -.08, .4, .18), -25, cx: -.1, cy: -.08),
+      ]),
+    ),
+  ];
+
+  static final ocean = <ShapeDef>[
+    ShapeDef(
+      id: 'whale',
+      pack: 'ocean',
+      shades: _blue,
+      fn: any([
+        ellipse(-.12, .26, .78, .46),
+        poly([.56, .2, .98, -.22, .9, .14, .98, .5]),
+        rect(-.4, -.6, -.32, -.2),
+        circle(-.48, -.66, .12),
+        circle(-.24, -.66, .12),
+      ]),
+    ),
+    ShapeDef(
+      id: 'octopus',
+      pack: 'ocean',
+      shades: _purple,
+      fn: any([
+        ellipse(0, -.36, .62, .58),
+        for (var i = 0; i < 5; i++)
+          (u, v) {
+            final cx = -.56 + i * .28;
+            return v >= .1 &&
+                v <= .96 &&
+                (u - cx - .08 * math.sin(v * 7)).abs() <= .1;
+          },
+      ]),
+    ),
+    ShapeDef(
+      id: 'starfish',
+      pack: 'ocean',
+      shades: _orange,
+      fn: starPoly(5, 1.0, .44, cy: .06),
+    ),
+    ShapeDef(
+      id: 'turtle',
+      pack: 'ocean',
+      shades: _green,
+      fn: any([
+        ellipse(-.06, .08, .66, .5),
+        circle(.7, .0, .22),
+        ellipse(-.48, -.4, .18, .14),
+        ellipse(.32, -.4, .18, .14),
+        ellipse(-.48, .56, .18, .14),
+        ellipse(.32, .56, .18, .14),
+        poly([-.7, .06, -.98, .14, -.7, .22]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'anchor',
+      pack: 'ocean',
+      shades: _slate,
+      fn: any([
+        minus(circle(0, -.74, .24), circle(0, -.74, .1)),
+        rect(-.09, -.54, .09, .88),
+        rect(-.46, -.36, .46, -.22),
+        both(
+          minus(circle(0, .16, .82), circle(0, .16, .64)),
+          (u, v) => v >= .16,
+        ),
+        poly([-.92, .1, -.62, .1, -.8, -.12]),
+        poly([.92, .1, .62, .1, .8, -.12]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'jellyfish',
+      pack: 'ocean',
+      shades: _pink,
+      fn: any([
+        both(ellipse(0, -.06, .8, .82), (u, v) => v <= -.06),
+        rect(-.8, -.12, .8, .04),
+        for (var i = 0; i < 4; i++)
+          (u, v) {
+            final cx = -.54 + i * .36;
+            return v >= 0 &&
+                v <= .96 &&
+                (u - cx - .1 * math.sin(v * 6 + i)).abs() <= .08;
+          },
+      ]),
+    ),
+  ];
+
+  static final sunshine = <ShapeDef>[
+    ShapeDef(
+      id: 'icecream',
+      pack: 'sunshine',
+      shades: _pink,
+      fn: any([
+        poly([-.46, -.04, .46, -.04, 0, .98]),
+        circle(-.26, -.2, .32),
+        circle(.26, -.2, .32),
+        circle(0, -.56, .36),
+      ]),
+    ),
+    ShapeDef(
+      id: 'palm',
+      pack: 'sunshine',
+      shades: _green,
+      fn: any([
+        (u, v) =>
+            v >= -.42 &&
+            v <= .98 &&
+            (u - .14 * (v + .42) * (v + .42)).abs() <= .1,
+        rotated(ellipse(-.46, -.56, .5, .14), 20, cx: -.46, cy: -.56),
+        rotated(ellipse(.46, -.56, .5, .14), -20, cx: .46, cy: -.56),
+        rotated(ellipse(-.4, -.3, .46, .12), -25, cx: -.4, cy: -.3),
+        rotated(ellipse(.4, -.3, .46, .12), 25, cx: .4, cy: -.3),
+        ellipse(0, -.78, .16, .26),
+        rect(-.6, .86, .8, .98),
+      ]),
+    ),
+    ShapeDef(
+      id: 'sunglasses',
+      pack: 'sunshine',
+      shades: _slate,
+      fn: any([
+        ellipse(-.48, .08, .4, .32),
+        ellipse(.48, .08, .4, .32),
+        rect(-.2, -.12, .2, -.02),
+        rect(-.98, -.22, .98, -.1),
+      ]),
+    ),
+    ShapeDef(
+      id: 'watermelon',
+      pack: 'sunshine',
+      shades: _red,
+      fn: minus(
+        both(circle(0, -.3, .98), (u, v) => v >= -.3),
+        any([
+          ellipse(-.4, .08, .05, .09),
+          ellipse(0, .2, .05, .09),
+          ellipse(.4, .08, .05, .09),
+        ]),
+      ),
+    ),
+    ShapeDef(
+      id: 'shell',
+      pack: 'sunshine',
+      shades: _orange,
+      fn: any([
+        both(
+          polar((a) => .9 - .08 * math.cos(a * 9).abs(), cy: .4),
+          (u, v) => v <= .4,
+        ),
+        poly([-.3, .36, .3, .36, .2, .7, -.2, .7]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'sailboat',
+      pack: 'sunshine',
+      shades: _sky,
+      fn: any([
+        poly([-.06, -.96, -.06, .3, -.78, .3]),
+        poly([.06, -.7, .06, .3, .62, .3]),
+        poly([-.92, .42, .92, .42, .6, .86, -.6, .86]),
+      ]),
+    ),
+  ];
+
+  static final space = <ShapeDef>[
+    ShapeDef(
+      id: 'planet',
+      pack: 'space',
+      shades: _purple,
+      fn: any([
+        circle(0, 0, .56),
+        rotated(minus(ellipse(0, 0, .98, .26), ellipse(0, 0, .72, .14)), -20),
+      ]),
+    ),
+    ShapeDef(
+      id: 'ufo',
+      pack: 'space',
+      shades: _teal,
+      fn: any([
+        both(circle(0, -.08, .44), (u, v) => v <= -.02),
+        ellipse(0, .14, .96, .26),
+        poly([-.5, .3, -.26, .3, -.56, .72]),
+        poly([.5, .3, .26, .3, .56, .72]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'comet',
+      pack: 'space',
+      shades: _gold,
+      fn: any([
+        circle(.42, .42, .42),
+        poly([.12, .12, -.98, -.7, .72, .12]),
+        poly([.12, .12, -.7, -.98, .12, .72]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'satellite',
+      pack: 'space',
+      shades: _sky,
+      fn: any([
+        rect(-.26, -.3, .26, .3),
+        rect(-.98, -.22, -.38, .22),
+        rect(.38, -.22, .98, .22),
+        rect(-.38, -.04, .38, .04),
+        rect(-.04, -.62, .04, -.3),
+        circle(0, -.7, .12),
+      ]),
+    ),
+    ShapeDef(
+      id: 'alien',
+      pack: 'space',
+      shades: _green,
+      fn: any([
+        minus(
+          ellipse(0, .14, .7, .78),
+          any([
+            rotated(ellipse(-.3, .04, .2, .12), 25, cx: -.3, cy: .04),
+            rotated(ellipse(.3, .04, .2, .12), -25, cx: .3, cy: .04),
+          ]),
+        ),
+        rotated(rect(-.04, -.98, .04, -.52), -25, cx: 0, cy: -.62),
+        rotated(rect(-.04, -.98, .04, -.52), 25, cx: 0, cy: -.62),
+      ]),
+    ),
+    ShapeDef(
+      id: 'telescope',
+      pack: 'space',
+      shades: _slate,
+      fn: any([
+        rotated(
+          poly([-.94, -.2, .56, -.34, .56, .34, -.94, .2]),
+          -28,
+          cx: -.2,
+          cy: -.3,
+        ),
+        poly([-.1, 0, .1, 0, .56, .96, .34, .96]),
+        poly([-.1, 0, .1, 0, -.34, .96, -.56, .96]),
+      ]),
+    ),
+  ];
+
+  static final harvest = <ShapeDef>[
+    ShapeDef(
+      id: 'pumpkin',
+      pack: 'harvest',
+      shades: _orange,
+      fn: any([
+        ellipse(-.4, .18, .48, .66),
+        ellipse(.4, .18, .48, .66),
+        ellipse(0, .18, .46, .74),
+        rect(-.08, -.82, .1, -.46),
+      ]),
+    ),
+    ShapeDef(
+      id: 'maple',
+      pack: 'harvest',
+      shades: _red,
+      fn: any([
+        polar(
+          (a) =>
+              .44 + .5 * math.pow(math.cos(2.5 * (a + math.pi / 2)).abs(), 3),
+          cy: -.08,
+        ),
+        rect(-.05, .3, .05, .98),
+      ]),
+    ),
+    ShapeDef(
+      id: 'acorn',
+      pack: 'harvest',
+      shades: _brown,
+      fn: any([
+        ellipse(0, .3, .5, .62),
+        both(ellipse(0, -.12, .66, .52), (u, v) => v <= -.06),
+        rect(-.06, -.94, .06, -.58),
+      ]),
+    ),
+    ShapeDef(
+      id: 'bat',
+      pack: 'harvest',
+      shades: _slate,
+      fn: any([
+        ellipse(0, .04, .26, .5),
+        poly([
+          -.14, -.36, -.98, -.66, -.9, .12, -.7, -.02, //
+          -.6, .34, -.4, .14, -.28, .5, -.14, .3,
+        ]),
+        poly([
+          .14, -.36, .98, -.66, .9, .12, .7, -.02, //
+          .6, .34, .4, .14, .28, .5, .14, .3,
+        ]),
+        poly([-.24, -.32, -.16, -.7, -.02, -.36]),
+        poly([.24, -.32, .16, -.7, .02, -.36]),
+      ]),
+    ),
+    ShapeDef(
+      id: 'corn',
+      pack: 'harvest',
+      shades: _gold,
+      fn: any([
+        ellipse(0, -.12, .32, .82),
+        rotated(ellipse(-.3, .44, .14, .52), 22, cx: -.3, cy: .44),
+        rotated(ellipse(.3, .44, .14, .52), -22, cx: .3, cy: .44),
+      ]),
+    ),
+    ShapeDef(
+      id: 'owl',
+      pack: 'harvest',
+      shades: _brown,
+      fn: minus(
+        any([
+          ellipse(0, .12, .7, .84),
+          poly([-.68, -.3, -.6, -.96, -.22, -.62]),
+          poly([.68, -.3, .6, -.96, .22, -.62]),
+        ]),
+        any([circle(-.28, -.24, .16), circle(.28, -.24, .16)]),
+      ),
+    ),
+  ];
+
+  static final all = <ShapeDef>[
+    ...classic,
+    ...lights,
+    ...holiday,
+    ...love,
+    ...bloom,
+    ...ocean,
+    ...sunshine,
+    ...space,
+    ...harvest,
+  ];
 
   static final _byId = {for (final s in all) s.id: s};
 

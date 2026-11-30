@@ -100,14 +100,27 @@ void main() {
     expect(BoardLogic.hitTest(p, alive, -5, -5), isNull);
   });
 
-  test('seasonal windows', () {
-    const d = SeasonalEvents.diwali;
-    expect(d.isLive(DateTime(2026, 11, 30)), isTrue);
-    expect(d.daysLeft(DateTime(2026, 11, 30)), 1);
-    expect(d.isLive(DateTime(2026, 12)), isFalse);
-    expect(SeasonalEvents.winter.isLive(DateTime(2027, 1, 5)), isTrue);
-    expect(SeasonalEvents.winter.isLive(DateTime(2026, 12)), isTrue);
-    expect(d.unlockedCount(DateTime(2026, 10, 16)), 2);
-    expect(SeasonalEvents.live(DateTime(2026, 7)), isNull);
+  test('seasonal windows cover the whole year', () {
+    expect(SeasonalEvents.live(DateTime(2026, 11, 30)), SeasonalEvents.lights);
+    expect(SeasonalEvents.lights.daysLeft(DateTime(2026, 11, 30)), 1);
+    expect(SeasonalEvents.live(DateTime(2026, 12)), SeasonalEvents.holiday);
+    expect(SeasonalEvents.live(DateTime(2027, 1, 31)), SeasonalEvents.holiday);
+    expect(SeasonalEvents.live(DateTime(2027, 2)), SeasonalEvents.love);
+    expect(SeasonalEvents.live(DateTime(2028, 2, 29)), SeasonalEvents.love);
+    expect(SeasonalEvents.live(DateTime(2027, 6, 14)), SeasonalEvents.ocean);
+    expect(SeasonalEvents.live(DateTime(2027, 6, 15)), SeasonalEvents.sunshine);
+    expect(SeasonalEvents.lights.unlockedCount(DateTime(2026, 11, 2)), 2);
+    // Exactly one event is live on every day of a leap year.
+    for (
+      var d = DateTime(2028);
+      d.year == 2028;
+      d = d.add(const Duration(days: 1))
+    ) {
+      final liveCount = SeasonalEvents.all.where((e) => e.isLive(d)).length;
+      expect(liveCount, 1, reason: '$d');
+    }
+    for (final e in SeasonalEvents.all) {
+      expect(e.shapes.length, greaterThanOrEqualTo(6), reason: e.id);
+    }
   });
 }

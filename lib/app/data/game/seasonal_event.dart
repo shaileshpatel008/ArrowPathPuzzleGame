@@ -1,13 +1,16 @@
 import 'shape_library.dart';
 
-/// A limited-time shape pack (for example Diwali).
+/// A limited-time shape pack. Packs follow the calendar, are the same in
+/// every country (based on the device date) and avoid "summer"/"winter"
+/// names, which are reversed between hemispheres.
+///
+/// Each pack starts on a fixed date and runs until the next one starts, so
+/// there is always exactly one live event.
 class SeasonalEvent {
   const SeasonalEvent({
     required this.id,
     required this.startMonth,
     required this.startDay,
-    required this.endMonth,
-    required this.endDay,
     required this.cardColor,
     required this.thumbColor,
     required this.labelColor,
@@ -17,8 +20,6 @@ class SeasonalEvent {
   final String id;
   final int startMonth;
   final int startDay;
-  final int endMonth;
-  final int endDay;
 
   /// Colours of the event banner.
   final int cardColor;
@@ -29,20 +30,25 @@ class SeasonalEvent {
 
   List<ShapeDef> get shapes => ShapeLibrary.pack(id);
 
-  /// The window that contains [now], or the next one.
+  /// The window that contains [now], or the next one. The end is exclusive.
   (DateTime, DateTime) windowFor(DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
+    final next = SeasonalEvents.after(this);
     for (final year in [now.year - 1, now.year, now.year + 1]) {
       final start = DateTime(year, startMonth, startDay);
-      final endYear = endMonth < startMonth ? year + 1 : year;
-      // End is exclusive: the day after the last event day.
-      final end = DateTime(endYear, endMonth, endDay + 1);
+      final wraps =
+          next.startMonth * 100 + next.startDay <= startMonth * 100 + startDay;
+      final end = DateTime(
+        wraps ? year + 1 : year,
+        next.startMonth,
+        next.startDay,
+      );
       if (!today.isBefore(start) && today.isBefore(end)) return (start, end);
       if (start.isAfter(today)) return (start, end);
     }
     return (
       DateTime(now.year + 1, startMonth, startDay),
-      DateTime(now.year + 1, endMonth, endDay + 1),
+      DateTime(now.year + 1, next.startMonth, next.startDay),
     );
   }
 
@@ -72,31 +78,98 @@ class SeasonalEvent {
 }
 
 abstract final class SeasonalEvents {
-  static const diwali = SeasonalEvent(
-    id: 'diwali',
-    startMonth: 10,
+  /// Today's date for event purposes (replaced in screenshot tooling).
+  static DateTime Function() clock = DateTime.now;
+
+  static const love = SeasonalEvent(
+    id: 'love',
+    startMonth: 2,
+    startDay: 1,
+    cardColor: 0xFF881337,
+    thumbColor: 0xFF9F1239,
+    labelColor: 0xFFFECDD3,
+  );
+
+  static const bloom = SeasonalEvent(
+    id: 'bloom',
+    startMonth: 3,
+    startDay: 1,
+    cardColor: 0xFF14532D,
+    thumbColor: 0xFF166534,
+    labelColor: 0xFFBBF7D0,
+  );
+
+  static const ocean = SeasonalEvent(
+    id: 'ocean',
+    startMonth: 5,
+    startDay: 1,
+    cardColor: 0xFF1E3A8A,
+    thumbColor: 0xFF1E40AF,
+    labelColor: 0xFFBFDBFE,
+  );
+
+  static const sunshine = SeasonalEvent(
+    id: 'sunshine',
+    startMonth: 6,
     startDay: 15,
-    endMonth: 11,
-    endDay: 30,
+    cardColor: 0xFF78350F,
+    thumbColor: 0xFF92400E,
+    labelColor: 0xFFFDE68A,
+  );
+
+  static const space = SeasonalEvent(
+    id: 'space',
+    startMonth: 9,
+    startDay: 1,
+    cardColor: 0xFF2E1065,
+    thumbColor: 0xFF4C1D95,
+    labelColor: 0xFFDDD6FE,
+  );
+
+  static const harvest = SeasonalEvent(
+    id: 'harvest',
+    startMonth: 10,
+    startDay: 1,
+    cardColor: 0xFF431407,
+    thumbColor: 0xFF7C2D12,
+    labelColor: 0xFFFDBA74,
+  );
+
+  static const lights = SeasonalEvent(
+    id: 'lights',
+    startMonth: 11,
+    startDay: 1,
     cardColor: 0xFF7C2D12,
     thumbColor: 0xFF9A3412,
     labelColor: 0xFFFED7AA,
   );
 
-  static const winter = SeasonalEvent(
-    id: 'winter',
+  static const holiday = SeasonalEvent(
+    id: 'holiday',
     startMonth: 12,
     startDay: 1,
-    endMonth: 1,
-    endDay: 10,
     cardColor: 0xFF0C4A6E,
     thumbColor: 0xFF075985,
     labelColor: 0xFFBAE6FD,
   );
 
-  static const all = [diwali, winter];
+  /// In calendar order.
+  static const all = [
+    love,
+    bloom,
+    ocean,
+    sunshine,
+    space,
+    harvest,
+    lights,
+    holiday,
+  ];
 
-  /// The live event, if any.
+  /// The event that follows [e] in the calendar.
+  static SeasonalEvent after(SeasonalEvent e) =>
+      all[(all.indexOf(e) + 1) % all.length];
+
+  /// The live event (there is always one).
   static SeasonalEvent? live(DateTime now) {
     for (final e in all) {
       if (e.isLive(now)) return e;

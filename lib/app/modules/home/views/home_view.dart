@@ -8,6 +8,7 @@ import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/painters.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/shape_picture.dart';
+import '../../../data/game/seasonal_event.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -450,11 +451,11 @@ class _AlbumStrip extends StatelessWidget {
                 Text(
                   event == null
                       ? 'album_strip_sub'.tr
-                      : event.daysLeft(DateTime.now()) <= 1
+                      : event.daysLeft(SeasonalEvents.clock()) <= 1
                       ? 'event_live_last'.trParams({'event': event.nameKey.tr})
                       : 'event_live'.trParams({
                           'event': event.nameKey.tr,
-                          'n': '${event.daysLeft(DateTime.now())}',
+                          'n': '${event.daysLeft(SeasonalEvents.clock())}',
                         }),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

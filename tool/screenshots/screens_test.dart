@@ -9,6 +9,7 @@
 import 'package:arrowpathpuzzle/app/core/constants/storage_keys.dart';
 import 'package:arrowpathpuzzle/app/core/utils/day.dart';
 import 'package:arrowpathpuzzle/app/data/game/board_logic.dart';
+import 'package:arrowpathpuzzle/app/data/game/seasonal_event.dart';
 import 'package:arrowpathpuzzle/app/data/game/shape_library.dart';
 import 'package:arrowpathpuzzle/app/data/models/level_result.dart';
 import 'package:arrowpathpuzzle/app/data/models/player_stats.dart';
@@ -42,7 +43,7 @@ Future<void> settle(WidgetTester t, [int ms = 1600]) async {
 void seedV2(MemoryStorage s) {
   final st = PlayerStats();
   st.album.addAll(ShapeLibrary.classic.take(12).map((e) => e.id));
-  st.album.add('diya');
+  st.album.add('icecream');
   st.achievements.addAll(['first_picture', 'flawless_10', 'week_streak']);
   st
     ..totalTaps = 940
@@ -292,7 +293,11 @@ void main() {
     'tablet_1280x800': (Size(1280, 800), 2.0),
   };
 
-  setUpAll(loadFonts);
+  setUpAll(() async {
+    await loadFonts();
+    // Store images show a pack mid-season, not "last day".
+    SeasonalEvents.clock = () => DateTime(2027, 6, 24);
+  });
 
   for (final entry in sizes.entries) {
     for (final shot in shots) {

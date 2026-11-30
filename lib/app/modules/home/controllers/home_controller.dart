@@ -57,7 +57,7 @@ class HomeController extends GetxController {
       !wallet.isPlus.value &&
       progress.highestCleared.value >= AppConfig.freeLevelsWithoutAds;
 
-  SeasonalEvent? get liveEvent => SeasonalEvents.live(DateTime.now());
+  SeasonalEvent? get liveEvent => SeasonalEvents.live(SeasonalEvents.clock());
 
   /// The latest three pictures for the album strip (newest first).
   List<ShapeDef> get albumThumbs {

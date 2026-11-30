@@ -32,7 +32,7 @@ SLIDES = [
     ('04_game', 'Slide the arrows out', 'Each arrow follows its own path', BLUE),
     ('08_cleared', 'Reveal the picture', 'Every board becomes a shape for your album', INK),
     ('05_game_colour', 'Plan the right order', 'Colour by direction shows the way', BLUE),
-    ('09_album', 'Collect 50+ shapes', 'Festive packs for Diwali and Winter', INK),
+    ('09_album', 'Collect 80+ shapes', 'A new seasonal pack all year round', INK),
     ('03_home', 'Six ways to play', 'Daily, Endless, Zen, Timed and the Weekly Cup', BLUE),
     ('10_profile', 'Train your brain', 'Brain stats, achievements and leaderboards', INK),
     ('07_game_zoom', 'Giant boards up to 24×24', 'Zoom in with the mini-map', BLUE),

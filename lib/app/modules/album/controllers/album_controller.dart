@@ -39,7 +39,7 @@ class AlbumController extends GetxController {
   /// 'all', 'done' or a seasonal event id.
   final tab = 'all'.obs;
 
-  DateTime get now => DateTime.now();
+  DateTime get now => SeasonalEvents.clock();
   SeasonalEvent get event => SeasonalEvents.featured(now);
   bool get eventLive => event.isLive(now);
 

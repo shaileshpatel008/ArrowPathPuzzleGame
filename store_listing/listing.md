@@ -26,8 +26,8 @@ Arrow Path Puzzle is a calm, clever logic game that is easy to learn and hard to
 • Weekly Star Cup: the same 5 boards for everyone; climb the weekly leaderboard
 
 🖼️ SHAPE ALBUM
-• Collect 50+ pictures: hearts, stars, moons, rockets, cats and more
-• Limited-time festive packs for Diwali and Winter
+• Collect 80+ pictures: hearts, stars, moons, rockets, cats and more
+• A new seasonal pack all year round: Sweetheart, Bloom, Ocean, Sunshine, Space, Harvest, Festival of Lights and Holiday
 • Share your finished pictures with friends on WhatsApp, Instagram and more
 
 ✨ FEATURES
@@ -58,7 +58,7 @@ Slide, think ahead and reveal the picture!
 <en-US>
 Arrow Path 2.0 is here! 🎉
 • Long, bendy arrows on shaped boards: clear them to reveal a picture
-• Shape Album with 50+ pictures and a festive Winter pack
+• Shape Album with 80+ pictures and a new seasonal pack all year
 • New modes: Endless, Zen (no hearts), Timed and the Weekly Star Cup
 • Google Play Games: achievements, leaderboards and cloud backup
 • Brain stats, zoom with mini-map and Colour by direction

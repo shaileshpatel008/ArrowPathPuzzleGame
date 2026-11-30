@@ -8,7 +8,8 @@ Games Services (Weekly Cup leaderboard, achievements, cloud backup).
 **v2 features:** 200 shape levels (7×7 up to 24×24), Daily, Endless, Zen
 (no hearts), Timed and the Weekly Star Cup; hint glow, press-and-hold aim,
 undo, zoom with mini-map, "colour by direction"; Shape Album with seasonal
-packs (Diwali, Winter); share card (WhatsApp, Instagram…); brain stats and
+packs all year round (Sweetheart, Bloom, Ocean, Sunshine, Space, Harvest,
+Festival of Lights, Holiday); share card (WhatsApp, Instagram…); brain stats and
 achievements; phone and tablet layouts (side rail, two-panel game).
 
 - **Package:** `com.shaileshpatel008.arrowpathpuzzle`
