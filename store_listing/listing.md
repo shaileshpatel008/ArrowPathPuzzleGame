@@ -1,33 +1,45 @@
-# Google Play store listing: Arrow Path Puzzle
+# Google Play store listing: Arrow Path Puzzle (v2.0.0)
 
 ## App name (max 30)
 Arrow Path Puzzle
 
 ## Short description (max 80)
-Tap the arrows in the right order and clear the board. A relaxing logic puzzle.
+Slide long arrows out in the right order and reveal a picture. Relaxing logic!
 
 ## Full description (max 4000)
-Every arrow wants out. Tap one and it slides the way it points. If the path is clear, it flies off the board. If another arrow is in the way… crash! Think ahead, find the right order and clear the board.
+Long, bendy arrows fill a shaped board. Tap one and it slides out along its own path. If the way is clear, it leaves the board. If another arrow is in the way… crash! Think ahead, find the right order and clear the board, and the board turns into a picture for your Shape Album.
 
-Arrow Path Puzzle is a calm, clever logic game that is easy to learn and hard to put down. Play a quick level on the bus or relax with a long session at home.
+Arrow Path Puzzle is a calm, clever logic game that is easy to learn and hard to put down. Play a quick board on the bus or relax with a long session at home.
 
 🧩 HOW TO PLAY
-• Tap an arrow to send it sliding in the direction it points
-• If nothing blocks its path, it leaves the board
-• If it hits another arrow, you lose a heart
-• Clear every arrow to win and earn up to 3 stars
+• Tap an arrow and it slides out along its own path
+• Only the way in front of its head needs to be clear
+• If it bumps into another arrow, you lose a heart
+• Clear every arrow to reveal the picture and earn up to 3 stars
 
-⭐ FEATURES
-• 200 levels across 8 chapters, from small 4×4 boards to tricky 9×9 grids
-• A new Daily Challenge every day, with streaks, streak freezes and monthly badges
-• 3 hearts per level, so one mistake doesn't end your game
-• Aim mode: preview an arrow's path before you tap
-• Unlimited undo, plus hints that show you a safe move
-• Earn free hints by clearing levels without a crash
-• Beautiful themes, including a dark mode and a high-contrast mode
-• Colour-blind friendly arrows and a reduce-motion option
-• Satisfying animations, sounds and haptics
-• Track your stats, best streak and achievements
+🎮 SIX WAYS TO PLAY
+• Shapes: 200 levels, from small 7×7 boards to giant 24×24 pictures
+• Daily: a new puzzle every day; keep your streak alive
+• Endless: fresh boards forever
+• Zen: no hearts, no clock, just relax
+• Timed: beat the clock
+• Weekly Star Cup: the same 5 boards for everyone; climb the weekly leaderboard
+
+🖼️ SHAPE ALBUM
+• Collect 50+ pictures: hearts, stars, moons, rockets, cats and more
+• Limited-time festive packs for Diwali and Winter
+• Share your finished pictures with friends on WhatsApp, Instagram and more
+
+✨ FEATURES
+• Hints that light up a safe arrow, plus unlimited undo
+• Press and hold an arrow to see its way out
+• Zoom in on big boards with a handy mini-map
+• "Colour by direction" mode to read busy boards at a glance
+• Brain stats: planning, speed, focus streak and shapes solved
+• Achievements and leaderboards with Google Play Games
+• Back up your progress to your Google account with Play Games
+• Beautiful themes, including dark mode
+• Made for phones and tablets
 • Plays offline, no account needed
 
 💎 ARROW PATH PLUS (optional)
@@ -40,12 +52,25 @@ Arrow Path Puzzle is free to play and contains ads. Optional in-app purchases ar
 Privacy Policy: https://shaileshpatel008.github.io/ArrowPathPuzzleGame/privacy.html
 Terms & Conditions: https://shaileshpatel008.github.io/ArrowPathPuzzleGame/terms.html
 
-Relax, think ahead and clear the path!
+Slide, think ahead and reveal the picture!
+
+## Release notes, What's new (max 500)
+<en-US>
+Arrow Path 2.0 is here! 🎉
+• Long, bendy arrows on shaped boards: clear them to reveal a picture
+• Shape Album with 50+ pictures and a festive Winter pack
+• New modes: Endless, Zen (no hearts), Timed and the Weekly Star Cup
+• Google Play Games: achievements, leaderboards and cloud backup
+• Brain stats, zoom with mini-map and Colour by direction
+• Share your pictures with friends
+• Now made for tablets too
+</en-US>
 
 ## Graphics (this folder)
 - App icon 512×512: `icon_512.png`
 - Feature graphic 1024×500: `feature_graphic_1024x500.png`
 - Phone screenshots 1080×1920: `screenshots/01_…png` to `screenshots/08_…png`
+- Tablet screenshots 2560×1600 (7-inch and 10-inch): `tablet/01_…png` to `tablet/05_…png`
 
 Regenerate the graphics after UI changes:
 ```

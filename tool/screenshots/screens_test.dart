@@ -110,7 +110,7 @@ final shots = <Shot>[
     skin: 'daylight',
     tweak: seedV2,
     act: (t) async {
-      final c = await openGame(t, const GameArgs.campaign(87));
+      final c = await openGame(t, const GameArgs.campaign(112));
       for (var i = 0; i < 6; i++) {
         c.tapArrow(BoardLogic.bestHint(c.puzzle, c.remaining)!);
         await settle(t, 200);

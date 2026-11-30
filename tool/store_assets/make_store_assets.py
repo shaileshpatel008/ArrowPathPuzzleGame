@@ -7,6 +7,7 @@
 
 Output (store_listing/):
   screenshots/01_*.png ... 08_*.png   1080x1920 phone screenshots (9:16)
+  tablet/01_*.png ... 05_*.png        2560x1600 tablet screenshots
   feature_graphic_1024x500.png        feature graphic
   icon_512.png                        app icon (copied from branding)
 """
@@ -28,15 +29,18 @@ TEAL = (14, 159, 142)
 
 # (source screenshot, caption, sub caption, background)
 SLIDES = [
-    ('05_game_hint', 'Tap an arrow.\nClear its path.', 'Hints show you a safe move', BLUE),
-    ('06_game_crash', 'Find the right order', 'Watch out for crashes!', INK),
-    ('04_levels', '200 levels to master', '8 chapters, from 4×4 to 9×9', BLUE),
-    ('10_daily', 'A puzzle every day', 'Keep your daily streak alive', INK),
-    ('07_level_cleared', 'Earn all 3 stars', 'Clear the board without a crash', BLUE),
-    ('11_themes', 'Pick your style', 'Beautiful themes, dark mode included', INK),
-    ('16_home_midnight', 'Relax and think ahead', 'Plays offline, no account needed', BLUE),
-    ('02_onboarding', 'Easy to learn', 'Hard to put down', INK),
+    ('04_game', 'Slide the arrows out', 'Each arrow follows its own path', BLUE),
+    ('08_cleared', 'Reveal the picture', 'Every board becomes a shape for your album', INK),
+    ('05_game_colour', 'Plan the right order', 'Colour by direction shows the way', BLUE),
+    ('09_album', 'Collect 50+ shapes', 'Festive packs for Diwali and Winter', INK),
+    ('03_home', 'Six ways to play', 'Daily, Endless, Zen, Timed and the Weekly Cup', BLUE),
+    ('10_profile', 'Train your brain', 'Brain stats, achievements and leaderboards', INK),
+    ('07_game_zoom', 'Giant boards up to 24×24', 'Zoom in with the mini-map', BLUE),
+    ('13_zen', 'Relax in Zen mode', 'No hearts, no clock, just you', INK),
 ]
+
+# Tablet screenshots (raw 2560x1600 renders, accepted by Play as they are).
+TABLET = ['04_game', '03_home', '09_album', '10_profile', '08_cleared']
 
 W, H = 1080, 1920
 
@@ -106,19 +110,67 @@ def slide(src, caption, sub, bg, index):
     return name
 
 
+def _heart(n):
+    cells = set()
+    for r in range(n):
+        for c in range(n):
+            hits = 0
+            for dy in (.3, .7):
+                for dx in (.3, .7):
+                    u = (c + dx) / n * 2 - 1
+                    v = (r + dy) / n * 2 - 1
+                    x, y = u / .84, -v / .84 + .15
+                    a = x * x + y * y - 1
+                    if a * a * a - x * x * y * y * y <= 0:
+                        hits += 1
+            if hits >= 2:
+                cells.add((r, c))
+    return cells
+
+
 def feature_graphic():
     fg = Image.new('RGB', (1024, 500), INK)
     d = ImageDraw.Draw(fg)
-    for x, y, c in [(70, 50, BLUE), (900, 70, ORANGE), (120, 400, TEAL), (920, 380, BLUE), (560, 430, ORANGE)]:
-        d.rounded_rectangle([x, y, x + 54, y + 54], 14, fill=tuple(int(v * .35 + 27 * .65) for v in c))
-    icon = Image.open(os.path.join(ROOT, 'assets', 'branding', 'logo_mark.png')).convert('RGBA').resize((280, 280), Image.LANCZOS)
-    fg.paste(icon, (90, 110), icon)
+    tile = (27, 32, 51)
+    for x, y, s in [(40, 40, 46), (930, 50, 54), (560, 420, 40)]:
+        d.rounded_rectangle([x, y, x + s, y + s], 12, fill=tile)
+    # The finished picture, as on the cleared screen.
+    card = 300
+    cx, cy = 80, 100
+    d.rounded_rectangle([cx, cy, cx + card, cy + card], 40, fill=(255, 255, 255))
+    n, pad = 14, 26
+    cell = (card - pad * 2) / n
+    shades = [(255, 143, 163), (242, 80, 107), (229, 72, 77), (194, 37, 92)]
+    for (r, c) in _heart(n):
+        shine = r < 5 and 2 <= c <= 5
+        depth = (r / n + abs(c - 6.5) / n * .4) / 1.2
+        col = shades[0] if shine else shades[max(1, min(3, int(depth * 4)))]
+        x0 = cx + pad + c * cell + cell * .07
+        y0 = cy + pad + r * cell + cell * .07
+        d.rounded_rectangle([x0, y0, x0 + cell * .86, y0 + cell * .86], cell * .24, fill=col)
+    # A long arrow sliding out, like in the game.
+    w = 12
+    pts = [(450, 95), (450, 60), (610, 60)]
+    d.line(pts, fill=(255, 255, 255), width=w, joint='curve')
+    d.polygon([(640, 60), (612, 44), (612, 76)], fill=(255, 255, 255))
+    pts = [(820, 450), (970, 450), (970, 400)]
+    d.line(pts, fill=(46, 75, 255), width=w, joint='curve')
+    d.polygon([(970, 372), (954, 400), (986, 400)], fill=(46, 75, 255))
     big = ImageFont.truetype(FONT_BOLD, 76)
-    small = ImageFont.truetype(FONT_BODY, 32)
-    d.text((420, 150), 'Arrow Path', font=big, fill=(255, 255, 255))
-    d.text((420, 232), 'Puzzle', font=big, fill=(255, 255, 255))
-    d.text((424, 335), 'Tap. Slide. Clear the board.', font=small, fill=(180, 186, 203))
+    small = ImageFont.truetype(FONT_BODY, 28)
+    d.text((430, 140), 'Arrow Path', font=big, fill=(255, 255, 255))
+    d.text((430, 222), 'Puzzle', font=big, fill=(255, 255, 255))
+    d.text((434, 325), 'Slide the arrows. Reveal the picture.', font=small, fill=(180, 186, 203))
     fg.save(os.path.join(OUT, 'feature_graphic_1024x500.png'), optimize=True)
+
+
+def tablet():
+    src_dir = os.path.join(ROOT, 'tool', 'screenshots', 'out', 'tablet_1280x800')
+    out_dir = os.path.join(OUT, 'tablet')
+    os.makedirs(out_dir, exist_ok=True)
+    for i, name in enumerate(TABLET, 1):
+        Image.open(os.path.join(src_dir, name + '.png')).convert('RGB').save(
+            os.path.join(out_dir, f'{i:02d}_{name.split("_", 1)[1]}.png'), optimize=True)
 
 
 def icon():
@@ -132,6 +184,7 @@ def main():
     os.makedirs(os.path.join(OUT, 'screenshots'), exist_ok=True)
     names = [slide(s, c, sub, bg, i + 1) for i, (s, c, sub, bg) in enumerate(SLIDES)]
     feature_graphic()
+    tablet()
     icon()
     print('Created:', ', '.join(names), '+ feature graphic + icon')
 

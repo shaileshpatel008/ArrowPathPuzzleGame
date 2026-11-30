@@ -111,7 +111,7 @@ void main() {
     await setupServices();
     await t.pumpWidget(app(Routes.shell));
     await pumpFor(t, const Duration(milliseconds: 500));
-    Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(1));
+    Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(24));
     await pumpFor(t, const Duration(seconds: 2));
     final c = Get.find<GameController>();
     final stats = Get.find<PlayerStatsService>();
@@ -124,7 +124,7 @@ void main() {
     }
     await pumpFor(t, const Duration(seconds: 3));
     expect(find.byType(ResultView), findsOneWidget);
-    expect(find.text('Heart complete!'), findsOneWidget);
+    expect(find.textContaining('complete!'), findsOneWidget);
     expect(stats.albumCount, albumBefore + 1);
     expect(t.takeException(), isNull);
     await cleanUp(t);

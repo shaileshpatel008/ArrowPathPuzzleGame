@@ -41,9 +41,24 @@ class PlayerStatsService extends GetxService {
   PlayerStats get s => data.value;
 
   PlayerStatsService init() {
-    data.value = PlayerStats.decode(_storage.readString(StorageKeys.player));
+    final raw = _storage.readString(StorageKeys.player);
+    data.value = PlayerStats.decode(raw);
+    if (raw == null) _migrateFromV1();
     s.prune(thisWeek);
     return this;
+  }
+
+  /// First launch after updating from v1: give players the pictures for the
+  /// levels they already cleared, so their album is not empty.
+  void _migrateFromV1() {
+    final cleared = _progress.highestCleared.value;
+    if (cleared <= 0) return;
+    for (var l = 1; l <= cleared; l++) {
+      s.album.add(LevelCatalog.shapeFor(l).id);
+    }
+    s.boards = cleared;
+    checkAchievements(save: false);
+    unawaited(_storage.write(StorageKeys.player, s.encode()));
   }
 
   int get thisWeek => Day.weekIndex(DateTime.now());
