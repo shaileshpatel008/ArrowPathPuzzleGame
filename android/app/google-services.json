@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "653370153437",
+    "project_id": "arrow-path-puzzle-game-4ce7d",
+    "storage_bucket": "arrow-path-puzzle-game-4ce7d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653370153437:android:2e50ea8c1dc333155efe34",
+        "android_client_info": {
+          "package_name": "com.shaileshpatel008.arrowpathpuzzle"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZfziXSVc6FI544pN0SzkRIc-WCDpaCeM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
