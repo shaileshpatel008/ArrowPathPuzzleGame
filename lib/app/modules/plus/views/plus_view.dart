@@ -117,7 +117,7 @@ class PlusView extends GetView<PlusController> {
                       const SizedBox(height: 22),
                       for (final (i, perk) in [
                         'perk_hints',
-                        'perk_themes',
+                        if (!AppConfig.allThemesFree) 'perk_themes',
                         'perk_archive',
                         'perk_freeze',
                         'perk_no_ads',
@@ -171,6 +171,7 @@ class PlusView extends GetView<PlusController> {
                                 _PlanTile(
                                   plan: plan,
                                   price: c.priceOf(plan),
+                                  trial: c.trialOf(plan),
                                   selected: c.selected.value == i,
                                   onTap: () => c.select(i),
                                 ),
@@ -188,7 +189,7 @@ class PlusView extends GetView<PlusController> {
                     child: Column(
                       children: [
                         AppButton(
-                          label: c.plan.ctaKey.tr,
+                          label: c.ctaText,
                           style: AppButtonStyle.light,
                           loading:
                               c.iap.busyProductId.value == c.plan.productId,
@@ -205,8 +206,8 @@ class PlusView extends GetView<PlusController> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
                           children: [
                             _FooterLink(label: 'restore'.tr, onTap: c.restore),
                             _FooterLink(
@@ -235,12 +236,16 @@ class _PlanTile extends StatelessWidget {
   const _PlanTile({
     required this.plan,
     required this.price,
+    this.trial,
     required this.selected,
     required this.onTap,
   });
 
   final PlusPlan plan;
   final String price;
+
+  /// Free-trial label, when Play offers one.
+  final String? trial;
   final bool selected;
   final VoidCallback onTap;
 
@@ -256,8 +261,8 @@ class _PlanTile extends StatelessWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 220),
-            height: 68,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            constraints: const BoxConstraints(minHeight: 68),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               color: selected ? PlusView._selected : PlusView._card,
               borderRadius: BorderRadius.circular(18),
@@ -314,6 +319,15 @@ class _PlanTile extends StatelessWidget {
                           fontSize: 12,
                         ),
                       ),
+                      if (trial != null)
+                        Text(
+                          trial!,
+                          style: const TextStyle(
+                            color: Color(0xFFF5B700),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
                     ],
                   ),
                 ),

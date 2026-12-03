@@ -12,6 +12,7 @@ import '../models/player_stats.dart';
 import 'play_games_service.dart';
 import 'progress_service.dart';
 import 'storage_service.dart';
+import 'analytics_service.dart';
 
 /// What a finished board changed, for the cleared screen.
 class BoardOutcome {
@@ -234,6 +235,11 @@ class PlayerStatsService extends GetxService {
       if (!isUnlocked(a) && progressOf(a) >= a.target) {
         s.achievements.add(a.id);
         fresh.add(a);
+        unawaited(
+          AnalyticsService.maybe?.event('unlock_achievement', {
+            'achievement_id': a.id,
+          }),
+        );
         unawaited(_games?.unlock(a.id));
       }
     }

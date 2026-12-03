@@ -150,6 +150,54 @@ Every Play Games call is guarded with a timeout and only happens after the
 player taps "Connect Play Games", so a missing or wrong setup can never
 crash the game.
 
+## 4c. Firebase Analytics & Crashlytics (for Google Ads conversions)
+
+Firebase is optional: the app builds and runs without it. To switch it on:
+
+1. https://console.firebase.google.com → **Add project** → choose the
+   existing Google Cloud project **Arrow Path Puzzle Game** (keeps Play Games,
+   Firebase and Ads together) → enable Google Analytics.
+2. **Add app → Android**, package `com.shaileshpatel008.arrowpathpuzzle`,
+   add the SHA-1s (debug, upload, Play app signing).
+3. Download **google-services.json** into `android/app/` and rebuild. The
+   Gradle build applies the Firebase plugins automatically when the file is
+   there.
+4. Firebase → **Project settings → Integrations**: link **Google Play**,
+   **AdMob** and **Google Ads**.
+5. Firebase → Analytics → **Events**: after a day of data mark these as
+   **key events** and import them in Google Ads as conversions:
+   `tutorial_complete`, `level_end` (success = 1), `daily_solved`,
+   `in_app_purchase` (automatic), `purchase_success`.
+
+Events logged by the game (see `lib/app/data/services/analytics_service.dart`):
+`tutorial_begin/complete`, `level_start/level_end` (every mode, with mode,
+level, shape, size, seconds, crashes, hints, stars), `daily_solved`,
+`post_score` (Weekly Cup), `unlock_achievement`, `spend/earn_virtual_currency`
+(hints), `view_paywall`, `paywall_checkout`, `purchase_success`, `share`,
+`select_theme`, `select_language`, screen views. Crashlytics reports crashes
+from release builds only. Consent mode v2 follows the AdMob/UMP consent.
+
+## 4d. Languages
+
+English, Spanish, Portuguese (Brazil), German, French and Italian, picked from
+the phone language (Settings → Language to override). Strings live in
+`lib/app/core/translations/`. After editing, run
+`python3 tool/i18n/check_translations.py` (every key and @placeholder must
+match `en_us.dart`). Translated store listings: `store_listing/translations/`.
+
+## 4e. Daily reminder, free themes, free trials
+
+* **Daily reminder:** local notifications for the next 7 days (default
+  19:00, changeable in Settings), skipped on days the daily puzzle is
+  solved. Permission is asked after the player's second win.
+* **Themes:** `AppConfig.allThemesFree = true` unlocks every theme and hides
+  the Theme Pack. Set it to `false` to sell themes again.
+* **Plus prices and trials** always come from Play Console. Add a free trial
+  in Play Console → Subscriptions → *plus_monthly / plus_yearly* → base plan
+  → **Add offer → Free trial**. The app finds it automatically, shows
+  "7-day free trial" and buys through it; players who already used a trial
+  see the normal price.
+
 ## 4b. In-app updates (Google Play)
 
 `lib/app/data/services/update_service.dart` uses Google Play In-App Updates:

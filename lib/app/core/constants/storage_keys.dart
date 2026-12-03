@@ -12,6 +12,10 @@ abstract final class StorageKeys {
   static const colorBlind = 'settings.colorBlind';
   static const reduceMotion = 'settings.reduceMotion';
   static const colourByDirection = 'settings.colourByDirection';
+  static const reminderOn = 'settings.reminderOn';
+  static const reminderMinutes = 'settings.reminderMinutes';
+  static const reminderAsked = 'settings.reminderAsked';
+  static const languageCode = 'settings.language';
 
   // progress
   static const onboardingDone = 'progress.onboardingDone';

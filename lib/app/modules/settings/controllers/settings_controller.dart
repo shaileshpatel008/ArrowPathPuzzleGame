@@ -1,12 +1,16 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../config/app_config.dart';
+import '../../../core/translations/app_translations.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../data/services/consent_service.dart';
 import '../../../data/services/iap_service.dart';
 import '../../../data/services/platform_service.dart';
 import '../../../data/services/player_stats_service.dart';
 import '../../../data/services/progress_service.dart';
+import '../../../data/services/analytics_service.dart';
+import '../../../data/services/reminder_service.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
@@ -28,6 +32,64 @@ class SettingsController extends GetxController {
   }
 
   void openThemes() => Get.toNamed<void>(Routes.themes);
+
+  // ----- Daily reminder --------------------------------------------------------
+
+  ReminderService? get reminder => ReminderService.maybe;
+
+  Future<void> setReminder(bool on) async {
+    final r = reminder;
+    if (r == null) return;
+    if (on && !r.permitted.value) {
+      final ok = await r.requestPermission();
+      if (!ok) {
+        AppToast.show('notif_denied'.tr, tone: ToastTone.bad);
+        return;
+      }
+    }
+    r.enabled.value = on;
+  }
+
+  Future<void> pickReminderTime() async {
+    final r = reminder;
+    final context = Get.context;
+    if (r == null || context == null) return;
+    final picked = await showTimePicker(context: context, initialTime: r.time);
+    if (picked != null) r.minutes.value = picked.hour * 60 + picked.minute;
+  }
+
+  String get reminderTimeLabel {
+    final r = reminder;
+    final context = Get.context;
+    if (r == null || context == null) return '';
+    return MaterialLocalizations.of(context).formatTimeOfDay(r.time);
+  }
+
+  // ----- Language -------------------------------------------------------------
+
+  String get languageLabel {
+    final code = settings.languageCode.value;
+    if (code == null) return 'language_system'.tr;
+    return AppTranslations.languages
+        .firstWhere(
+          (l) => l.$1 == code,
+          orElse: () => AppTranslations.languages.first,
+        )
+        .$3;
+  }
+
+  void setLanguage(String? code) {
+    settings.languageCode.value = code;
+    final locale = AppTranslations.resolve(code, Get.deviceLocale);
+    Get.updateLocale(locale);
+    AnalyticsService.maybe?.event('select_language', {
+      'language': locale.languageCode,
+    });
+    AnalyticsService.maybe?.userProperty('language', locale.languageCode);
+    ReminderService.maybe?.reschedule();
+    Get.back<void>();
+  }
+
   void openPlus() => Get.toNamed<void>(Routes.plus);
   void openStore() => Get.toNamed<void>(Routes.store);
 

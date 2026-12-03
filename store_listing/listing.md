@@ -38,7 +38,9 @@ Arrow Path Puzzle is a calm, clever logic game that is easy to learn and hard to
 • Brain stats: planning, speed, focus streak and shapes solved
 • Achievements and leaderboards with Google Play Games
 • Back up your progress to your Google account with Play Games
-• Beautiful themes, including dark mode
+• Every theme free, including dark mode
+• Optional daily reminder so you never miss the daily puzzle
+• Plays in English, Spanish, Portuguese, German, French and Italian
 • Made for phones and tablets
 • Plays offline, no account needed
 
@@ -65,6 +67,18 @@ Arrow Path 2.0 is here! 🎉
 • Share your pictures with friends
 • Now made for tablets too
 </en-US>
+
+## Release notes v2.1 (max 500)
+<en-US>
+• Now in Spanish, Portuguese, German, French and Italian!
+• Every theme is now free
+• Optional daily reminder to keep your streak going
+• Free trial for Arrow Path Plus (when available)
+• Improvements and fixes
+</en-US>
+
+Translated listings (short + full description + release notes) for es-ES,
+pt-BR, de-DE, fr-FR and it-IT are in `translations/`.
 
 ## Graphics (this folder)
 - App icon 512×512: `icon_512.png`

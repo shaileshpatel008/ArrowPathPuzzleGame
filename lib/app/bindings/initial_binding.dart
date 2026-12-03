@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../data/services/ads_service.dart';
+import '../data/services/analytics_service.dart';
 import '../data/services/audio_service.dart';
 import '../data/services/consent_service.dart';
 import '../data/services/iap_service.dart';
@@ -12,6 +13,7 @@ import '../data/services/platform_service.dart';
 import '../data/services/play_games_service.dart';
 import '../data/services/player_stats_service.dart';
 import '../data/services/progress_service.dart';
+import '../data/services/reminder_service.dart';
 import '../data/services/settings_service.dart';
 import '../data/services/storage_service.dart';
 import '../data/services/update_service.dart';
@@ -26,6 +28,11 @@ import '../modules/store/purchase_feedback.dart';
 /// never stop the game from opening.
 abstract final class InitialBinding {
   static Future<void> initServices() async {
+    // Firebase first (in the background) so crashes during start-up are
+    // reported; without google-services.json it simply stays off.
+    final analytics = Get.put(AnalyticsService(), permanent: true);
+    _background('analytics', analytics.init);
+
     final storage = await Get.putAsync(
       () => StorageService().init(),
       permanent: true,
@@ -33,6 +40,9 @@ abstract final class InitialBinding {
     final settings = Get.put(SettingsService(storage).init(), permanent: true);
     final progress = Get.put(ProgressService(storage).init(), permanent: true);
     final wallet = Get.put(WalletService(storage).init(), permanent: true);
+    _guard('reminders', () {
+      Get.put(ReminderService(storage, progress).init(), permanent: true);
+    });
     final stats = Get.put(
       PlayerStatsService(storage, progress).init(),
       permanent: true,

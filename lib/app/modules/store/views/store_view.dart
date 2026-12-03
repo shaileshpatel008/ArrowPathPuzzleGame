@@ -176,105 +176,111 @@ class StoreView extends GetView<StoreController> {
                   ],
                 ],
               ),
-              SectionLabel('themes'.tr),
-              AppCard(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: SizedBox(
-                        width: 60,
-                        height: 60,
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Expanded(
-                                    child: ColoredBox(
-                                      color: Skins.forest.tileUp,
+              if (!AppConfig.allThemesFree) ...[
+                SectionLabel('themes'.tr),
+                AppCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: SizedBox(
+                          width: 60,
+                          height: 60,
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(
+                                      child: ColoredBox(
+                                        color: Skins.forest.tileUp,
+                                      ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: ColoredBox(color: Skins.neon.tileUp),
-                                  ),
-                                ],
+                                    Expanded(
+                                      child: ColoredBox(
+                                        color: Skins.neon.tileUp,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(
+                                      child: ColoredBox(
+                                        color: Skins.neon.tileRight,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: ColoredBox(
+                                        color: Skins.forest.tileRight,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'theme_pack'.tr,
+                              style: context.text.titleMedium,
                             ),
-                            Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Expanded(
-                                    child: ColoredBox(
-                                      color: Skins.neon.tileRight,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: ColoredBox(
-                                      color: Skins.forest.tileRight,
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(height: 2),
+                            Text(
+                              themeOwned
+                                  ? 'theme_pack_owned'.tr
+                                  : 'theme_pack_sub'.tr,
+                              style: context.text.bodyMedium?.copyWith(
+                                fontSize: 13,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'theme_pack'.tr,
-                            style: context.text.titleMedium,
+                      if (themeOwned)
+                        Container(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: p.successSoft,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            themeOwned
-                                ? 'theme_pack_owned'.tr
-                                : 'theme_pack_sub'.tr,
-                            style: context.text.bodyMedium?.copyWith(
+                          child: Text(
+                            'owned'.tr,
+                            style: TextStyle(
+                              color: p.successText,
+                              fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    if (themeOwned)
-                      Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: p.successSoft,
-                          borderRadius: BorderRadius.circular(12),
+                        )
+                      else
+                        _PriceButton(
+                          price: c.priceOf(IapConfig.themePack),
+                          enabled: c.canBuy(IapConfig.themePack),
+                          busy: busy == IapConfig.themePack,
+                          dark: true,
+                          label: 'buy_theme_pack'.tr,
+                          onTap: () => c.buy(IapConfig.themePack),
                         ),
-                        child: Text(
-                          'owned'.tr,
-                          style: TextStyle(
-                            color: p.successText,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                      )
-                    else
-                      _PriceButton(
-                        price: c.priceOf(IapConfig.themePack),
-                        enabled: c.canBuy(IapConfig.themePack),
-                        busy: busy == IapConfig.themePack,
-                        dark: true,
-                        label: 'buy_theme_pack'.tr,
-                        onTap: () => c.buy(IapConfig.themePack),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
               const SizedBox(height: 18),
               Center(
                 child: Pressable(

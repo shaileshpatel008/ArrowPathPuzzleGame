@@ -7,6 +7,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase is optional: download google-services.json from the Firebase
+// console into android/app/ to turn on Analytics and Crashlytics. Without
+// it the app still builds and simply runs without Firebase.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 // Release signing: create android/key.properties (never commit it):
 //   storePassword=...
 //   keyPassword=...
@@ -26,6 +34,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Needed by flutter_local_notifications (scheduled reminders).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -81,4 +91,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -22,6 +22,9 @@ class SettingsService extends GetxService {
   /// Draw arrows in four colours, one per direction.
   late final RxBool colourByDirection;
 
+  /// Chosen language code ("de"), or null to follow the phone.
+  late final RxnString languageCode;
+
   SettingsService init() {
     skinId = (_storage.readString(StorageKeys.skinId) ?? Skins.daylight.id).obs;
     aimByDefault = _bool(StorageKeys.aimByDefault, false);
@@ -31,6 +34,14 @@ class SettingsService extends GetxService {
     colorBlind = _bool(StorageKeys.colorBlind, false);
     reduceMotion = _bool(StorageKeys.reduceMotion, false);
     colourByDirection = _bool(StorageKeys.colourByDirection, false);
+    languageCode = RxnString(_storage.readString(StorageKeys.languageCode));
+    ever<String?>(languageCode, (v) {
+      if (v == null) {
+        _storage.remove(StorageKeys.languageCode);
+      } else {
+        _storage.write(StorageKeys.languageCode, v);
+      }
+    });
     ever<String>(skinId, (v) => _storage.write(StorageKeys.skinId, v));
     return this;
   }

@@ -9,6 +9,7 @@ import '../../../data/services/progress_service.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
+import '../../../data/services/analytics_service.dart';
 
 class ThemesController extends GetxController {
   final SettingsService settings = Get.find();
@@ -38,6 +39,8 @@ class ThemesController extends GetxController {
     }
     if (settings.skinId.value == s.id) return;
     settings.skinId.value = s.id;
+    AnalyticsService.maybe?.event('select_theme', {'theme': s.id});
+    AnalyticsService.maybe?.userProperty('theme', s.id);
     _audio.play(Sfx.reward);
     settings.success();
   }

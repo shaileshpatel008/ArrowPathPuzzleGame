@@ -56,4 +56,9 @@ abstract final class AppConfig {
 
   /// Daily challenge days needed in one month for the monthly badge.
   static const monthlyBadgeTarget = 20;
+
+  /// Launch promotion: every theme is free and the Theme Pack is hidden
+  /// from the shop and the Plus perks. Set to false to sell themes again
+  /// (players who bought the Theme Pack keep it either way).
+  static const allThemesFree = true;
 }

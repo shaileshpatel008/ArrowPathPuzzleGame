@@ -47,7 +47,8 @@ class WalletService extends GetxService {
   void _syncPlus() =>
       isPlus.value = plusLifetime.value || plusSubscription.value;
 
-  bool get ownsAllThemes => themePack.value || isPlus.value;
+  bool get ownsAllThemes =>
+      AppConfig.allThemesFree || themePack.value || isPlus.value;
 
   void addHints(int count) => hints.value += count;
 

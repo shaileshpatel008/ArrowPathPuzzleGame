@@ -177,14 +177,14 @@ Future<void> setupServices({
   Get.put(LifecycleService(wallet, progress), permanent: true);
 }
 
-Widget app(String initialRoute) {
+Widget app(String initialRoute, {Locale? locale}) {
   final settings = Get.find<SettingsService>();
   return Obx(
     () => GetMaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(settings.skin),
       translations: AppTranslations(),
-      locale: AppTranslations.fallback,
+      locale: locale ?? AppTranslations.fallback,
       initialRoute: initialRoute,
       getPages: AppPages.pages,
     ),

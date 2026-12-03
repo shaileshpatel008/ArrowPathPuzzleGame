@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 
 import 'config/app_config.dart';
@@ -9,6 +12,7 @@ import 'data/services/settings_service.dart';
 import 'data/services/update_service.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
+import 'data/services/analytics_service.dart';
 
 class ArrowPathApp extends StatelessWidget {
   const ArrowPathApp({super.key});
@@ -24,12 +28,27 @@ class ArrowPathApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.build(skin),
         translations: AppTranslations(),
-        locale: Get.deviceLocale,
+        locale: AppTranslations.resolve(
+          settings.languageCode.value,
+          Get.deviceLocale,
+        ),
         fallbackLocale: AppTranslations.fallback,
+        supportedLocales: [for (final l in AppTranslations.languages) l.$2],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         initialRoute: AppPages.initial,
         getPages: AppPages.pages,
         defaultTransition: Transition.fadeIn,
         routingCallback: (routing) {
+          final route = routing?.current;
+          if (route != null && route.isNotEmpty) {
+            unawaited(
+              AnalyticsService.maybe?.screen(route.replaceAll('/', '')),
+            );
+          }
           // Check for Play updates whenever the player lands on the tabs.
           if (routing?.current == Routes.shell &&
               Get.isRegistered<UpdateService>()) {

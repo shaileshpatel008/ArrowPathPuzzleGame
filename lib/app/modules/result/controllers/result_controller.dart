@@ -16,6 +16,7 @@ import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
 import '../../shell/controllers/shell_controller.dart';
 import '../views/share_card.dart';
+import '../../../data/services/reminder_service.dart';
 
 class ResultController extends GetxController {
   final AdsService _ads = Get.find();
@@ -53,6 +54,10 @@ class ResultController extends GetxController {
         );
       });
     }
+    // Ask for notification permission once, after the first few wins.
+    Future<void>.delayed(const Duration(milliseconds: 2600), () {
+      if (!isClosed) unawaited(ReminderService.maybe?.maybeAskAfterWin());
+    });
     if (result.args.mode == GameMode.campaign &&
         progress.shouldAskForReview(result.args.level)) {
       Future<void>.delayed(

@@ -39,11 +39,15 @@ class DailyView extends GetView<DailyController> {
                     ),
                     const SizedBox(width: 12),
                   ],
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'daily_challenge'.tr,
-                      style: context.text.headlineSmall,
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        'daily_challenge'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.headlineSmall,
+                      ),
                     ),
                   ),
                 ],

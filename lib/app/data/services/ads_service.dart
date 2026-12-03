@@ -11,6 +11,7 @@ import 'consent_service.dart';
 import 'progress_service.dart';
 import 'storage_service.dart';
 import 'wallet_service.dart';
+import 'analytics_service.dart';
 
 /// AdMob: interstitials between levels and opt-in rewarded ads.
 ///
@@ -80,6 +81,7 @@ class AdsService extends GetxService {
         return;
       }
       _nonPersonalized = !allowed;
+      unawaited(AnalyticsService.maybe?.setAdConsent(personalizedAds: allowed));
       if (_nonPersonalized) {
         log('consent status unknown, using non-personalised ads');
       }

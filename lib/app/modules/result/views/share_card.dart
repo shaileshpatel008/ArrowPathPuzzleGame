@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/painters.dart';
 import '../../../core/widgets/shape_picture.dart';
 import '../controllers/result_controller.dart';
+import '../../../data/services/analytics_service.dart';
 
 /// Preview of the share image, with a button that sends it to WhatsApp,
 /// Instagram or any other app.
@@ -49,6 +51,13 @@ class _ShareSheetState extends State<_ShareSheet> {
       final origin = box == null
           ? null
           : box.localToGlobal(Offset.zero) & box.size;
+      unawaited(
+        AnalyticsService.maybe?.event('share', {
+          'content_type': 'picture',
+          'item_id': c.shape.id,
+          'method': 'system_sheet',
+        }),
+      );
       await SharePlus.instance.share(
         ShareParams(
           text: text,

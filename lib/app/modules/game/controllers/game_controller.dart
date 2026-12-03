@@ -18,6 +18,8 @@ import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
 import '../models/board_fx.dart';
 import '../views/game_sheets.dart';
+import '../../../data/services/analytics_service.dart';
+import '../../../data/services/reminder_service.dart';
 
 class GameController extends GetxController {
   final ProgressService progress = Get.find();
@@ -78,7 +80,38 @@ class GameController extends GetxController {
     aim.value = settings.aimByDefault.value;
     message = GameMessage(_startMessage, MsgTone.info).obs;
     _reset(initial: true);
+    unawaited(
+      AnalyticsService.maybe?.levelStart(
+        mode: args.mode.name,
+        level: levelName,
+        shape: puzzle.shapeId,
+        size: puzzle.size,
+        arrows: total,
+      ),
+    );
   }
+
+  /// Stable name for analytics, e.g. "shapes_87" or "daily_2026-12-02".
+  String get levelName => switch (args.mode) {
+    GameMode.campaign => 'shapes_${args.level}',
+    GameMode.daily =>
+      'daily_${args.date!.year}-${args.date!.month}-${args.date!.day}',
+    GameMode.weekly => 'cup_${args.level}_${args.index + 1}',
+    GameMode.event => 'event_${args.shapeId}',
+    _ => '${args.mode.name}_${args.index}',
+  };
+
+  void _logEnd({required bool success, int stars = 0}) => unawaited(
+    AnalyticsService.maybe?.levelEnd(
+      mode: args.mode.name,
+      level: levelName,
+      success: success,
+      seconds: _watch.elapsed.inSeconds,
+      crashes: _crashes,
+      hints: _hintsUsed,
+      stars: stars,
+    ),
+  );
 
   String get _startMessage {
     if (args.mode == GameMode.campaign && args.level == 1) {
@@ -289,6 +322,7 @@ class GameController extends GetxController {
   Future<void> _recordLoss() async {
     if (_recorded) return;
     _recorded = true;
+    _logEnd(success: false);
     await stats.recordAbandoned(_watch.elapsed);
     switch (args.mode) {
       case GameMode.endless:
@@ -321,9 +355,16 @@ class GameController extends GetxController {
         );
         earnedHint = o.earnedHint;
         firstClear = o.firstClear;
-        if (earnedHint) wallet.addHints(1);
+        if (earnedHint) {
+          wallet.addHints(1);
+          unawaited(AnalyticsService.maybe?.hintEarned('perfect_clear', 1));
+        }
       case GameMode.daily:
         streak = await progress.recordDailySolve(args.date!);
+        unawaited(
+          AnalyticsService.maybe?.event('daily_solved', {'streak': streak}),
+        );
+        unawaited(ReminderService.maybe?.reschedule());
       case GameMode.endless:
         await stats.onEndlessWin();
       case GameMode.zen:
@@ -332,10 +373,19 @@ class GameController extends GetxController {
         await stats.onTimedWin(_watch.elapsed);
       case GameMode.weekly:
         final t = await stats.onCupBoard(_watch.elapsed, crashes: _crashes);
-        if (t != null) cupTotal = Duration(milliseconds: t);
+        if (t != null) {
+          cupTotal = Duration(milliseconds: t);
+          unawaited(
+            AnalyticsService.maybe?.event('post_score', {
+              'score': t,
+              'level_name': 'weekly_cup_${args.level}',
+            }),
+          );
+        }
       case GameMode.event:
         break;
     }
+    _logEnd(success: true, stars: stars);
     final outcome = await stats.recordBoard(
       shapeId: puzzle.shapeId,
       size: puzzle.size,
@@ -395,6 +445,7 @@ class GameController extends GetxController {
     wallet.spendHint();
     _hintsUsed++;
     unawaited(progress.addHintUsed());
+    unawaited(AnalyticsService.maybe?.hintSpent('hint'));
     aimedId.value = null;
     aimRay.clear();
     flashIds.clear();
@@ -446,6 +497,7 @@ class GameController extends GetxController {
   bool reviveWithHint() {
     if (!wallet.spendHint()) return false;
     _hintsUsed++;
+    unawaited(AnalyticsService.maybe?.hintSpent('revive'));
     _revive();
     return true;
   }
@@ -462,6 +514,7 @@ class GameController extends GetxController {
     final ok = await ads.showRewarded();
     if (ok) {
       wallet.addHints(1);
+      unawaited(AnalyticsService.maybe?.hintEarned('rewarded_ad', 1));
       _audio.play(Sfx.reward);
       AppToast.show('hint_earned_toast'.tr, tone: ToastTone.good);
     } else {

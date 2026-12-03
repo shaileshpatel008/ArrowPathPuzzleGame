@@ -12,6 +12,7 @@ import '../../data/services/audio_service.dart';
 import '../../data/services/iap_service.dart';
 import '../../data/services/settings_service.dart';
 import '../../data/services/wallet_service.dart';
+import '../../data/services/analytics_service.dart';
 
 /// Shows purchase results wherever the purchase was started from
 /// (shop, Plus screen, in-game "out of hints" sheet).
@@ -30,6 +31,9 @@ class PurchaseFeedback extends GetxService {
   void _onEvent(PurchaseEvent e) {
     switch (e) {
       case PurchaseSucceeded(:final productId):
+        AnalyticsService.maybe?.event('purchase_success', {
+          'product_id': productId,
+        });
         Get.find<AudioService>().play(Sfx.reward);
         Get.find<SettingsService>().success();
         unawaited(AppSheet.show<void>(_SuccessSheet(productId: productId)));

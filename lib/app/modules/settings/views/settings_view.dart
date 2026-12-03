@@ -6,6 +6,7 @@ import '../../../core/theme/context_ext.dart';
 import '../../../core/widgets/basics.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/pressable.dart';
+import '../../../core/translations/app_translations.dart';
 import '../controllers/settings_controller.dart';
 
 class SettingsView extends GetView<SettingsController> {
@@ -36,11 +37,15 @@ class SettingsView extends GetView<SettingsController> {
                     ),
                     const SizedBox(width: 12),
                   ],
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'tab_settings'.tr,
-                      style: context.text.headlineSmall,
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        'tab_settings'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.headlineSmall,
+                      ),
                     ),
                   ),
                 ],
@@ -78,6 +83,34 @@ class SettingsView extends GetView<SettingsController> {
                   label: 'vibration'.tr,
                   value: s.haptics.value,
                   onChanged: (v) => s.haptics.value = v,
+                ),
+              ],
+            ),
+            SectionLabel('notifications'.tr),
+            _Group(
+              children: [
+                _ToggleRow(
+                  label: 'daily_reminder'.tr,
+                  sub: 'daily_reminder_sub'.tr,
+                  value:
+                      (c.reminder?.enabled.value ?? false) &&
+                      (c.reminder?.permitted.value ?? false),
+                  onChanged: c.setReminder,
+                ),
+                _LinkRow(
+                  label: 'reminder_time'.tr,
+                  value: c.reminderTimeLabel,
+                  onTap: c.pickReminderTime,
+                ),
+              ],
+            ),
+            SectionLabel('language'.tr),
+            _Group(
+              children: [
+                _LinkRow(
+                  label: 'language'.tr,
+                  value: c.languageLabel,
+                  onTap: () => _LanguageSheet.show(c),
                 ),
               ],
             ),
@@ -323,6 +356,69 @@ class _LinkRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LanguageSheet extends StatelessWidget {
+  const _LanguageSheet({required this.c});
+
+  final SettingsController c;
+
+  static Future<void> show(SettingsController c) =>
+      AppSheet.show<void>(_LanguageSheet(c: c));
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final current = c.settings.languageCode.value;
+    Widget row(String? code, String label) {
+      final selected = current == code;
+      return Pressable(
+        onTap: () => c.setLanguage(code),
+        semanticLabel: label,
+        selected: selected,
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            color: selected ? p.primarySoft : p.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: selected ? p.primary : p.line),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: p.ink,
+                  ),
+                ),
+              ),
+              if (selected) Icon(Icons.check_rounded, color: p.primaryText),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'language'.tr,
+          textAlign: TextAlign.center,
+          style: context.text.headlineSmall,
+        ),
+        const SizedBox(height: 14),
+        row(null, 'language_system'.tr),
+        for (final (code, _, name) in AppTranslations.languages)
+          row(code, name),
+      ],
     );
   }
 }

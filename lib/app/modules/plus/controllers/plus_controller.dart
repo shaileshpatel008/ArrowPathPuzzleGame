@@ -6,6 +6,7 @@ import '../../../core/widgets/feedback.dart';
 import '../../../data/services/iap_service.dart';
 import '../../../data/services/platform_service.dart';
 import '../../../data/services/wallet_service.dart';
+import '../../../data/services/analytics_service.dart';
 
 class PlusPlan {
   const PlusPlan(
@@ -69,11 +70,42 @@ class PlusController extends GetxController {
 
   String priceOf(PlusPlan p) => iap.priceOf(p.productId) ?? '—';
 
-  String get fineText => plan.fineKey.trParams({'price': priceOf(plan)});
+  /// "7-day free trial" when Play offers this player a trial on [p].
+  String? trialOf(PlusPlan p) => iap.trials[p.productId]?.label;
+
+  String get ctaText {
+    final trial = iap.trials[plan.productId];
+    if (trial == null) return plan.ctaKey.tr;
+    return 'cta_trial'.trParams({'n': '${trial.days}'});
+  }
+
+  String get fineText {
+    final trial = iap.trials[plan.productId];
+    if (trial == null) return plan.fineKey.trParams({'price': priceOf(plan)});
+    final key = plan.productId == IapConfig.plusYearly
+        ? 'fine_trial_yearly'
+        : 'fine_trial_monthly';
+    return key.trParams({'trial': trial.label, 'price': priceOf(plan)});
+  }
 
   void select(int i) => selected.value = i;
 
-  void buy() => iap.buy(plan.productId);
+  @override
+  void onReady() {
+    super.onReady();
+    AnalyticsService.maybe?.event('view_paywall', {
+      'source': fromOffer ? 'offer' : 'menu',
+      'trial': iap.trials.isEmpty ? 0 : 1,
+    });
+  }
+
+  void buy() {
+    AnalyticsService.maybe?.event('paywall_checkout', {
+      'product_id': plan.productId,
+      'trial': iap.trials.containsKey(plan.productId) ? 1 : 0,
+    });
+    iap.buy(plan.productId);
+  }
 
   Future<void> restore() async {
     final found = await iap.restore();

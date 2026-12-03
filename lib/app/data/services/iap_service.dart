@@ -100,7 +100,13 @@ class IapService extends GetxService {
       );
     }
     final map = <String, ProductDetails>{};
+    final trialMap = <String, TrialOffer>{};
     for (final p in response.productDetails) {
+      final trial = _trialOf(p);
+      if (trial != null) {
+        final known = trialMap[p.id];
+        if (known == null || trial.days > known.days) trialMap[p.id] = trial;
+      }
       // Android returns one entry per subscription offer. Prefer the plain
       // base plan (no offer id) and fall back to the first entry.
       final existing = map[p.id];
@@ -109,10 +115,28 @@ class IapService extends GetxService {
       }
     }
     products.assignAll(map);
+    trials.assignAll(trialMap);
     debugPrint(
       '[IAP] products loaded: '
-      '${map.values.map((p) => '${p.id}=${p.price}').join(', ')}',
+      '${map.values.map((p) => '${p.id}=${p.price}').join(', ')}'
+      '${trialMap.isEmpty ? '' : ' · trials: ${trialMap.map((k, v) => MapEntry(k, v.period))}'}',
     );
+  }
+
+  /// A free-trial offer on [p], if Play offers one to this player. Play only
+  /// returns offers the player is eligible for, so a used trial disappears.
+  TrialOffer? _trialOf(ProductDetails p) {
+    if (p is! GooglePlayProductDetails) return null;
+    final idx = p.subscriptionIndex;
+    final offers = p.productDetails.subscriptionOfferDetails;
+    if (idx == null || offers == null) return null;
+    final offer = offers[idx];
+    for (final phase in offer.pricingPhases) {
+      if (phase.priceAmountMicros == 0) {
+        return TrialOffer(p, phase.billingPeriod);
+      }
+    }
+    return null;
   }
 
   bool _isBasePlan(ProductDetails p) {
@@ -124,7 +148,12 @@ class IapService extends GetxService {
   }
 
   /// Localised price, e.g. "₹99.00" or "$1.99". Null until loaded.
+  /// Always the regular (base plan) price, straight from Play Console, so
+  /// price changes there show up without an app update.
   String? priceOf(String productId) => products[productId]?.price;
+
+  /// Free-trial offers by subscription id (see [TrialOffer]).
+  final trials = <String, TrialOffer>{}.obs;
 
   bool isOwned(String productId) => switch (productId) {
     IapConfig.themePack => _wallet.themePack.value,
@@ -149,7 +178,10 @@ class IapService extends GetxService {
     }
     busyProductId.value = productId;
     try {
-      final param = PurchaseParam(productDetails: product);
+      // Buy through the free-trial offer when the player is eligible.
+      final param = PurchaseParam(
+        productDetails: trials[productId]?.product ?? product,
+      );
       final started = IapConfig.isConsumable(productId)
           ? await _iap.buyConsumable(purchaseParam: param)
           : await _iap.buyNonConsumable(purchaseParam: param);
@@ -276,5 +308,34 @@ class IapService extends GetxService {
     _sub?.cancel();
     _events.close();
     super.onClose();
+  }
+}
+
+/// A subscription offer that starts with a free period.
+class TrialOffer {
+  const TrialOffer(this.product, this.period);
+
+  /// The offer entry to buy (carries the offer token).
+  final ProductDetails product;
+
+  /// ISO 8601 period of the free phase, e.g. "P7D", "P1W", "P1M".
+  final String period;
+
+  /// Length of the free period in days (months count as 30).
+  int get days {
+    final m = RegExp(r'P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?')
+        .firstMatch(period);
+    if (m == null) return 0;
+    int g(int i) => int.tryParse(m.group(i) ?? '') ?? 0;
+    return g(1) * 365 + g(2) * 30 + g(3) * 7 + g(4);
+  }
+
+  /// "7-day free trial" / "1-month free trial".
+  String get label {
+    final months = RegExp(r'^P(\d+)M$').firstMatch(period);
+    if (months != null) {
+      return 'trial_months'.trParams({'n': months.group(1)!});
+    }
+    return 'trial_days'.trParams({'n': '$days'});
   }
 }
