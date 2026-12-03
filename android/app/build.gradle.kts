@@ -28,7 +28,10 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.shaileshpatel008.arrowpathpuzzle"
-    compileSdk = flutter.compileSdkVersion
+    // 37: required by flutter_local_notifications and androidx.core 1.19.
+    // Only affects which APIs we compile against; minSdk/targetSdk are
+    // unchanged, so the app still runs on Android 7.0+.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
