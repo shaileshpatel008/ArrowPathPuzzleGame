@@ -575,8 +575,12 @@ const Map<String, String> ptBR = {
   'challenge_enter_body': "Recebeu um código de um amigo? Digite para jogar o mesmo tabuleiro e bater o tempo dele.",
   'challenge_code': "Código do desafio",
   'challenge_play': "Jogar desafio",
-  'challenge_how_to_send': "Para enviar um, termine qualquer tabuleiro e toque em Desafie um amigo.",
-  'challenge_bad_code': "Esse código não parece certo. Confira e tente de novo.",
+  'challenge_how_to_send':
+      "Para enviar um, termine qualquer tabuleiro e toque em Desafie um amigo.",
+  'challenge_bad_code':
+      "Esse código não parece certo. Confira e tente de novo.",
   'challenge_incoming_title': "Um amigo te desafiou!",
-  'challenge_incoming_body': "Resolva o tabuleiro em menos de @time para vencer.",
+  'challenge_incoming_body':
+      "Resolva o tabuleiro em menos de @time para vencer.",
+  'challenge_short': "Desafiar",
 };

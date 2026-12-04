@@ -572,8 +572,12 @@ const Map<String, String> esES = {
   'challenge_enter_body': "¿Te han pasado un código? Escríbelo para jugar el mismo tablero y batir su tiempo.",
   'challenge_code': "Código del reto",
   'challenge_play': "Jugar reto",
-  'challenge_how_to_send': "Para enviar uno, termina cualquier tablero y toca Reta a un amigo.",
-  'challenge_bad_code': "Ese código no parece correcto. Revísalo e inténtalo de nuevo.",
+  'challenge_how_to_send':
+      "Para enviar uno, termina cualquier tablero y toca Reta a un amigo.",
+  'challenge_bad_code':
+      "Ese código no parece correcto. Revísalo e inténtalo de nuevo.",
   'challenge_incoming_title': "¡Un amigo te ha retado!",
-  'challenge_incoming_body': "Resuelve su tablero en menos de @time para ganar.",
+  'challenge_incoming_body':
+      "Resuelve su tablero en menos de @time para ganar.",
+  'challenge_short': "Retar",
 };

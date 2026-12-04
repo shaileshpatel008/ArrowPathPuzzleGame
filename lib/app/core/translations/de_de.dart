@@ -568,8 +568,12 @@ const Map<String, String> deDE = {
   'challenge_enter_body': "Code von einem Freund bekommen? Gib ihn ein, spiele dasselbe Brett und schlage seine Zeit.",
   'challenge_code': "Code",
   'challenge_play': "Herausforderung spielen",
-  'challenge_how_to_send': "Zum Senden: Löse ein Brett und tippe auf „Freund herausfordern“.",
-  'challenge_bad_code': "Der Code stimmt nicht. Bitte prüfen und erneut versuchen.",
+  'challenge_how_to_send':
+      "Zum Senden: Löse ein Brett und tippe auf „Freund herausfordern“.",
+  'challenge_bad_code':
+      "Der Code stimmt nicht. Bitte prüfen und erneut versuchen.",
   'challenge_incoming_title': "Du wurdest herausgefordert!",
-  'challenge_incoming_body': "Löse das Brett schneller als @time, um zu gewinnen.",
+  'challenge_incoming_body':
+      "Löse das Brett schneller als @time, um zu gewinnen.",
+  'challenge_short': "Fordern",
 };

@@ -575,8 +575,11 @@ const Map<String, String> frFR = {
   'challenge_enter_body': "Un ami t'a envoyé un code ? Saisis-le pour jouer le même plateau et battre son temps.",
   'challenge_code': "Code du défi",
   'challenge_play': "Jouer le défi",
-  'challenge_how_to_send': "Pour en envoyer un, termine un plateau et touche Défier un ami.",
+  'challenge_how_to_send':
+      "Pour en envoyer un, termine un plateau et touche Défier un ami.",
   'challenge_bad_code': "Ce code semble incorrect. Vérifie-le et réessaie.",
   'challenge_incoming_title': "Un ami te lance un défi !",
-  'challenge_incoming_body': "Résous son plateau en moins de @time pour gagner.",
+  'challenge_incoming_body':
+      "Résous son plateau en moins de @time pour gagner.",
+  'challenge_short': "Défier",
 };

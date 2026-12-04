@@ -577,8 +577,11 @@ const Map<String, String> itIT = {
   'challenge_enter_body': "Hai ricevuto un codice? Inseriscilo per giocare la stessa griglia e battere il suo tempo.",
   'challenge_code': "Codice sfida",
   'challenge_play': "Gioca la sfida",
-  'challenge_how_to_send': "Per inviarne una, completa una griglia e tocca Sfida un amico.",
+  'challenge_how_to_send':
+      "Per inviarne una, completa una griglia e tocca Sfida un amico.",
   'challenge_bad_code': "Il codice non sembra corretto. Controllalo e riprova.",
   'challenge_incoming_title': "Un amico ti ha sfidato!",
-  'challenge_incoming_body': "Risolvi la sua griglia in meno di @time per vincere.",
+  'challenge_incoming_body':
+      "Risolvi la sua griglia in meno di @time per vincere.",
+  'challenge_short': "Sfida",
 };

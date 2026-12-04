@@ -294,6 +294,54 @@ final shots = <Shot>[
       await settle(t, 200);
     },
   ),
+  (
+    name: '23_challenge_won',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async {
+      Get.toNamed<void>(
+        Routes.result,
+        arguments: LevelResult(
+          args: const GameArgs.campaign(112).asChallenge(95),
+          stars: 3,
+          taps: 41,
+          crashes: 0,
+          heartsLeft: 3,
+          hintsUsed: 0,
+          duration: const Duration(seconds: 83),
+          earnedHint: false,
+          firstClear: false,
+          streak: 0,
+          arrows: 41,
+          outcome: const BoardOutcome(
+            newPicture: false,
+            albumCount: 13,
+            unlocked: [],
+          ),
+          previousBestMs: 91000,
+        ),
+      );
+      await settle(t, 2400);
+    },
+  ),
+  (
+    name: '24_challenge_ghost',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: (s) {
+      seedV2(s);
+      s.m['ghost.L87'] = [for (var i = 0; i < 60; i++) '$i:${600 + i * 900}']
+          .join(',');
+    },
+    act: (t) async {
+      final c = await openGame(t, const GameArgs.campaign(87).asChallenge(70));
+      for (var i = 0; i < 5; i++) {
+        c.tapArrow(BoardLogic.bestHint(c.puzzle, c.remaining)!);
+        await settle(t, 300);
+      }
+    },
+  ),
 ];
 
 void main() {

@@ -554,8 +554,11 @@ const Map<String, String> enUS = {
   'challenge_enter_body': 'Got a code from a friend? Enter it to play the same board and race their time.',
   'challenge_code': 'Challenge code',
   'challenge_play': 'Play challenge',
-  'challenge_how_to_send': 'To send one, finish any board and tap Challenge a friend.',
-  'challenge_bad_code': 'That code doesn\'t look right. Check it and try again.',
+  'challenge_how_to_send':
+      'To send one, finish any board and tap Challenge a friend.',
+  'challenge_bad_code':
+      'That code doesn\'t look right. Check it and try again.',
   'challenge_incoming_title': 'A friend challenged you!',
   'challenge_incoming_body': 'Clear their board faster than @time to win.',
+  'challenge_short': 'Challenge',
 };

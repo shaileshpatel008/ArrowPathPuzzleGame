@@ -197,12 +197,6 @@ class ResultView extends GetView<ResultController> {
             children: [
               _WhiteButton(label: c.primaryLabel, onTap: c.next),
               const SizedBox(height: 10),
-              _OutlineButton(
-                icon: Icons.sports_kabaddi_rounded,
-                label: 'challenge_friend'.tr,
-                onTap: c.challengeFriend,
-              ),
-              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
@@ -215,30 +209,38 @@ class ResultView extends GetView<ResultController> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _OutlineButton(
-                      label: 'view_album'.tr,
-                      onTap: c.openAlbum,
+                      icon: Icons.sports_kabaddi_rounded,
+                      label: 'challenge_short'.tr,
+                      semanticLabel: 'challenge_friend'.tr,
+                      onTap: c.challengeFriend,
                     ),
                   ),
                 ],
               ),
-              Obx(
-                () => c.showRemoveAds
-                    ? Center(
-                        child: TextButton(
-                          onPressed: c.openRemoveAds,
-                          child: Text(
-                            'remove_ads_link'.tr,
-                            style: const TextStyle(
-                              color: soft,
-                              fontWeight: FontWeight.w600,
-                              decoration: TextDecoration.underline,
-                              decorationColor: soft,
-                            ),
+              Obx(() {
+                final links = [
+                  if (!c.isChallenge) ('view_album'.tr, c.openAlbum),
+                  if (c.showRemoveAds) ('remove_ads_link'.tr, c.openRemoveAds),
+                ];
+                return Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final (label, onTap) in links)
+                      TextButton(
+                        onPressed: onTap,
+                        child: Text(
+                          label,
+                          style: const TextStyle(
+                            color: soft,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: soft,
                           ),
                         ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
+                      ),
+                  ],
+                );
+              }),
             ],
           ),
           1300,
@@ -402,16 +404,22 @@ class _WhiteButton extends StatelessWidget {
 }
 
 class _OutlineButton extends StatelessWidget {
-  const _OutlineButton({required this.label, required this.onTap, this.icon});
+  const _OutlineButton({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.semanticLabel,
+  });
 
   final String label;
+  final String? semanticLabel;
   final VoidCallback onTap;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    semanticLabel: label,
+    semanticLabel: semanticLabel ?? label,
     child: Container(
       height: 50,
       decoration: BoxDecoration(
