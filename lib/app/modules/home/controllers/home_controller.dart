@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../config/app_config.dart';
@@ -47,8 +48,39 @@ class HomeController extends GetxController {
     final links = LinkService.maybe;
     if (links == null || !links.openDaily.value || isClosed) return;
     links.openDaily.value = false;
-    Get.until((r) => r.settings.name == Routes.shell || r.isFirst);
-    playDaily();
+    unawaited(_fromOutside(playDaily));
+  }
+
+  bool _outsideBusy = false;
+
+  /// Acts on a widget tap, link or notification safely: waits until the
+  /// app is idle (the splash → Home animation, a sheet or game closing),
+  /// returns to Home, waits for that to finish, then runs [go]. Changing
+  /// screens in the middle of another transition crashes the navigator.
+  Future<void> _fromOutside(void Function() go) async {
+    if (_outsideBusy) return;
+    _outsideBusy = true;
+    try {
+      await _idle();
+      if (isClosed) return;
+      final onTop =
+          Get.currentRoute != Routes.shell ||
+          (Get.isBottomSheetOpen ?? false) ||
+          (Get.isDialogOpen ?? false);
+      if (onTop) {
+        Get.until((r) => r.settings.name == Routes.shell || r.isFirst);
+        await _idle();
+        if (isClosed) return;
+      }
+      go();
+    } finally {
+      _outsideBusy = false;
+    }
+  }
+
+  static Future<void> _idle() async {
+    await WidgetsBinding.instance.endOfFrame;
+    await Future<void>.delayed(const Duration(milliseconds: 650));
   }
 
   @override
@@ -72,11 +104,14 @@ class HomeController extends GetxController {
     final reminders = ReminderService.maybe;
     if (reminders == null || !reminders.openReport.value || isClosed) return;
     reminders.openReport.value = false;
-    Get.until((r) => r.settings.name == Routes.shell || r.isFirst);
-    if (Get.isRegistered<ShellController>()) {
-      Get.find<ShellController>().select(ShellTab.profile);
-    }
-    unawaited(WeeklyReportSheet.show());
+    unawaited(
+      _fromOutside(() {
+        if (Get.isRegistered<ShellController>()) {
+          Get.find<ShellController>().select(ShellTab.profile);
+        }
+        unawaited(WeeklyReportSheet.show());
+      }),
+    );
   }
 
   /// A friend's challenge link opened the app: offer to play it.
@@ -84,9 +119,7 @@ class HomeController extends GetxController {
     final ch = LinkService.maybe?.pending.value;
     if (ch == null || isClosed) return;
     LinkService.maybe?.take();
-    // Leave a game or sheet that is open on top of Home first.
-    Get.until((r) => r.settings.name == Routes.shell || r.isFirst);
-    unawaited(ChallengeSheet.incoming(ch));
+    unawaited(_fromOutside(() => unawaited(ChallengeSheet.incoming(ch))));
   }
 
   void openChallenge() => unawaited(ChallengeSheet.enter());
