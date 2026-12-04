@@ -543,4 +543,11 @@ const Map<String, String> itIT = {
   'video_making': "Creo il tuo video… @p%",
   'video_failed': "Impossibile creare il video, condivido l’immagine.",
   'replay_solved_in': "Risolto in @time",
+  'plus_once_cta': "Prendi Plus · @price una tantum",
+  'get_more_hints': "Ottieni altri aiuti",
+  'hints_or_no_ads': "Pacchetti di aiuti e Rimuovi pubblicità",
+  'msg_warmup_crash': "Bloccato! Nei livelli di riscaldamento non perdi cuori.",
+  'warmup_no_hearts': "Riscaldamento · senza cuori",
+  'double_reward': "Guarda un video: +1 aiuto",
+  'remove_ads_link': "Rimuovi pubblicità",
 };

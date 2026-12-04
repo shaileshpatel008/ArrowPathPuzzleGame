@@ -76,6 +76,18 @@ class StoreView extends GetView<StoreController> {
                 ),
               ],
               const SizedBox(height: 16),
+              // Simple pricing: Remove Ads first, Plus (pay once) second,
+              // hint packs last.
+              if (!isPlus) ...[
+                _RemoveAdsCard(
+                  owned: c.wallet.removeAds.value,
+                  price: c.priceOf(IapConfig.removeAds),
+                  enabled: c.canBuy(IapConfig.removeAds),
+                  busy: busy == IapConfig.removeAds,
+                  onBuy: () => c.buy(IapConfig.removeAds),
+                ),
+                const SizedBox(height: 14),
+              ],
               EnterAnimation(
                 child: AppCard(
                   onTap: c.openPlus,
@@ -119,8 +131,8 @@ class StoreView extends GetView<StoreController> {
                       ),
                       const SizedBox(height: 12),
                       for (final perk in [
+                        'perk_no_ads',
                         'perk_hints',
-                        'perk_themes',
                         'perk_archive',
                       ])
                         Padding(
@@ -142,7 +154,13 @@ class StoreView extends GetView<StoreController> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
-                          isPlus ? 'view_membership'.tr : 'see_plans'.tr,
+                          isPlus
+                              ? 'view_membership'.tr
+                              : AppConfig.showSubscriptions
+                              ? 'see_plans'.tr
+                              : 'plus_once_cta'.trParams({
+                                  'price': c.priceOf(IapConfig.plusLifetime),
+                                }),
                           style: const TextStyle(
                             color: Color(0xFF10131C),
                             fontWeight: FontWeight.w700,
@@ -154,16 +172,6 @@ class StoreView extends GetView<StoreController> {
                   ),
                 ),
               ),
-              if (!isPlus) ...[
-                const SizedBox(height: 18),
-                _RemoveAdsCard(
-                  owned: c.wallet.removeAds.value,
-                  price: c.priceOf(IapConfig.removeAds),
-                  enabled: c.canBuy(IapConfig.removeAds),
-                  busy: busy == IapConfig.removeAds,
-                  onBuy: () => c.buy(IapConfig.removeAds),
-                ),
-              ],
               SectionLabel('hint_packs'.tr),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

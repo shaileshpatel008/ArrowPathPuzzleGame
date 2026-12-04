@@ -214,13 +214,16 @@ abstract final class LevelCatalog {
       size: sizeFor(level),
       seed: SeededRandom.hash(level * 7919 + 104729),
       difficulty: tier,
+      // Levels 1-10 are quick wins: a light board of a few longer arrows.
       coverage: level <= 3
-          ? .62
+          ? .5
+          : level <= 10
+          ? .58
           : (coverageFor(tier) + .04 * overall).clamp(0, .98),
       minLength: level <= 3 ? 2 : 3,
       // Hard tiers get many medium arrows rather than a few huge ones.
       maxLength: level <= 3
-          ? 3
+          ? 4
           : (ch.lengthFrom + (ch.lengthTo - ch.lengthFrom) * t).round().clamp(
               3,
               tier.index >= Difficulty.hard.index ? 9 : 14,

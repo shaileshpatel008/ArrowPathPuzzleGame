@@ -519,4 +519,11 @@ const Map<String, String> enUS = {
   'video_making': 'Making your video… @p%',
   'video_failed': 'Could not make the video, sharing the picture instead.',
   'replay_solved_in': 'Solved in @time',
+  'plus_once_cta': 'Get Plus · @price once',
+  'get_more_hints': 'Get more hints',
+  'hints_or_no_ads': 'Hint packs and Remove Ads',
+  'msg_warmup_crash': 'Blocked! No hearts lost on warm-up levels.',
+  'warmup_no_hearts': 'Warm-up · no hearts',
+  'double_reward': 'Watch a video: +1 more hint',
+  'remove_ads_link': 'Remove ads',
 };

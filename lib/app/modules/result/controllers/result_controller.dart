@@ -17,6 +17,7 @@ import '../../../routes/app_routes.dart';
 import '../../shell/controllers/shell_controller.dart';
 import '../views/share_card.dart';
 import '../../../data/services/reminder_service.dart';
+import '../../../data/services/analytics_service.dart';
 
 class ResultController extends GetxController {
   final AdsService _ads = Get.find();
@@ -149,6 +150,35 @@ class ResultController extends GetxController {
   }
 
   Future<void> share() => ShareCardSheet.show(this);
+
+  /// "Double your reward": a perfect clear earned a hint; an optional video
+  /// gives one more. Offered once per result.
+  final doubled = false.obs;
+
+  bool get canDouble =>
+      result.earnedHint &&
+      !doubled.value &&
+      _ads.eligible &&
+      _ads.rewardedReady.value;
+
+  Future<void> doubleReward() async {
+    if (!canDouble) return;
+    final ok = await _ads.showRewarded();
+    if (!ok) {
+      AppToast.show('ad_not_ready'.tr);
+      return;
+    }
+    doubled.value = true;
+    _wallet.addHints(1);
+    _audio.play(Sfx.reward);
+    unawaited(AnalyticsService.maybe?.hintEarned('double_reward', 1));
+    AppToast.show('hint_earned_toast'.tr, tone: ToastTone.good);
+  }
+
+  /// Small "Remove ads" link for players who see interstitials.
+  bool get showRemoveAds => _ads.forcedEligible;
+
+  void openRemoveAds() => Get.toNamed<void>(Routes.store);
 
   bool _begin() {
     if (_leaving) return false;

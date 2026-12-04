@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:get/get.dart';
 
 import '../../config/app_config.dart';
@@ -184,11 +186,33 @@ class ProgressService extends GetxService {
   }
 
   /// Returns true once per configured milestone (used for the review prompt).
+  /// Boards won in a row (any mode); a loss or a given-up board resets it.
+  int get winsInRow => _storage.readInt(StorageKeys.winsInRow);
+
+  Future<void> recordWinInRow() =>
+      _storage.write(StorageKeys.winsInRow, winsInRow + 1);
+
+  Future<void> resetWinsInRow() => _storage.write(StorageKeys.winsInRow, 0);
+
+  /// Ask for a Play review right after a happy moment: the
+  /// [AppConfig.reviewWinsInRow]th win in a row, a few times at most.
   bool shouldAskForReview(int clearedLevel) {
-    if (!AppConfig.reviewPromptLevels.contains(clearedLevel)) return false;
-    final asked = _storage.readStringList(StorageKeys.reviewAsked);
-    if (asked.contains('$clearedLevel')) return false;
-    _storage.write(StorageKeys.reviewAsked, [...asked, '$clearedLevel']);
+    if (clearedLevel < AppConfig.reviewFromLevel) return false;
+    if (winsInRow < AppConfig.reviewWinsInRow) return false;
+    final asked = _storage
+        .readStringList(StorageKeys.reviewAsked)
+        .map(int.tryParse)
+        .whereType<int>()
+        .toList();
+    if (asked.length >= AppConfig.reviewMaxAsks) return false;
+    if (asked.isNotEmpty &&
+        clearedLevel - asked.reduce(math.max) < AppConfig.reviewGapLevels) {
+      return false;
+    }
+    _storage.write(StorageKeys.reviewAsked, [
+      ...asked.map((l) => '$l'),
+      '$clearedLevel',
+    ]);
     return true;
   }
 

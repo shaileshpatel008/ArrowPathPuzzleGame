@@ -28,6 +28,7 @@ abstract final class StorageKeys {
   static const hintsUsed = 'progress.hintsUsed';
   static const arrowsByDay = 'progress.arrowsByDay';
   static const plusOfferShown = 'progress.plusOfferShown';
+  static const winsInRow = 'progress.winsInRow';
   static const reviewAsked = 'progress.reviewAsked';
   static const levelsSinceInterstitial = 'ads.levelsSinceInterstitial';
   static const updatePromptAt = 'update.promptAt';

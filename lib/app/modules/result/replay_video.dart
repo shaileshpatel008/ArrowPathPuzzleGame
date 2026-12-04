@@ -302,12 +302,7 @@ abstract final class ReplayVideo {
       weight: FontWeight.w600,
       maxWidth: 300,
     );
-    final badge = _paragraph(
-      s.storeBadge,
-      size: 17,
-      color: _bg,
-      maxWidth: 200,
-    );
+    final badge = _paragraph(s.storeBadge, size: 17, color: _bg, maxWidth: 200);
     final badgeWidth = math.min(220.0, badge.maxIntrinsicWidth + 36);
     final pill = Rect.fromLTWH(536 - badgeWidth, 922, badgeWidth, 46);
     canvas.drawRRect(

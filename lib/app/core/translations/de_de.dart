@@ -534,4 +534,11 @@ const Map<String, String> deDE = {
   'video_making': "Video wird erstellt … @p %",
   'video_failed': "Das Video konnte nicht erstellt werden, stattdessen wird das Bild geteilt.",
   'replay_solved_in': "Gelöst in @time",
+  'plus_once_cta': "Plus holen · einmalig @price",
+  'get_more_hints': "Mehr Tipps holen",
+  'hints_or_no_ads': "Tipp-Pakete und Werbung entfernen",
+  'msg_warmup_crash': "Blockiert! In Aufwärm-Levels verlierst du keine Herzen.",
+  'warmup_no_hearts': "Aufwärmen · keine Herzen",
+  'double_reward': "Video ansehen: +1 Tipp extra",
+  'remove_ads_link': "Werbung entfernen",
 };

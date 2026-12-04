@@ -128,7 +128,15 @@ class GameController extends GetxController {
   int get total => puzzle.snakes.length;
   int get cleared => total - remaining.length;
   bool get isDaily => args.mode == GameMode.daily;
-  bool get hasHearts => args.hasHearts;
+
+  /// Zen has no hearts, and neither do the first campaign levels.
+  bool get hasHearts =>
+      args.hasHearts &&
+      !(args.mode == GameMode.campaign &&
+          args.level <= AppConfig.noHeartsUntilLevel);
+
+  /// No hearts because this is a warm-up level (not Zen).
+  bool get warmUp => args.hasHearts && !hasHearts;
   bool get showsClock => args.showsClock;
 
   /// Seconds allowed in timed mode.
@@ -289,7 +297,7 @@ class GameController extends GetxController {
     _flashTimer?.cancel();
     _flashTimer = Timer(const Duration(milliseconds: 900), flashIds.clear);
     if (!hasHearts) {
-      _say('msg_zen_crash'.tr, MsgTone.warn);
+      _say(warmUp ? 'msg_warmup_crash'.tr : 'msg_zen_crash'.tr, MsgTone.warn);
       return;
     }
     hearts.value--;
@@ -326,6 +334,7 @@ class GameController extends GetxController {
     if (_recorded) return;
     _recorded = true;
     _logEnd(success: false);
+    await progress.resetWinsInRow();
     await stats.recordAbandoned(_watch.elapsed);
     switch (args.mode) {
       case GameMode.endless:
@@ -389,6 +398,7 @@ class GameController extends GetxController {
         break;
     }
     _logEnd(success: true, stars: stars);
+    await progress.recordWinInRow();
     final outcome = await stats.recordBoard(
       shapeId: puzzle.shapeId,
       size: puzzle.size,

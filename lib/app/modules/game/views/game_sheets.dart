@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../config/app_config.dart';
-import '../../../config/iap_config.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/basics.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../data/services/iap_service.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/game_controller.dart';
 
@@ -208,7 +205,6 @@ class _OutOfHintsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final iap = Get.find<IapService>();
     return Obx(() {
       final canAd = c.ads.eligible && c.ads.rewardedReady.value;
       return Column(
@@ -241,6 +237,7 @@ class _OutOfHintsSheet extends StatelessWidget {
               icon: Icons.ondemand_video_rounded,
               iconColor: p.primaryText,
               title: 'hint_ad'.tr,
+              highlighted: true,
               trailing: _Tag(
                 text: 'free'.tr,
                 bg: p.successSoft,
@@ -253,40 +250,19 @@ class _OutOfHintsSheet extends StatelessWidget {
             ),
             const SizedBox(height: 10),
           ],
-          for (final id in [IapConfig.hints15, IapConfig.hints5]) ...[
-            _OptionRow(
-              icon: Icons.lightbulb_outline_rounded,
-              iconColor: p.primaryText,
-              title: 'n_hints'.trParams({'n': '${IapConfig.hintPacks[id]}'}),
-              subtitle: id == IapConfig.hints15 ? 'most_popular'.tr : null,
-              highlighted: id == IapConfig.hints15,
-              trailing: _Tag(
-                text: iap.priceOf(id) ?? '—',
-                bg: p.primary,
-                fg: p.onPrimary,
-              ),
-              onTap: () {
-                Get.back<void>();
-                iap.buy(id);
-              },
-            ),
-            const SizedBox(height: 10),
-          ],
-          if (!c.wallet.isPlus.value)
-            _OptionRow(
-              icon: Icons.workspace_premium_rounded,
-              iconColor: p.onContrast,
-              title: 'get_plus'.tr,
-              subtitle: 'plus_hints_daily'.trParams({
-                'n': '${AppConfig.plusDailyHints}',
-              }),
-              dark: true,
-              trailing: Icon(Icons.chevron_right_rounded, color: p.onContrast),
-              onTap: () {
-                Get.back<void>();
-                Get.toNamed<void>(Routes.plus);
-              },
-            ),
+          _OptionRow(
+            icon: Icons.storefront_rounded,
+            iconColor: p.primaryText,
+            title: 'get_more_hints'.tr,
+            subtitle: c.wallet.isPlus.value || c.wallet.removeAds.value
+                ? null
+                : 'hints_or_no_ads'.tr,
+            trailing: Icon(Icons.chevron_right_rounded, color: p.muted),
+            onTap: () {
+              Get.back<void>();
+              Get.toNamed<void>(Routes.store);
+            },
+          ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
@@ -311,19 +287,6 @@ class _OutOfHintsSheet extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TextButton(
-                onPressed: () {
-                  Get.back<void>();
-                  Get.toNamed<void>(Routes.store);
-                },
-                child: Text(
-                  'see_all_packs'.tr,
-                  style: TextStyle(
-                    color: p.primaryText,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
               TextButton(
                 onPressed: Get.back<void>,
                 child: Text(
@@ -469,7 +432,6 @@ class _OptionRow extends StatelessWidget {
     required this.trailing,
     required this.onTap,
     this.subtitle,
-    this.dark = false,
     this.highlighted = false,
   });
 
@@ -479,7 +441,6 @@ class _OptionRow extends StatelessWidget {
   final String? subtitle;
   final Widget trailing;
   final VoidCallback onTap;
-  final bool dark;
   final bool highlighted;
 
   @override
@@ -493,14 +454,12 @@ class _OptionRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: dark ? p.contrastSurface : p.surface,
+          color: p.surface,
           borderRadius: BorderRadius.circular(18),
-          border: dark
-              ? null
-              : Border.all(
-                  color: highlighted ? p.primary : p.line,
-                  width: highlighted ? 2 : 1,
-                ),
+          border: Border.all(
+            color: highlighted ? p.primary : p.line,
+            width: highlighted ? 2 : 1,
+          ),
         ),
         child: Row(
           children: [
@@ -516,16 +475,13 @@ class _OptionRow extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
-                      color: dark ? p.onContrast : p.ink,
+                      color: p.ink,
                     ),
                   ),
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: dark ? p.onContrastMuted : p.muted,
-                      ),
+                      style: TextStyle(fontSize: 12, color: p.muted),
                     ),
                 ],
               ),

@@ -538,4 +538,12 @@ const Map<String, String> esES = {
   'video_making': "Creando tu vídeo… @p%",
   'video_failed': "No se pudo crear el vídeo, compartimos la imagen.",
   'replay_solved_in': "Resuelto en @time",
+  'plus_once_cta': "Consigue Plus · @price, pago único",
+  'get_more_hints': "Conseguir más pistas",
+  'hints_or_no_ads': "Packs de pistas y Quitar anuncios",
+  'msg_warmup_crash':
+      "¡Bloqueado! En los niveles de calentamiento no pierdes corazones.",
+  'warmup_no_hearts': "Calentamiento · sin corazones",
+  'double_reward': "Mira un vídeo: +1 pista más",
+  'remove_ads_link': "Quitar anuncios",
 };

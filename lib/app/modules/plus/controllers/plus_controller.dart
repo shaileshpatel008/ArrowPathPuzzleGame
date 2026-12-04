@@ -36,7 +36,21 @@ class PlusController extends GetxController {
   /// True when opened as the one-time offer after level 15.
   late final bool fromOffer = Get.arguments == 'offer';
 
-  static const plans = [
+  static List<PlusPlan> get plans => [
+    if (AppConfig.showSubscriptions) ..._subscriptionPlans,
+    _lifetime,
+  ];
+
+  static const _lifetime = PlusPlan(
+    IapConfig.plusLifetime,
+    'plan_lifetime',
+    'plan_lifetime_sub',
+    'once',
+    'cta_lifetime',
+    'fine_lifetime',
+  );
+
+  static const _subscriptionPlans = [
     PlusPlan(
       IapConfig.plusYearly,
       'plan_yearly',
@@ -53,14 +67,6 @@ class PlusController extends GetxController {
       'per_month',
       'cta_monthly',
       'fine_monthly',
-    ),
-    PlusPlan(
-      IapConfig.plusLifetime,
-      'plan_lifetime',
-      'plan_lifetime_sub',
-      'once',
-      'cta_lifetime',
-      'fine_lifetime',
     ),
   ];
 

@@ -540,4 +540,12 @@ const Map<String, String> frFR = {
   'video_failed':
       "Impossible de créer la vidéo, partage de l’image à la place.",
   'replay_solved_in': "Résolu en @time",
+  'plus_once_cta': "Obtenir Plus · @price, une seule fois",
+  'get_more_hints': "Obtenir plus d’indices",
+  'hints_or_no_ads': "Packs d’indices et suppression des pubs",
+  'msg_warmup_crash':
+      "Bloqué ! Aucun cœur perdu sur les niveaux d’échauffement.",
+  'warmup_no_hearts': "Échauffement · sans cœurs",
+  'double_reward': "Regarde une vidéo : +1 indice",
+  'remove_ads_link': "Supprimer les pubs",
 };

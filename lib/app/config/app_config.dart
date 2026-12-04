@@ -44,8 +44,13 @@ abstract final class AppConfig {
   /// The one-time Plus offer appears after this level is cleared.
   static const plusOfferAfterLevel = 15;
 
-  /// Ask for a Play review after these levels are cleared (once each).
-  static const reviewPromptLevels = [10, 40];
+  /// Ask for a Play review after this many wins in a row (players are
+  /// happiest then), from [reviewFromLevel], at most [reviewMaxAsks] times
+  /// with [reviewGapLevels] levels between asks.
+  static const reviewWinsInRow = 3;
+  static const reviewFromLevel = 8;
+  static const reviewMaxAsks = 3;
+  static const reviewGapLevels = 30;
 
   /// In-app updates: after "Later", don't ask again for this long.
   static const updatePromptCooldown = Duration(hours: 24);
@@ -56,6 +61,15 @@ abstract final class AppConfig {
 
   /// Daily challenge days needed in one month for the monthly badge.
   static const monthlyBadgeTarget = 20;
+
+  /// Simple pricing: Remove Ads, Plus (one-time lifetime) and hint packs.
+  /// Monthly/yearly subscriptions are hidden from sale. Players who already
+  /// subscribed keep Plus; set to true to sell subscriptions again.
+  static const showSubscriptions = false;
+
+  /// No hearts on campaign levels 1..[noHeartsUntilLevel]: early crashes
+  /// only cost stars, so new players never lose a level.
+  static const noHeartsUntilLevel = 20;
 
   /// Launch promotion: every theme is free and the Theme Pack is hidden
   /// from the shop and the Plus perks. Set to false to sell themes again

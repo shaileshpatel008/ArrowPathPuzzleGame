@@ -221,10 +221,14 @@ class _StatusLeft extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.spa_rounded, size: 16, color: p.successText),
+            Icon(
+              c.warmUp ? Icons.favorite_rounded : Icons.spa_rounded,
+              size: 16,
+              color: p.successText,
+            ),
             const SizedBox(width: 6),
             Text(
-              'zen_no_hearts'.tr,
+              c.warmUp ? 'warmup_no_hearts'.tr : 'zen_no_hearts'.tr,
               style: TextStyle(
                 color: p.successText,
                 fontWeight: FontWeight.w700,

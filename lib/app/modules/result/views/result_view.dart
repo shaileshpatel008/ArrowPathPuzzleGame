@@ -175,6 +175,20 @@ class ResultView extends GetView<ResultController> {
             ),
             1300,
           ),
+          Obx(
+            () => c.canDouble
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Center(
+                      child: _OutlineButton(
+                        icon: Icons.ondemand_video_rounded,
+                        label: 'double_reward'.tr,
+                        onTap: c.doubleReward,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
         const Spacer(),
         enter(
@@ -200,6 +214,24 @@ class ResultView extends GetView<ResultController> {
                     ),
                   ),
                 ],
+              ),
+              Obx(
+                () => c.showRemoveAds
+                    ? Center(
+                        child: TextButton(
+                          onPressed: c.openRemoveAds,
+                          child: Text(
+                            'remove_ads_link'.tr,
+                            style: const TextStyle(
+                              color: soft,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                              decorationColor: soft,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
             ],
           ),

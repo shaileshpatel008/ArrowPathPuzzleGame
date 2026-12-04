@@ -539,4 +539,12 @@ const Map<String, String> ptBR = {
   'video_making': "Criando seu vídeo… @p%",
   'video_failed': "Não foi possível criar o vídeo, compartilhando a imagem.",
   'replay_solved_in': "Resolvido em @time",
+  'plus_once_cta': "Assine o Plus · @price, pagamento único",
+  'get_more_hints': "Conseguir mais dicas",
+  'hints_or_no_ads': "Pacotes de dicas e Remover anúncios",
+  'msg_warmup_crash':
+      "Bloqueado! Nas fases de aquecimento você não perde corações.",
+  'warmup_no_hearts': "Aquecimento · sem corações",
+  'double_reward': "Assista a um vídeo: +1 dica",
+  'remove_ads_link': "Remover anúncios",
 };
