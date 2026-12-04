@@ -63,6 +63,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       puzzle: p,
       order: r.clearOrder,
       shape: c.shape,
+      photo: c.photo,
       title: title,
       subtitle: '${p.difficulty.nameKey.tr} · $what',
       duration: r.duration,
@@ -337,6 +338,7 @@ class ShareCard extends StatelessWidget {
                         ),
                         child: ShapePicture(
                           shape: c.shape,
+                          photo: c.photo,
                           grid: 18,
                           size: 178,
                         ),
@@ -347,9 +349,12 @@ class ShareCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'shape_number'.trParams({
-                                'n': '${c.result.outcome.albumCount}',
-                              }).toUpperCase(),
+                              (c.photo != null
+                                      ? 'photo_puzzle'.tr
+                                      : 'shape_number'.trParams({
+                                          'n': '${c.result.outcome.albumCount}',
+                                        }))
+                                  .toUpperCase(),
                               style: const TextStyle(
                                 color: muted,
                                 fontSize: 14,
@@ -359,9 +364,11 @@ class ShareCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'shape_complete_br'.trParams({
-                                'shape': c.shape.nameKey.tr,
-                              }),
+                              c.photo != null
+                                  ? 'photo_revealed'.tr
+                                  : 'shape_complete_br'.trParams({
+                                      'shape': c.shape.nameKey.tr,
+                                    }),
                               style: displayStyle(38, color: Colors.white),
                             ),
                             const SizedBox(height: 10),

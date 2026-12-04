@@ -17,6 +17,9 @@ import '../../../routes/app_routes.dart';
 import '../../shell/controllers/shell_controller.dart';
 import '../views/share_card.dart';
 import '../../../data/models/challenge.dart';
+import '../../../data/models/photo_puzzle.dart';
+import '../../../data/services/photo_service.dart';
+import '../../home/views/photo_flow.dart';
 
 import 'package:share_plus/share_plus.dart';
 
@@ -78,6 +81,16 @@ class ResultController extends GetxController {
 
   bool get isChallenge => result.args.isChallenge;
 
+  /// The player's photo when this was a Photo Puzzle.
+  PhotoPuzzle? get photo => mode == GameMode.photo
+      ? PhotoService.maybe?.byNumber(result.args.index)
+      : null;
+
+  /// A photo board can't be sent: the friend doesn't have the photo.
+  bool get canChallenge => mode != GameMode.photo;
+
+  bool get showAlbumLink => !isChallenge && mode != GameMode.photo;
+
   String get topLabel => isChallenge
       ? 'challenge_title'.tr
       : switch (mode) {
@@ -90,12 +103,14 @@ class ResultController extends GetxController {
           GameMode.timed => 'mode_timed'.tr,
           GameMode.weekly => 'weekly_cup'.tr,
           GameMode.event => 'event_label'.tr,
+          GameMode.photo => 'photo_puzzle'.tr,
         };
 
   String get headline => isChallenge
       ? (result.beatChallenge ? 'challenge_won' : 'challenge_lost').tr
       : switch (mode) {
           GameMode.daily => 'daily_solved'.tr,
+          GameMode.photo => 'photo_revealed'.tr,
           GameMode.weekly when result.cupTotal != null => 'cup_finished'.tr,
           GameMode.weekly => 'cup_board_done'.trParams({
             'n': '${result.args.index + 1}',
@@ -150,6 +165,7 @@ class ResultController extends GetxController {
     GameMode.weekly when nextArgs != null => 'next_board'.tr,
     GameMode.endless || GameMode.zen || GameMode.timed => 'next_board'.tr,
     GameMode.event => 'view_album'.tr,
+    GameMode.photo => 'photo_new'.tr,
     _ => 'back_home'.tr,
   };
 
@@ -159,6 +175,9 @@ class ResultController extends GetxController {
     final n = nextArgs;
     if (mode == GameMode.event) {
       await _toShell(ShellTab.album);
+    } else if (mode == GameMode.photo) {
+      await _toShell(ShellTab.home);
+      await PhotoFlow.start(pickNew: true);
     } else if (n != null) {
       await Get.offNamed<void>(Routes.game, arguments: n);
     } else {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../data/game/shape_library.dart';
+import '../../data/models/photo_puzzle.dart';
 import '../../data/game/shape_mask.dart';
 
 enum PictureStyle {
@@ -25,9 +26,13 @@ class ShapePicture extends StatefulWidget {
     this.reveal = false,
     this.delay = Duration.zero,
     this.silhouetteColor,
+    this.photo,
   });
 
   final ShapeDef shape;
+
+  /// Paints the player's photo grid instead of the shape.
+  final PhotoPuzzle? photo;
   final int grid;
   final double size;
   final PictureStyle style;
@@ -74,9 +79,12 @@ class _ShapePictureState extends State<ShapePicture>
 
   @override
   Widget build(BuildContext context) {
-    final mask = widget.shape.mask(widget.grid);
+    final photo = widget.photo;
+    final mask = photo?.mask ?? widget.shape.mask(widget.grid);
+    final colors = photo?.colors.map(Color.new).toList();
     PicturePainter painter(double t) => PicturePainter(
       mask: mask,
+      colors: colors,
       shades: widget.shape.shades.map(Color.new).toList(),
       silhouette: widget.style == PictureStyle.silhouette
           ? (widget.silhouetteColor ?? const Color(0xFFDDE1EA))
@@ -102,9 +110,13 @@ class PicturePainter extends CustomPainter {
     required this.shades,
     required this.silhouette,
     required this.t,
+    this.colors,
   });
 
   final ShapeMask mask;
+
+  /// One colour per cell (a photo); otherwise [shades] are used.
+  final List<Color>? colors;
   final List<Color> shades;
   final Color? silhouette;
 
@@ -114,7 +126,13 @@ class PicturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final n = mask.cols;
-    final s = size.width / n;
+    // Fit the grid (square shapes, or a photo of any shape) and centre it.
+    final s = math.min(size.width / n, size.height / mask.rows);
+    canvas.save();
+    canvas.translate(
+      (size.width - s * n) / 2,
+      (size.height - s * mask.rows) / 2,
+    );
     var top = n, bottom = 0, left = n, right = 0;
     for (var r = 0; r < mask.rows; r++) {
       for (var c = 0; c < n; c++) {
@@ -143,6 +161,8 @@ class PicturePainter extends CustomPainter {
         final scale = Curves.easeOutBack.transform(local);
         if (silhouette != null) {
           paint.color = silhouette!;
+        } else if (colors != null) {
+          paint.color = colors![r * n + c];
         } else {
           final shine =
               (r - top) < h * .34 &&
@@ -165,9 +185,13 @@ class PicturePainter extends CustomPainter {
         );
       }
     }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(PicturePainter old) =>
-      old.t != t || old.mask != mask || old.silhouette != silhouette;
+      old.t != t ||
+      old.mask != mask ||
+      old.silhouette != silhouette ||
+      old.colors != colors;
 }

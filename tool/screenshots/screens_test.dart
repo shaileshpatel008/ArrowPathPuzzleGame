@@ -21,7 +21,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
+import '../../test/helpers/sample_photo.dart';
 import '../../test/helpers/test_app.dart';
+
+import 'package:arrowpathpuzzle/app/data/services/photo_service.dart';
 
 // ----- Shots ------------------------------------------------------------------
 
@@ -340,6 +343,51 @@ final shots = <Shot>[
         c.tapArrow(BoardLogic.bestHint(c.puzzle, c.remaining)!);
         await settle(t, 300);
       }
+    },
+  ),
+  (
+    name: '25_photo_game',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async {
+      final p = await Get.find<PhotoService>().save(samplePhoto());
+      final c = await openGame(t, p.args);
+      for (var i = 0; i < 4; i++) {
+        c.tapArrow(BoardLogic.bestHint(c.puzzle, c.remaining)!);
+        await settle(t, 300);
+      }
+    },
+  ),
+  (
+    name: '26_photo_revealed',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async {
+      final p = await Get.find<PhotoService>().save(samplePhoto());
+      Get.toNamed<void>(
+        Routes.result,
+        arguments: LevelResult(
+          args: p.args,
+          stars: 3,
+          taps: 38,
+          crashes: 0,
+          heartsLeft: 3,
+          hintsUsed: 0,
+          duration: const Duration(seconds: 96),
+          earnedHint: false,
+          firstClear: false,
+          streak: 0,
+          arrows: 38,
+          outcome: const BoardOutcome(
+            newPicture: false,
+            albumCount: 13,
+            unlocked: [],
+          ),
+        ),
+      );
+      await settle(t, 2400);
     },
   ),
 ];

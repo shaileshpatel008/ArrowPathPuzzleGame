@@ -73,6 +73,7 @@ class ResultView extends GetView<ResultController> {
         label: 'picture_semantics'.trParams({'shape': c.shape.nameKey.tr}),
         child: ShapePicture(
           shape: c.shape,
+          photo: c.photo,
           grid: 18,
           size: 214,
           reveal: true,
@@ -206,20 +207,22 @@ class ResultView extends GetView<ResultController> {
                       onTap: c.share,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _OutlineButton(
-                      icon: Icons.sports_kabaddi_rounded,
-                      label: 'challenge_short'.tr,
-                      semanticLabel: 'challenge_friend'.tr,
-                      onTap: c.challengeFriend,
+                  if (c.canChallenge) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _OutlineButton(
+                        icon: Icons.sports_kabaddi_rounded,
+                        label: 'challenge_short'.tr,
+                        semanticLabel: 'challenge_friend'.tr,
+                        onTap: c.challengeFriend,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               Obx(() {
                 final links = [
-                  if (!c.isChallenge) ('view_album'.tr, c.openAlbum),
+                  if (c.showAlbumLink) ('view_album'.tr, c.openAlbum),
                   if (c.showRemoveAds) ('remove_ads_link'.tr, c.openRemoveAds),
                 ];
                 return Wrap(

@@ -6,6 +6,7 @@ import 'package:arrowpathpuzzle/app/core/theme/app_theme.dart';
 import 'package:arrowpathpuzzle/app/core/translations/app_translations.dart';
 import 'package:arrowpathpuzzle/app/core/utils/day.dart';
 import 'package:arrowpathpuzzle/app/data/services/ghost_service.dart';
+import 'package:arrowpathpuzzle/app/data/services/photo_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/ads_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/audio_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/consent_service.dart';
@@ -153,6 +154,7 @@ Future<void> setupServices({
   Get.put(PlayerStatsService(storage, progress).init(), permanent: true);
   Get.put(PlayGamesService(storage), permanent: true);
   Get.put(GhostService(storage), permanent: true);
+  Get.put(PhotoService(storage), permanent: true);
   Get.put(PlatformService()..version.value = '1.0.0 (1)', permanent: true);
   Get.put<AudioService>(SilentAudio(settings), permanent: true);
   final consent = Get.put(ConsentService(), permanent: true);

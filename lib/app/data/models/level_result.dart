@@ -4,7 +4,7 @@ import '../game/shape_library.dart';
 import '../services/player_stats_service.dart';
 
 /// Which kind of puzzle is being played.
-enum GameMode { campaign, daily, endless, zen, timed, weekly, event }
+enum GameMode { campaign, daily, endless, zen, timed, weekly, event, photo }
 
 /// Arguments for the game screen.
 class GameArgs {
@@ -54,6 +54,15 @@ class GameArgs {
       date = null,
       challengeSeconds = null;
 
+  /// The player's photo [number], on a [cols]×[rows] board.
+  const GameArgs.photo(int number, int cols, int rows)
+    : mode = GameMode.photo,
+      index = number,
+      level = cols * 100 + rows,
+      date = null,
+      shapeId = null,
+      challengeSeconds = null;
+
   const GameArgs._(
     this.mode,
     this.level,
@@ -92,6 +101,7 @@ class GameArgs {
     GameMode.timed => LevelCatalog.timed(index),
     GameMode.weekly => LevelCatalog.weekly(level, index),
     GameMode.event => LevelCatalog.event(shapeId!),
+    GameMode.photo => LevelCatalog.photo(index, level ~/ 100, level % 100),
   };
 
   /// Zen is the only mode without hearts.
@@ -120,7 +130,7 @@ class GameArgs {
             index + 1 < LevelCatalog.weeklyBoards
                 ? GameArgs.weekly(level, index + 1)
                 : null,
-          GameMode.daily || GameMode.event => null,
+          GameMode.daily || GameMode.event || GameMode.photo => null,
         };
 
   ShapeDef get shape => ShapeLibrary.byId(puzzle.shapeId);

@@ -579,4 +579,16 @@ const Map<String, String> deDE = {
   'musical_arrows': "Musikalische Pfeile",
   'musical_arrows_sub':
       "Jeder Pfeil spielt einen Ton – jedes Brett wird zur Melodie",
+  'photo_puzzle': "Foto-Puzzle",
+  'photo_sub': "Dein Foto Nr. @n · @size",
+  'msg_photo': "Räume das Brett ab, um dein Foto zu enthüllen.",
+  'photo_revealed': "Foto enthüllt!",
+  'photo_new': "Anderes Foto probieren",
+  'photo_tile_sub': "Spiel dein Foto",
+  'photo_body': "Wähle ein beliebiges Foto. Es wird zum Brett – räumst du es ab, erscheint dein Foto als Pixelbild.",
+  'photo_pick': "Foto auswählen",
+  'photo_play_again': "Letztes Foto nochmal spielen",
+  'photo_private': "Dein Foto bleibt auf deinem Handy. Gespeichert wird nur eine winzige Pixelversion.",
+  'photo_failed': "Das Foto ließ sich nicht öffnen. Bitte versuche ein anderes.",
+  'photo_short': "Foto",
 };

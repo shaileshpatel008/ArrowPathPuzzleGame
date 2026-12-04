@@ -586,4 +586,16 @@ const Map<String, String> ptBR = {
   'musical_arrows': "Setas musicais",
   'musical_arrows_sub':
       "Cada seta toca uma nota: cada tabuleiro vira uma melodia",
+  'photo_puzzle': "Quebra-cabeça de foto",
+  'photo_sub': "Sua foto nº @n · @size",
+  'msg_photo': "Limpe o tabuleiro para revelar sua foto.",
+  'photo_revealed': "Foto revelada!",
+  'photo_new': "Tentar outra foto",
+  'photo_tile_sub': "Jogue com sua foto",
+  'photo_body': "Escolha qualquer foto. Ela vira um tabuleiro e, ao limpá-lo, sua foto aparece em pixel art.",
+  'photo_pick': "Escolher uma foto",
+  'photo_play_again': "Jogar minha última foto de novo",
+  'photo_private': "Sua foto fica no seu celular. Só uma versão minúscula em pixels é guardada.",
+  'photo_failed': "Não foi possível abrir essa foto. Tente outra.",
+  'photo_short': "Foto",
 };

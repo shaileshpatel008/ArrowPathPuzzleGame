@@ -17,6 +17,7 @@ import '../../shell/controllers/shell_controller.dart';
 import '../../../data/models/challenge.dart';
 import '../../../data/services/link_service.dart';
 import '../views/challenge_sheet.dart';
+import '../views/photo_flow.dart';
 
 class HomeController extends GetxController {
   final ProgressService progress = Get.find();
@@ -56,6 +57,7 @@ class HomeController extends GetxController {
   }
 
   void openChallenge() => unawaited(ChallengeSheet.enter());
+  void openPhoto() => unawaited(PhotoFlow.start());
 
   void _tick() {
     final now = DateTime.now();

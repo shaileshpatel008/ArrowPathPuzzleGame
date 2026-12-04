@@ -587,4 +587,16 @@ const Map<String, String> itIT = {
   'musical_arrows': "Frecce musicali",
   'musical_arrows_sub':
       "Ogni freccia suona una nota: ogni griglia diventa una melodia",
+  'photo_puzzle': "Puzzle foto",
+  'photo_sub': "La tua foto n. @n · @size",
+  'msg_photo': "Libera la griglia per svelare la tua foto.",
+  'photo_revealed': "Foto svelata!",
+  'photo_new': "Prova un'altra foto",
+  'photo_tile_sub': "Gioca la tua foto",
+  'photo_body': "Scegli una foto qualsiasi. Diventa una griglia e, liberandola, la tua foto appare in pixel art.",
+  'photo_pick': "Scegli una foto",
+  'photo_play_again': "Rigioca la mia ultima foto",
+  'photo_private': "La tua foto resta sul telefono. Viene salvata solo una minuscola versione in pixel.",
+  'photo_failed': "Impossibile aprire la foto. Provane un'altra.",
+  'photo_short': "Foto",
 };

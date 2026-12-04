@@ -583,4 +583,16 @@ const Map<String, String> esES = {
   'musical_arrows': "Flechas musicales",
   'musical_arrows_sub':
       "Cada flecha toca una nota: cada tablero suena como una melodía",
+  'photo_puzzle': "Puzle de foto",
+  'photo_sub': "Tu foto n.º @n · @size",
+  'msg_photo': "Despeja el tablero para revelar tu foto.",
+  'photo_revealed': "¡Foto revelada!",
+  'photo_new': "Probar otra foto",
+  'photo_tile_sub': "Juega con tu foto",
+  'photo_body': "Elige cualquier foto. Se convierte en un tablero y, al despejarlo, aparece tu foto en pixel art.",
+  'photo_pick': "Elegir una foto",
+  'photo_play_again': "Volver a jugar mi última foto",
+  'photo_private': "Tu foto se queda en tu teléfono. Solo se guarda una versión diminuta en píxeles.",
+  'photo_failed': "No se pudo abrir esa foto. Prueba con otra.",
+  'photo_short': "Foto",
 };

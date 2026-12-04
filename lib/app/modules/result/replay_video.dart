@@ -12,6 +12,7 @@ import '../../core/widgets/painters.dart';
 import '../../core/widgets/shape_picture.dart';
 import '../../data/game/puzzle.dart';
 import '../../data/game/shape_library.dart';
+import '../../data/models/photo_puzzle.dart';
 import '../game/views/board_view.dart';
 
 /// Everything the replay video shows. Texts arrive already translated.
@@ -28,6 +29,7 @@ class ReplayScene {
     required this.solvedLabel,
     required this.challenge,
     required this.storeBadge,
+    this.photo,
   }) {
     final n = math.max(1, order.length);
     gap = (4.6 / n).clamp(.06, .26);
@@ -44,6 +46,9 @@ class ReplayScene {
   /// Snake ids in the order the player sent them out.
   final List<int> order;
   final ShapeDef shape;
+
+  /// The player's photo, revealed instead of the shape (Photo Puzzle).
+  final PhotoPuzzle? photo;
   final String title;
   final String subtitle;
   final Duration duration;
@@ -226,7 +231,8 @@ abstract final class ReplayVideo {
       canvas.save();
       canvas.translate(inner.center.dx - side / 2, inner.center.dy - side / 2);
       PicturePainter(
-        mask: s.shape.mask(18),
+        mask: s.photo?.mask ?? s.shape.mask(18),
+        colors: s.photo?.colors.map(Color.new).toList(),
         shades: s.shape.shades.map(Color.new).toList(),
         silhouette: null,
         t: k,

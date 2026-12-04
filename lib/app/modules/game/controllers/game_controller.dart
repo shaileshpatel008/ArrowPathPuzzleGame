@@ -171,6 +171,7 @@ class GameController extends GetxController {
     }
     return switch (args.mode) {
       GameMode.zen => 'msg_zen'.tr,
+      GameMode.photo => 'msg_photo'.tr,
       GameMode.timed => 'msg_timed'.trParams({'n': '$timeLimit'}),
       GameMode.weekly => 'msg_weekly'.trParams({'n': '${args.index + 1}'}),
       _ => 'msg_start'.tr,
@@ -207,6 +208,7 @@ class GameController extends GetxController {
           GameMode.timed => 'mode_timed'.tr,
           GameMode.weekly => 'weekly_cup'.tr,
           GameMode.event => shape.nameKey.tr,
+          GameMode.photo => 'photo_puzzle'.tr,
         };
 
   /// "Hard · Heart · 19×19", "Expert · 18×26", "Normal · Board 3 of 5".
@@ -230,6 +232,10 @@ class GameController extends GetxController {
         'total': '${LevelCatalog.weeklyBoards}',
       }),
       GameMode.daily => size,
+      GameMode.photo => 'photo_sub'.trParams({
+        'n': '${args.index}',
+        'size': size,
+      }),
       _ => 'game_sub_shape'.trParams({'shape': name, 'size': size}),
     };
     if (args.isChallenge) {
@@ -524,6 +530,10 @@ class GameController extends GetxController {
           }
         case GameMode.event:
           break;
+        case GameMode.photo:
+          unawaited(
+            AnalyticsService.maybe?.event('photo_solved', {'n': args.index}),
+          );
       }
     }
     _logEnd(success: true, stars: stars);

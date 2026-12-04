@@ -585,4 +585,16 @@ const Map<String, String> frFR = {
   'musical_arrows': "Flèches musicales",
   'musical_arrows_sub':
       "Chaque flèche joue une note : chaque plateau devient une mélodie",
+  'photo_puzzle': "Puzzle photo",
+  'photo_sub': "Ta photo n° @n · @size",
+  'msg_photo': "Vide le plateau pour révéler ta photo.",
+  'photo_revealed': "Photo révélée !",
+  'photo_new': "Essayer une autre photo",
+  'photo_tile_sub': "Joue ta photo",
+  'photo_body': "Choisis une photo. Elle devient un plateau, et en le vidant tu révèles ta photo en pixel art.",
+  'photo_pick': "Choisir une photo",
+  'photo_play_again': "Rejouer ma dernière photo",
+  'photo_private': "Ta photo reste sur ton téléphone. Seule une minuscule version en pixels est gardée.",
+  'photo_failed': "Impossible d'ouvrir cette photo. Essaie-en une autre.",
+  'photo_short': "Photo",
 };

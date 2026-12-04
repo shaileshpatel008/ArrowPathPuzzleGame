@@ -11,6 +11,7 @@ import '../data/services/ghost_service.dart';
 import '../data/services/iap_service.dart';
 import '../data/services/lifecycle_service.dart';
 import '../data/services/link_service.dart';
+import '../data/services/photo_service.dart';
 import '../data/services/platform_service.dart';
 import '../data/services/play_games_service.dart';
 import '../data/services/player_stats_service.dart';
@@ -50,6 +51,7 @@ abstract final class InitialBinding {
       permanent: true,
     );
     Get.put(GhostService(storage), permanent: true);
+    Get.put(PhotoService(storage), permanent: true);
     final links = Get.put(LinkService(), permanent: true);
     _background('links', links.init);
     final games = Get.put(PlayGamesService(storage), permanent: true)

@@ -27,6 +27,7 @@ class Challenge {
     GameMode.timed => 'T${a.index}',
     GameMode.weekly => 'W${a.level}-${a.index}',
     GameMode.event => 'S${a.shapeId}',
+    GameMode.photo => 'P${a.index}-${a.level}',
   };
 
   static String _two(int n) => n.toString().padLeft(2, '0');

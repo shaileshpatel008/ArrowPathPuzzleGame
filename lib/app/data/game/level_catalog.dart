@@ -358,6 +358,22 @@ abstract final class LevelCatalog {
     });
   }
 
+  /// A Photo Puzzle board: a full rectangle the shape of the photo.
+  static Puzzle photo(int number, int cols, int rows) {
+    final seed = SeededRandom.hash(number * 7919 + cols * 131 + rows + 0xF070);
+    return _cached(
+      'P$number-$cols-$rows',
+      () => BoardRecipe(
+        shape: ShapeLibrary.board,
+        size: rows,
+        rows: rows,
+        cols: cols,
+        seed: seed,
+        ice: number < 3 ? 0 : 1,
+      ),
+    );
+  }
+
   /// A seasonal event picture.
   static Puzzle event(String shapeId) {
     final shape = ShapeLibrary.byId(shapeId);
