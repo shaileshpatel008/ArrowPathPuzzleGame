@@ -22,6 +22,77 @@ abstract final class GameSheets {
 
   static Future<void> timeUp(GameController c) =>
       AppSheet.show<void>(_TimeUpSheet(c: c), dismissible: false);
+
+  /// Explains arrow types the player meets for the first time.
+  static Future<void> newArrows(List<String> kinds) =>
+      AppSheet.show<void>(_NewArrowsSheet(kinds: kinds));
+}
+
+class _NewArrowsSheet extends StatelessWidget {
+  const _NewArrowsSheet({required this.kinds});
+
+  /// Any of 'ice', 'lock', 'bomb'.
+  final List<String> kinds;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    (IconData, Color, Color) look(String k) => switch (k) {
+      'ice' => (
+        Icons.ac_unit_rounded,
+        const Color(0xFF2B8FC4),
+        const Color(0xFFDDF3FC),
+      ),
+      'lock' => (Icons.lock_rounded, p.ink, const Color(0xFFFFE9A8)),
+      _ => (
+        Icons.local_fire_department_rounded,
+        const Color(0xFFE8590C),
+        const Color(0xFFFFE3D3),
+      ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'new_arrows_title'.tr,
+          textAlign: TextAlign.center,
+          style: context.text.headlineSmall,
+        ),
+        const SizedBox(height: 16),
+        for (final k in kinds) ...[
+          Row(
+            children: [
+              IconBadge(
+                icon: look(k).$1,
+                color: look(k).$2,
+                background: look(k).$3,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'arrow_${k}_title'.tr,
+                      style: context.text.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'arrow_${k}_body'.tr,
+                      style: context.text.bodyMedium?.copyWith(fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+        ],
+        const SizedBox(height: 4),
+        AppButton(label: 'got_it'.tr, onTap: Get.back<void>),
+      ],
+    );
+  }
 }
 
 class _TimeUpSheet extends StatelessWidget {

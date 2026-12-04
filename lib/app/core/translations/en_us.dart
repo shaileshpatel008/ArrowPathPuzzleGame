@@ -526,4 +526,18 @@ const Map<String, String> enUS = {
   'warmup_no_hearts': 'Warm-up · no hearts',
   'double_reward': 'Watch a video: +1 more hint',
   'remove_ads_link': 'Remove ads',
+  'msg_locked': 'Locked! Send out the arrow with the key first.',
+  'msg_ice_cracked': 'Ice cracked! Tap again to send it out.',
+  'msg_bomb': 'Boom! @n more arrows cleared.',
+  'new_arrows_title': 'New arrows!',
+  'arrow_ice_title': 'Ice arrow',
+  'arrow_ice_body':
+      'Frozen arrows need two taps: the first one cracks the ice.',
+  'arrow_lock_title': 'Lock and key',
+  'arrow_lock_body':
+      'A locked arrow can\'t move until the arrow with the key has left.',
+  'arrow_bomb_title': 'Bomb arrow',
+  'arrow_bomb_body':
+      'When it leaves, every arrow touching its tail goes with it.',
+  'got_it': 'Got it',
 };

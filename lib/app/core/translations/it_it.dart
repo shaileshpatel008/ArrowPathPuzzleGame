@@ -550,4 +550,17 @@ const Map<String, String> itIT = {
   'warmup_no_hearts': "Riscaldamento · senza cuori",
   'double_reward': "Guarda un video: +1 aiuto",
   'remove_ads_link': "Rimuovi pubblicità",
+  'msg_locked': "Bloccata! Fai uscire prima la freccia con la chiave.",
+  'msg_ice_cracked': "Ghiaccio rotto! Tocca di nuovo per farla uscire.",
+  'msg_bomb': "Bum! Altre @n frecce via.",
+  'new_arrows_title': "Nuove frecce!",
+  'arrow_ice_title': "Freccia di ghiaccio",
+  'arrow_ice_body':
+      "Le frecce ghiacciate richiedono due tocchi: il primo rompe il ghiaccio.",
+  'arrow_lock_title': "Lucchetto e chiave",
+  'arrow_lock_body': "Una freccia col lucchetto non si muove finché non esce la freccia con la chiave.",
+  'arrow_bomb_title': "Freccia bomba",
+  'arrow_bomb_body':
+      "Quando esce, porta via tutte le frecce che toccano la sua coda.",
+  'got_it': "Ho capito",
 };

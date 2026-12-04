@@ -1,5 +1,6 @@
 // ignore_for_file: unawaited_futures
 import 'package:arrowpathpuzzle/app/config/iap_config.dart';
+import 'package:arrowpathpuzzle/app/data/game/board_logic.dart';
 import 'package:arrowpathpuzzle/app/core/constants/storage_keys.dart';
 import 'package:arrowpathpuzzle/app/data/game/level_catalog.dart';
 import 'package:arrowpathpuzzle/app/data/game/puzzle.dart';
@@ -99,6 +100,43 @@ void main() {
 
     Get.find<SettingsService>().lineThickness.value = 3;
     await t.pump();
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+    await pumpFor(t, const Duration(seconds: 3));
+  });
+
+  testWidgets('locks wait for their key, ice cracks first, undo restores', (
+    t,
+  ) async {
+    phone(t);
+    await setupServices();
+    await t.pumpWidget(app(Routes.shell));
+    await pumpFor(t, const Duration(milliseconds: 500));
+    Get.toNamed<void>(Routes.game, arguments: const GameArgs.campaign(160));
+    await pumpFor(t, const Duration(seconds: 2));
+    final c = Get.find<GameController>();
+    final p = c.puzzle;
+
+    final locked = p.locks.keys.first;
+    final hearts = c.hearts.value;
+    c.tapArrow(locked);
+    await pumpFor(t, const Duration(milliseconds: 300));
+    expect(c.remaining, contains(locked));
+    expect(c.hearts.value, hearts, reason: 'a lock costs no heart');
+    expect(c.message.value.text, contains('Locked'));
+
+    // Play with hints until an ice arrow is cracked, then undo it.
+    var guard = 0;
+    while (c.cracked.isEmpty && guard++ < 200) {
+      c.tapArrow(BoardLogic.bestHint(p, c.remaining)!);
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(c.cracked, isNotEmpty);
+    final ice = c.cracked.first;
+    expect(c.remaining, contains(ice));
+    c.undo();
+    expect(c.cracked, isEmpty);
+    expect(c.remaining, contains(ice));
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
     await pumpFor(t, const Duration(seconds: 3));

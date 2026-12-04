@@ -21,6 +21,11 @@ class BumpFx extends BoardFx {
   final int blockerId;
 }
 
+/// The arrow fades away in place (caught in a bomb blast).
+class PopFx extends BoardFx {
+  const PopFx(super.id);
+}
+
 /// The arrow slides back in (undo).
 class ReturnFx extends BoardFx {
   const ReturnFx(super.id, this.distance);

@@ -48,6 +48,9 @@ class BoardRecipe {
     this.minLength = 3,
     this.maxLength = 8,
     this.minDepth = 2,
+    this.ice = 0,
+    this.locks = 0,
+    this.bombs = 0,
   }) : rows = rows ?? size,
        cols = cols ?? size,
        coverage = coverage ?? LevelCatalog.coverageFor(difficulty);
@@ -64,6 +67,11 @@ class BoardRecipe {
 
   /// Boards that clear in fewer rounds are regenerated with the next seed.
   final int minDepth;
+
+  /// How many special arrows to add: ice, lock-and-key pairs and bombs.
+  final int ice;
+  final int locks;
+  final int bombs;
 
   /// A plain rectangle filling the screen (Daily, Weekly Cup).
   bool get isRectangle => shape.id == ShapeLibrary.board.id;
@@ -149,6 +157,11 @@ abstract final class LevelCatalog {
 
   static int get totalLevels => chapters.last.lastLevel;
 
+  /// First campaign levels with ice arrows, locks and bombs.
+  static const iceFrom = 25;
+  static const locksFrom = 45;
+  static const bombsFrom = 70;
+
   static const weeklyBoards = 5;
 
   /// Daily board: a full-screen portrait rectangle (columns × rows).
@@ -229,6 +242,9 @@ abstract final class LevelCatalog {
               tier.index >= Difficulty.hard.index ? 9 : 14,
             ),
       minDepth: level <= 3 ? 1 : (level < 20 ? 2 : 3),
+      ice: level < iceFrom ? 0 : (1 + (level - iceFrom) ~/ 40).clamp(1, 4),
+      locks: level < locksFrom ? 0 : (level >= 120 ? 2 : 1),
+      bombs: level < bombsFrom ? 0 : (level >= 150 ? 2 : 1),
     );
   }
 
@@ -257,6 +273,9 @@ abstract final class LevelCatalog {
         seed: seed,
         difficulty: Difficulty.expert,
         minDepth: 3,
+        ice: 3,
+        locks: 2,
+        bombs: 1,
       ),
     );
   }
@@ -274,6 +293,9 @@ abstract final class LevelCatalog {
             ? Difficulty.normal
             : (index < 15 ? Difficulty.hard : Difficulty.expert),
         maxLength: 6 + (index ~/ 4).clamp(0, 6),
+        ice: index < 4 ? 0 : 2,
+        locks: index < 8 ? 0 : 1,
+        bombs: index < 12 ? 0 : 1,
       ),
     );
   }
@@ -287,6 +309,8 @@ abstract final class LevelCatalog {
         shape: _pickShape(seed),
         size: 12 + SeededRandom(seed ^ 0x55).nextInt(5),
         seed: seed,
+        ice: 2,
+        bombs: 1,
       ),
     );
   }
@@ -302,6 +326,7 @@ abstract final class LevelCatalog {
         seed: seed,
         difficulty: index < 10 ? Difficulty.normal : Difficulty.hard,
         maxLength: 7,
+        ice: index < 5 ? 0 : 1,
       ),
     );
   }
@@ -326,6 +351,9 @@ abstract final class LevelCatalog {
         seed: seed,
         difficulty: board < 2 ? Difficulty.hard : Difficulty.expert,
         maxLength: 6 + board ~/ 2,
+        ice: 1 + board ~/ 2,
+        locks: board == 0 ? 0 : 1,
+        bombs: board < 2 ? 0 : 1,
       );
     });
   }
@@ -391,12 +419,69 @@ abstract final class LevelCatalog {
       }
       if (attempt >= 3 && depth >= r.minDepth && best != null) break;
     }
-    return best ??
+    final board =
+        best ??
         PuzzleGenerator.generate(
           mask: mask,
           seed: r.seed,
           shapeId: r.shape.id,
           difficulty: r.difficulty,
         );
+    return decorate(board, r);
+  }
+
+  /// Turns a few arrows into ice, lock-and-key pairs and bombs, always the
+  /// same ones for the same board. Every arrow gets at most one role.
+  static Puzzle decorate(Puzzle p, BoardRecipe r) {
+    if (r.ice + r.locks + r.bombs == 0 || p.snakes.length < 8) return p;
+    final rnd = SeededRandom(SeededRandom.hash(r.seed ^ 0x5EC1A1));
+    final n = p.snakes.length;
+    final taken = <int>{};
+    final ids = [for (var i = 0; i < n; i++) i];
+    for (var i = n - 1; i > 0; i--) {
+      final j = rnd.nextInt(i + 1);
+      final t = ids[i];
+      ids[i] = ids[j];
+      ids[j] = t;
+    }
+
+    // Bombs: a tail touching 2-5 other arrows makes a satisfying blast.
+    final bombs = <int>{};
+    for (final id in ids) {
+      if (bombs.length >= r.bombs) break;
+      if (p.snakes[id].length < 3) continue;
+      final hit = BoardLogic.blast(p, id, ids).length;
+      if (hit < 2 || hit > 5) continue;
+      bombs.add(id);
+      taken.add(id);
+    }
+
+    // Locks: the key must leave first in the built-in solution, so it gets
+    // a higher id than the arrow it locks. Prefer some distance between.
+    final locks = <int, int>{};
+    for (final x in ids) {
+      if (locks.length >= r.locks) break;
+      if (taken.contains(x) || x > n * .6 || p.snakes[x].length < 3) continue;
+      final keys = [
+        for (final k in ids)
+          if (k > x + n ~/ 6 && !taken.contains(k) && p.snakes[k].length >= 3)
+            k,
+      ];
+      if (keys.isEmpty) continue;
+      final k = keys.first;
+      locks[x] = k;
+      taken
+        ..add(x)
+        ..add(k);
+    }
+
+    final frozen = <int>{};
+    for (final id in ids) {
+      if (frozen.length >= r.ice) break;
+      if (taken.contains(id) || p.snakes[id].length < 2) continue;
+      frozen.add(id);
+      taken.add(id);
+    }
+    return p.withSpecials(frozen: frozen, locks: locks, bombs: bombs);
   }
 }

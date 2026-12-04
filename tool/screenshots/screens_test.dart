@@ -281,6 +281,19 @@ final shots = <Shot>[
     tweak: seedV2,
     act: (t) async => openGame(t, const GameArgs.campaign(60)),
   ),
+  (
+    name: '22_special_arrows',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async {
+      final c = await openGame(t, const GameArgs.campaign(160));
+      // Crack one ice arrow so both looks show.
+      final ice = c.puzzle.frozen.first;
+      c.cracked.add(ice);
+      await settle(t, 200);
+    },
+  ),
 ];
 
 void main() {

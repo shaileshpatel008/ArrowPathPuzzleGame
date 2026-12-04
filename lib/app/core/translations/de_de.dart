@@ -541,4 +541,17 @@ const Map<String, String> deDE = {
   'warmup_no_hearts': "Aufwärmen · keine Herzen",
   'double_reward': "Video ansehen: +1 Tipp extra",
   'remove_ads_link': "Werbung entfernen",
+  'msg_locked': "Verschlossen! Schick zuerst den Pfeil mit dem Schlüssel raus.",
+  'msg_ice_cracked': "Eis gebrochen! Tipp noch einmal, um ihn rauszuschicken.",
+  'msg_bomb': "Bumm! @n weitere Pfeile weg.",
+  'new_arrows_title': "Neue Pfeile!",
+  'arrow_ice_title': "Eispfeil",
+  'arrow_ice_body':
+      "Gefrorene Pfeile brauchen zwei Tipps: Der erste bricht das Eis.",
+  'arrow_lock_title': "Schloss und Schlüssel",
+  'arrow_lock_body': "Ein verschlossener Pfeil bewegt sich erst, wenn der Pfeil mit dem Schlüssel weg ist.",
+  'arrow_bomb_title': "Bombenpfeil",
+  'arrow_bomb_body':
+      "Wenn er geht, nimmt er alle Pfeile mit, die sein Ende berühren.",
+  'got_it': "Verstanden",
 };

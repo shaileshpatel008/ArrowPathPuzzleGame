@@ -14,6 +14,8 @@ import '../../../data/services/audio_service.dart';
 import '../../../data/services/player_stats_service.dart';
 import '../../../data/services/progress_service.dart';
 import '../../../data/services/settings_service.dart';
+import '../../../data/services/storage_service.dart';
+import '../../../core/constants/storage_keys.dart';
 import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
 import '../models/board_fx.dart';
@@ -57,7 +59,15 @@ class GameController extends GetxController {
   final _fx = StreamController<BoardFx>.broadcast();
   Stream<BoardFx> get fx => _fx.stream;
 
+  /// Arrow ids in the order they left (the replay video uses it).
   final _history = <int>[];
+
+  /// Undo stack: each move is an exit (the arrow plus any bomb blast) or
+  /// an ice crack.
+  final _moves = <({bool crack, List<int> ids})>[];
+
+  /// Ice arrows whose ice is already cracked (one more tap sends them).
+  final cracked = <int>{}.obs;
   final _watch = Stopwatch();
   Timer? _clock;
   Timer? _flashTimer;
@@ -68,6 +78,30 @@ class GameController extends GetxController {
   bool _recorded = false;
 
   // ----- Setup ----------------------------------------------------------------
+
+  @override
+  void onReady() {
+    super.onReady();
+    _introduceArrowTypes();
+  }
+
+  /// The first board with ice, locks or bombs explains them once.
+  void _introduceArrowTypes() {
+    final storage = Get.find<StorageService>();
+    final seen = storage.readStringList(StorageKeys.seenArrowTypes).toSet();
+    final kinds = [
+      if (puzzle.frozen.isNotEmpty) 'ice',
+      if (puzzle.locks.isNotEmpty) 'lock',
+      if (puzzle.bombs.isNotEmpty) 'bomb',
+    ].where((k) => !seen.contains(k)).toList();
+    if (kinds.isEmpty) return;
+    unawaited(storage.write(StorageKeys.seenArrowTypes, [...seen, ...kinds]));
+    Future<void>.delayed(const Duration(milliseconds: 900), () {
+      if (!isClosed && status.value == GameStatus.playing) {
+        unawaited(GameSheets.newArrows(kinds));
+      }
+    });
+  }
 
   @override
   void onInit() {
@@ -186,6 +220,8 @@ class GameController extends GetxController {
       ..clear()
       ..addAll(puzzle.snakes.map((s) => s.id));
     _history.clear();
+    _moves.clear();
+    cracked.clear();
     hearts.value = AppConfig.heartsPerLevel;
     _taps = 0;
     _crashes = 0;
@@ -239,6 +275,10 @@ class GameController extends GetxController {
   }
 
   void _showAim(int id) {
+    if (puzzle.isLocked(id, remaining)) {
+      _showLocked(id);
+      return;
+    }
     final ray = _ray(id);
     aimedId.value = id;
     aimRay.assignAll(ray.cells);
@@ -264,13 +304,40 @@ class GameController extends GetxController {
     _taps++;
     aimedId.value = null;
     aimRay.clear();
+    if (puzzle.isLocked(id, remaining)) {
+      _showLocked(id);
+      return;
+    }
     final ray = _ray(id);
     stats.recordTap(safe: ray.isClear);
-    if (ray.isClear) {
-      _clear(id, ray);
-    } else {
+    if (!ray.isClear) {
       _crash(id, ray);
+    } else if (puzzle.frozen.contains(id) && !cracked.contains(id)) {
+      _crack(id);
+    } else {
+      _clear(id, ray);
     }
+  }
+
+  /// A locked arrow can't move yet: no penalty, just show its key.
+  void _showLocked(int id) {
+    final key = puzzle.locks[id]!;
+    _fx.add(BumpFx(id, 0, key));
+    flashIds.assignAll([key]);
+    _flashTimer?.cancel();
+    _flashTimer = Timer(const Duration(milliseconds: 900), flashIds.clear);
+    _audio.play(Sfx.tap);
+    settings.tick();
+    _say('msg_locked'.tr, MsgTone.warn);
+  }
+
+  /// First clear tap on an ice arrow cracks the ice.
+  void _crack(int id) {
+    cracked.add(id);
+    _moves.add((crack: true, ids: [id]));
+    _audio.play(Sfx.tap);
+    settings.lightImpact();
+    _say('msg_ice_cracked'.tr, MsgTone.info);
   }
 
   void _clear(int id, RayResult ray) {
@@ -278,11 +345,26 @@ class GameController extends GetxController {
     _history.add(id);
     _unflushedArrows++;
     _fx.add(ExitFx(id, ray.cells.length + 1));
+    final gone = [id];
+    if (puzzle.bombs.contains(id)) {
+      for (final other in BoardLogic.blast(puzzle, id, remaining)) {
+        remaining.remove(other);
+        _history.add(other);
+        _unflushedArrows++;
+        _fx.add(PopFx(other));
+        gone.add(other);
+      }
+      settings.heavyImpact();
+      _audio.play(Sfx.crash);
+    }
+    _moves.add((crack: false, ids: gone));
     flashIds.clear();
     _audio.play(Sfx.whoosh);
     settings.lightImpact();
     if (remaining.isEmpty) {
       unawaited(_win());
+    } else if (gone.length > 1) {
+      _say('msg_bomb'.trParams({'n': '${gone.length - 1}'}), MsgTone.good);
     } else {
       _say('msg_nice'.trParams({'n': '${remaining.length}'}), MsgTone.good);
     }
@@ -436,14 +518,25 @@ class GameController extends GetxController {
 
   void undo() {
     if (status.value != GameStatus.playing) return;
-    if (_history.isEmpty) {
+    if (_moves.isEmpty) {
       _say('msg_nothing_undo'.tr, MsgTone.info);
       return;
     }
-    final id = _history.removeLast();
-    remaining.add(id);
-    _unflushedArrows = (_unflushedArrows - 1).clamp(0, 1 << 30);
-    _fx.add(ReturnFx(id, _ray(id).cells.length + 1));
+    final move = _moves.removeLast();
+    if (move.crack) {
+      cracked.remove(move.ids.first);
+    } else {
+      for (final id in move.ids) {
+        remaining.add(id);
+        _history.remove(id);
+      }
+      _unflushedArrows = (_unflushedArrows - move.ids.length).clamp(0, 1 << 30);
+      final id = move.ids.first;
+      _fx.add(ReturnFx(id, _ray(id).cells.length + 1));
+      for (final other in move.ids.skip(1)) {
+        _fx.add(ReturnFx(other, 0));
+      }
+    }
     _clearHighlights();
     _audio.play(Sfx.tap);
     _say('msg_undone'.tr, MsgTone.info);

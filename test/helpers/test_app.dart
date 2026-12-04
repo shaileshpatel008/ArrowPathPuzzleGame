@@ -130,6 +130,7 @@ void seed(MemoryStorage s, {String skin = 'daylight'}) {
     today.subtract(const Duration(days: 1)),
   );
   s.m[StorageKeys.plusOfferShown] = true;
+  s.m[StorageKeys.seenArrowTypes] = ['ice', 'lock', 'bomb'];
 }
 
 Future<void> setupServices({

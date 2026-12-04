@@ -42,14 +42,33 @@ abstract final class BoardLogic {
     return RayResult(cells, null);
   }
 
-  /// Ids of the arrows that can leave right now.
+  /// Ids of the arrows that can leave right now (way out clear and not
+  /// locked). Ice only needs an extra tap, so it counts as free.
   static List<int> freeIds(Puzzle p, Iterable<int> alive) {
-    final grid = occupancy(p, alive);
+    final set = alive.toSet();
+    final grid = occupancy(p, set);
     final byId = {for (final s in p.snakes) s.id: s};
     return [
-      for (final id in alive)
-        if (cast(p, byId[id]!, grid).isClear) id,
+      for (final id in set)
+        if (!p.isLocked(id, set) && cast(p, byId[id]!, grid).isClear) id,
     ];
+  }
+
+  /// Arrows that go with bomb [bombId]: every arrow in [alive] with a cell
+  /// next to (or diagonal to) the bomb's tail.
+  static List<int> blast(Puzzle p, int bombId, Iterable<int> alive) {
+    final byId = {for (final s in p.snakes) s.id: s};
+    final tail = byId[bombId]!.cells.last;
+    final hit = <int>[];
+    for (final id in alive) {
+      if (id == bombId) continue;
+      final near = byId[id]!.cells.any(
+        (c) => (c.row - tail.row).abs() <= 1 && (c.col - tail.col).abs() <= 1,
+      );
+      if (near) hit.add(id);
+    }
+    hit.sort();
+    return hit;
   }
 
   /// Number of rounds needed when every free arrow leaves each round, or -1
@@ -73,11 +92,17 @@ abstract final class BoardLogic {
   /// possible (so the hint actually opens the board up).
   static int? bestHint(Puzzle p, Iterable<int> alive) {
     final ids = alive.toList();
+    final set = ids.toSet();
     final grid = occupancy(p, ids);
     final byId = {for (final s in p.snakes) s.id: s};
     final blocks = <int, int>{};
     final free = <int>[];
     for (final id in ids) {
+      if (p.isLocked(id, set)) {
+        final key = p.locks[id]!;
+        blocks[key] = (blocks[key] ?? 0) + 1;
+        continue;
+      }
       final r = cast(p, byId[id]!, grid);
       if (r.isClear) {
         free.add(id);

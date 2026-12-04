@@ -61,6 +61,9 @@ class Puzzle {
     required this.seed,
     required this.shapeId,
     this.difficulty = Difficulty.normal,
+    this.frozen = const {},
+    this.locks = const {},
+    this.bombs = const {},
   });
 
   final ShapeMask mask;
@@ -71,6 +74,46 @@ class Puzzle {
   final String shapeId;
 
   final Difficulty difficulty;
+
+  /// Ice arrows: the first clear tap only cracks the ice, the second one
+  /// sends the arrow out.
+  final Set<int> frozen;
+
+  /// Locked arrow id → key arrow id. A locked arrow can't move while its
+  /// key is still on the board. Keys always have a higher id than the
+  /// arrow they open (they leave first in the built-in solution), so
+  /// boards stay solvable.
+  final Map<int, int> locks;
+
+  /// Bomb arrows: when one leaves, arrows touching its tail go too.
+  final Set<int> bombs;
+
+  /// Arrow ids that are keys.
+  Set<int> get keys => locks.values.toSet();
+
+  bool get hasSpecials =>
+      frozen.isNotEmpty || locks.isNotEmpty || bombs.isNotEmpty;
+
+  /// True while [id] is locked (its key is in [alive]).
+  bool isLocked(int id, Set<int> alive) {
+    final key = locks[id];
+    return key != null && alive.contains(key);
+  }
+
+  Puzzle withSpecials({
+    Set<int> frozen = const {},
+    Map<int, int> locks = const {},
+    Set<int> bombs = const {},
+  }) => Puzzle(
+    mask: mask,
+    snakes: snakes,
+    seed: seed,
+    shapeId: shapeId,
+    difficulty: difficulty,
+    frozen: frozen,
+    locks: locks,
+    bombs: bombs,
+  );
 
   /// "16×22" (columns × rows).
   String get dims => '$cols×$rows';

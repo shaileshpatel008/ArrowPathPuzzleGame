@@ -547,4 +547,18 @@ const Map<String, String> ptBR = {
   'warmup_no_hearts': "Aquecimento · sem corações",
   'double_reward': "Assista a um vídeo: +1 dica",
   'remove_ads_link': "Remover anúncios",
+  'msg_locked': "Trancada! Tire primeiro a flecha com a chave.",
+  'msg_ice_cracked': "Gelo quebrado! Toque de novo para tirá-la.",
+  'msg_bomb': "Bum! Mais @n flechas fora.",
+  'new_arrows_title': "Flechas novas!",
+  'arrow_ice_title': "Flecha de gelo",
+  'arrow_ice_body':
+      "Flechas congeladas precisam de dois toques: o primeiro quebra o gelo.",
+  'arrow_lock_title': "Cadeado e chave",
+  'arrow_lock_body':
+      "Uma flecha trancada só se move depois que a flecha com a chave sair.",
+  'arrow_bomb_title': "Flecha bomba",
+  'arrow_bomb_body':
+      "Quando sai, leva junto todas as flechas que tocam a cauda dela.",
+  'got_it': "Entendi",
 };

@@ -546,4 +546,16 @@ const Map<String, String> esES = {
   'warmup_no_hearts': "Calentamiento · sin corazones",
   'double_reward': "Mira un vídeo: +1 pista más",
   'remove_ads_link': "Quitar anuncios",
+  'msg_locked': "¡Bloqueada! Saca primero la flecha con la llave.",
+  'msg_ice_cracked': "¡Hielo roto! Toca otra vez para sacarla.",
+  'msg_bomb': "¡Bum! @n flechas más fuera.",
+  'new_arrows_title': "¡Flechas nuevas!",
+  'arrow_ice_title': "Flecha de hielo",
+  'arrow_ice_body':
+      "Las flechas congeladas necesitan dos toques: el primero rompe el hielo.",
+  'arrow_lock_title': "Candado y llave",
+  'arrow_lock_body': "Una flecha con candado no se mueve hasta que salga la flecha con la llave.",
+  'arrow_bomb_title': "Flecha bomba",
+  'arrow_bomb_body': "Al salir, se lleva todas las flechas que tocan su cola.",
+  'got_it': "Entendido",
 };

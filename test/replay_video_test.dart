@@ -66,9 +66,8 @@ void main() {
           ReplayVideo.height,
         );
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        File(
-          '$dir/frame_${at.toStringAsFixed(1)}.png',
-        ).writeAsBytesSync(png!.buffer.asUint8List());
+        File('$dir/frame_${at.toStringAsFixed(1)}.png')
+            .writeAsBytesSync(png!.buffer.asUint8List());
       }
     });
   });

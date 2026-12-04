@@ -548,4 +548,17 @@ const Map<String, String> frFR = {
   'warmup_no_hearts': "Échauffement · sans cœurs",
   'double_reward': "Regarde une vidéo : +1 indice",
   'remove_ads_link': "Supprimer les pubs",
+  'msg_locked': "Verrouillée ! Fais d’abord sortir la flèche avec la clé.",
+  'msg_ice_cracked': "Glace brisée ! Touche encore pour la faire sortir.",
+  'msg_bomb': "Boum ! @n flèches de plus parties.",
+  'new_arrows_title': "Nouvelles flèches !",
+  'arrow_ice_title': "Flèche de glace",
+  'arrow_ice_body':
+      "Les flèches gelées demandent deux touches : la première brise la glace.",
+  'arrow_lock_title': "Cadenas et clé",
+  'arrow_lock_body': "Une flèche verrouillée ne bouge pas tant que la flèche avec la clé n’est pas sortie.",
+  'arrow_bomb_title': "Flèche bombe",
+  'arrow_bomb_body':
+      "En sortant, elle emporte toutes les flèches qui touchent sa queue.",
+  'got_it': "Compris",
 };
