@@ -197,6 +197,12 @@ class ResultView extends GetView<ResultController> {
             children: [
               _WhiteButton(label: c.primaryLabel, onTap: c.next),
               const SizedBox(height: 10),
+              _OutlineButton(
+                icon: Icons.sports_kabaddi_rounded,
+                label: 'challenge_friend'.tr,
+                onTap: c.challengeFriend,
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(

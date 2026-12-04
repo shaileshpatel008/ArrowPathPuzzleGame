@@ -16,6 +16,10 @@ import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
 import '../../shell/controllers/shell_controller.dart';
 import '../views/share_card.dart';
+import '../../../data/models/challenge.dart';
+
+import 'package:share_plus/share_plus.dart';
+
 import '../../../data/services/reminder_service.dart';
 import '../../../data/services/analytics_service.dart';
 
@@ -72,27 +76,33 @@ class ResultController extends GetxController {
   bool get collects => result.args.collects;
   GameArgs? get nextArgs => result.args.next;
 
-  String get topLabel => switch (mode) {
-    GameMode.campaign => 'level_n_cleared'.trParams({
-      'n': '${result.args.level}',
-    }),
-    GameMode.daily => 'daily_challenge'.tr,
-    GameMode.endless => 'mode_endless'.tr,
-    GameMode.zen => 'mode_zen'.tr,
-    GameMode.timed => 'mode_timed'.tr,
-    GameMode.weekly => 'weekly_cup'.tr,
-    GameMode.event => 'event_label'.tr,
-  };
+  bool get isChallenge => result.args.isChallenge;
 
-  String get headline => switch (mode) {
-    GameMode.daily => 'daily_solved'.tr,
-    GameMode.weekly when result.cupTotal != null => 'cup_finished'.tr,
-    GameMode.weekly => 'cup_board_done'.trParams({
-      'n': '${result.args.index + 1}',
-      'total': '${LevelCatalog.weeklyBoards}',
-    }),
-    _ => 'shape_complete'.trParams({'shape': shape.nameKey.tr}),
-  };
+  String get topLabel => isChallenge
+      ? 'challenge_title'.tr
+      : switch (mode) {
+          GameMode.campaign => 'level_n_cleared'.trParams({
+            'n': '${result.args.level}',
+          }),
+          GameMode.daily => 'daily_challenge'.tr,
+          GameMode.endless => 'mode_endless'.tr,
+          GameMode.zen => 'mode_zen'.tr,
+          GameMode.timed => 'mode_timed'.tr,
+          GameMode.weekly => 'weekly_cup'.tr,
+          GameMode.event => 'event_label'.tr,
+        };
+
+  String get headline => isChallenge
+      ? (result.beatChallenge ? 'challenge_won' : 'challenge_lost').tr
+      : switch (mode) {
+          GameMode.daily => 'daily_solved'.tr,
+          GameMode.weekly when result.cupTotal != null => 'cup_finished'.tr,
+          GameMode.weekly => 'cup_board_done'.trParams({
+            'n': '${result.args.index + 1}',
+            'total': '${LevelCatalog.weeklyBoards}',
+          }),
+          _ => 'shape_complete'.trParams({'shape': shape.nameKey.tr}),
+        };
 
   String get time => fmt(result.duration);
 
@@ -107,6 +117,25 @@ class ResultController extends GetxController {
       'crashes': '${result.crashes}',
       'time': time,
     });
+    final lines = [base];
+    if (isChallenge) {
+      lines.add(
+        'challenge_target'.trParams({
+          'time': fmt(Duration(seconds: result.args.challengeSeconds!)),
+        }),
+      );
+    }
+    final delta = result.ghostDelta;
+    if (delta != null) {
+      lines.add(
+        delta > 0
+            ? 'ghost_faster'.trParams({'n': '$delta'})
+            : 'ghost_best_was'.trParams({
+                'time': fmt(Duration(milliseconds: result.previousBestMs!)),
+              }),
+      );
+    }
+    if (lines.length > 1) return lines.join('\n');
     if (result.cupTotal != null) {
       return '$base\n${'cup_total'.trParams({'time': fmt(result.cupTotal!)})}';
     }
@@ -150,6 +179,33 @@ class ResultController extends GetxController {
   }
 
   Future<void> share() => ShareCardSheet.show(this);
+
+  /// The challenge a friend gets: this board, beat my time.
+  Challenge get myChallenge => Challenge(
+    result.args.plain,
+    (result.duration.inMilliseconds / 1000).ceil().clamp(1, 99999),
+  );
+
+  /// Shares "beat my time" with a link that opens this board in the app.
+  Future<void> challengeFriend() async {
+    final ch = myChallenge;
+    unawaited(
+      AnalyticsService.maybe?.event('challenge_sent', {'mode': mode.name}),
+    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: 'challenge_share_text'.trParams({
+            'time': fmt(Duration(seconds: ch.seconds)),
+            'link': ch.link,
+            'code': ch.code,
+          }),
+        ),
+      );
+    } catch (_) {
+      AppToast.show('share_failed'.tr);
+    }
+  }
 
   /// "Double your reward": a perfect clear earned a hint; an optional video
   /// gives one more. Offered once per result.

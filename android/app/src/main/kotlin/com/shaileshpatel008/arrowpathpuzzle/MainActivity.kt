@@ -1,5 +1,6 @@
 package com.shaileshpatel008.arrowpathpuzzle
 
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -9,9 +10,20 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private var encoder: ReplayEncoder? = null
+    private var links: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        links = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arrowpath/links")
+            .apply {
+                setMethodCallHandler { call, result ->
+                    if (call.method == "initialLink") {
+                        result.success(intent?.data?.toString())
+                    } else {
+                        result.notImplemented()
+                    }
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arrowpath/replay")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -60,6 +72,13 @@ class MainActivity : FlutterActivity() {
                 runOnUiThread { result.error("replay", e.message, null) }
             }
         }
+    }
+
+    /** A challenge link opened while the game is already running. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.data?.let { links?.invokeMethod("link", it.toString()) }
     }
 
     override fun onDestroy() {

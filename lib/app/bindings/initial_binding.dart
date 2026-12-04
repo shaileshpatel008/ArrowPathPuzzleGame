@@ -7,8 +7,10 @@ import '../data/services/ads_service.dart';
 import '../data/services/analytics_service.dart';
 import '../data/services/audio_service.dart';
 import '../data/services/consent_service.dart';
+import '../data/services/ghost_service.dart';
 import '../data/services/iap_service.dart';
 import '../data/services/lifecycle_service.dart';
+import '../data/services/link_service.dart';
 import '../data/services/platform_service.dart';
 import '../data/services/play_games_service.dart';
 import '../data/services/player_stats_service.dart';
@@ -47,6 +49,9 @@ abstract final class InitialBinding {
       PlayerStatsService(storage, progress).init(),
       permanent: true,
     );
+    Get.put(GhostService(storage), permanent: true);
+    final links = Get.put(LinkService(), permanent: true);
+    _background('links', links.init);
     final games = Get.put(PlayGamesService(storage), permanent: true)
       ..onSignedIn.add(stats.syncToGames);
     _guard('play games', games.init);

@@ -14,6 +14,10 @@ abstract final class AppConfig {
       'https://shaileshpatel008.github.io/ArrowPathPuzzleGame/privacy.html';
   static const termsUrl =
       'https://shaileshpatel008.github.io/ArrowPathPuzzleGame/terms.html';
+
+  /// Challenge links open this page, which opens the app (or Play).
+  static const challengePageUrl =
+      'https://shaileshpatel008.github.io/ArrowPathPuzzleGame/c.html';
   static const supportEmail = 'shaiileshrpatel008@gmail.com';
 
   static const playStoreUrl =

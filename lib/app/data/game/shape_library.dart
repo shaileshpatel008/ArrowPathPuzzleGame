@@ -1080,6 +1080,8 @@ abstract final class ShapeLibrary {
 
   static ShapeDef byId(String id) => _byId[id] ?? classic.first;
 
+  static bool exists(String id) => _byId.containsKey(id);
+
   static List<ShapeDef> pack(String packId) =>
       all.where((s) => s.pack == packId).toList();
 

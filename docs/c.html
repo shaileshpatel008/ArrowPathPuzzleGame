@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrow Path challenge</title>
+<meta name="description" content="A friend challenged you to beat their time in Arrow Path Puzzle.">
+<meta property="og:title" content="Can you beat my time?">
+<meta property="og:description" content="A friend challenged you to an Arrow Path Puzzle board.">
+<link rel="stylesheet" href="style.css">
+<style>
+  .code { font: 700 28px/1.2 ui-monospace, monospace; letter-spacing: 2px; margin: 8px 0 20px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Arrow Path Puzzle</a>
+</header>
+<main class="home">
+  <svg class="logo" viewBox="0 0 28 28" role="img" aria-label="Arrow Path logo">
+    <rect x="0" y="0" width="13" height="13" rx="3.5" fill="#2E4BFF"/>
+    <rect x="15" y="0" width="13" height="13" rx="3.5" fill="#E8590C"/>
+    <rect x="0" y="15" width="13" height="13" rx="3.5" fill="#10131C"/>
+    <rect x="15" y="15" width="13" height="13" rx="3.5" fill="#0E9F8E"/>
+    <g stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.5 10V3.5M4 6l2.5-2.5L9 6"/><path d="M18 6.5h6.5M22 4l2.5 2.5L22 9"/>
+      <path d="M10 21.5H3.5M6 19l-2.5 2.5L6 24"/><path d="M21.5 18v6.5M19 22l2.5 2.5L24 22"/>
+    </g>
+  </svg>
+  <h1 id="title">A friend challenged you!</h1>
+  <p class="lead" id="lead">Clear the same board faster than they did.</p>
+  <p class="code" id="code"></p>
+  <p>
+    <a class="button" id="open" href="#">Open in the app</a>
+    <a class="button secondary" id="get" href="https://play.google.com/store/apps/details?id=com.shaileshpatel008.arrowpathpuzzle">Get the game</a>
+  </p>
+  <p class="meta" id="how">No app yet? Install it, then open Home, tap <b>Challenge a friend</b> and enter the code.</p>
+</main>
+<footer>© 2026 Shailesh Patel</footer>
+<script>
+(function () {
+  var pkg = 'com.shaileshpatel008.arrowpathpuzzle';
+  var play = 'https://play.google.com/store/apps/details?id=' + pkg;
+  var raw = new URLSearchParams(location.search).get('c') || '';
+  var m = /^([LDEZTWS])([A-Za-z0-9_-]+)\.(\d{1,5})$/.exec(raw.trim());
+  var open = document.getElementById('open');
+  if (!m) {
+    document.getElementById('title').textContent = 'Arrow Path Puzzle';
+    document.getElementById('lead').textContent = 'This challenge link is incomplete.';
+    open.classList.add('hidden');
+    return;
+  }
+  var code = m[0];
+  var s = parseInt(m[3], 10);
+  var time = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  document.getElementById('code').textContent = code;
+  document.getElementById('lead').textContent = 'Clear the same board in under ' + time + ' to win.';
+  document.title = 'Beat ' + time + ' in Arrow Path';
+  var android = /Android/i.test(navigator.userAgent);
+  var intent = 'intent://challenge/' + encodeURIComponent(code) +
+    '#Intent;scheme=arrowpath;package=' + pkg +
+    ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  open.href = android ? intent : 'arrowpath://challenge/' + encodeURIComponent(code);
+  // Try to open the app straight away on Android.
+  if (android) setTimeout(function () { location.href = intent; }, 400);
+})();
+</script>
+</body>
+</html>

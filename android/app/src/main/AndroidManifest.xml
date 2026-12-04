@@ -35,6 +35,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Challenge links: arrowpath://challenge/L112.83 (opened from
+                 the challenge web page). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="arrowpath" android:host="challenge"/>
+            </intent-filter>
         </activity>
 
         <!-- Daily reminder notifications (flutter_local_notifications). -->

@@ -12,27 +12,32 @@ class GameArgs {
     : mode = GameMode.campaign,
       date = null,
       index = 0,
-      shapeId = null;
+      shapeId = null,
+      challengeSeconds = null;
   const GameArgs.daily(DateTime this.date)
     : mode = GameMode.daily,
       level = 0,
       index = 0,
-      shapeId = null;
+      shapeId = null,
+      challengeSeconds = null;
   const GameArgs.endless(this.index)
     : mode = GameMode.endless,
       level = 0,
       date = null,
-      shapeId = null;
+      shapeId = null,
+      challengeSeconds = null;
   const GameArgs.zen(this.index)
     : mode = GameMode.zen,
       level = 0,
       date = null,
-      shapeId = null;
+      shapeId = null,
+      challengeSeconds = null;
   const GameArgs.timed(this.index)
     : mode = GameMode.timed,
       level = 0,
       date = null,
-      shapeId = null;
+      shapeId = null,
+      challengeSeconds = null;
 
   /// [week] is the ISO week index, [board] 0..4.
   const GameArgs.weekly(int week, int board)
@@ -40,12 +45,34 @@ class GameArgs {
       level = week,
       index = board,
       date = null,
-      shapeId = null;
+      shapeId = null,
+      challengeSeconds = null;
   const GameArgs.event(String this.shapeId)
     : mode = GameMode.event,
       level = 0,
       index = 0,
-      date = null;
+      date = null,
+      challengeSeconds = null;
+
+  const GameArgs._(
+    this.mode,
+    this.level,
+    this.date,
+    this.index,
+    this.shapeId,
+    this.challengeSeconds,
+  );
+
+  /// The same board as a friend's challenge: beat [seconds].
+  GameArgs asChallenge(int seconds) =>
+      GameArgs._(mode, level, date, index, shapeId, seconds);
+
+  /// The same board as a normal game (no target time).
+  GameArgs get plain => GameArgs._(mode, level, date, index, shapeId, null);
+
+  /// Time to beat when this board is a friend's challenge.
+  final int? challengeSeconds;
+  bool get isChallenge => challengeSeconds != null;
 
   final GameMode mode;
 
@@ -71,24 +98,30 @@ class GameArgs {
   bool get hasHearts => mode != GameMode.zen;
 
   /// Shows a running clock.
-  bool get showsClock => mode == GameMode.timed || mode == GameMode.weekly;
+  bool get showsClock =>
+      isChallenge || mode == GameMode.timed || mode == GameMode.weekly;
 
   /// Campaign and event pictures go into the Shape Album.
-  bool get collects => mode == GameMode.campaign || mode == GameMode.event;
+  bool get collects =>
+      !isChallenge && (mode == GameMode.campaign || mode == GameMode.event);
 
   /// The board after this one in the same mode.
-  GameArgs? get next => switch (mode) {
-    GameMode.campaign =>
-      level < LevelCatalog.totalLevels ? GameArgs.campaign(level + 1) : null,
-    GameMode.endless => GameArgs.endless(index + 1),
-    GameMode.zen => GameArgs.zen(index + 1),
-    GameMode.timed => GameArgs.timed(index + 1),
-    GameMode.weekly =>
-      index + 1 < LevelCatalog.weeklyBoards
-          ? GameArgs.weekly(level, index + 1)
-          : null,
-    GameMode.daily || GameMode.event => null,
-  };
+  GameArgs? get next => isChallenge
+      ? null
+      : switch (mode) {
+          GameMode.campaign =>
+            level < LevelCatalog.totalLevels
+                ? GameArgs.campaign(level + 1)
+                : null,
+          GameMode.endless => GameArgs.endless(index + 1),
+          GameMode.zen => GameArgs.zen(index + 1),
+          GameMode.timed => GameArgs.timed(index + 1),
+          GameMode.weekly =>
+            index + 1 < LevelCatalog.weeklyBoards
+                ? GameArgs.weekly(level, index + 1)
+                : null,
+          GameMode.daily || GameMode.event => null,
+        };
 
   ShapeDef get shape => ShapeLibrary.byId(puzzle.shapeId);
 }
@@ -111,6 +144,7 @@ class LevelResult {
     this.cupTotal,
     this.puzzle,
     this.clearOrder = const [],
+    this.previousBestMs,
   });
 
   final GameArgs args;
@@ -137,6 +171,18 @@ class LevelResult {
   /// video. Null for results that were not played (tests, screenshots).
   final Puzzle? puzzle;
   final List<int> clearOrder;
+
+  /// Best time on this board before this run (ms), for the ghost race.
+  final int? previousBestMs;
+
+  /// Seconds faster (positive) or slower than the previous best.
+  int? get ghostDelta => previousBestMs == null
+      ? null
+      : ((previousBestMs! - duration.inMilliseconds) / 1000).round();
+
+  /// Friend's challenge: did this run beat the target time?
+  bool get beatChallenge =>
+      args.isChallenge && duration.inSeconds < args.challengeSeconds!;
 
   bool get canReplay => puzzle != null && clearOrder.isNotEmpty;
 

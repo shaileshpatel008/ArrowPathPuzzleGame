@@ -15,6 +15,8 @@ import '../../../data/services/player_stats_service.dart';
 import '../../../data/services/progress_service.dart';
 import '../../../data/services/settings_service.dart';
 import '../../../data/services/storage_service.dart';
+import '../../../data/services/ghost_service.dart';
+import '../../../data/models/challenge.dart';
 import '../../../core/constants/storage_keys.dart';
 import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
@@ -68,6 +70,17 @@ class GameController extends GetxController {
 
   /// Ice arrows whose ice is already cracked (one more tap sends them).
   final cracked = <int>{}.obs;
+
+  /// When each arrow left (ms after the start), for the ghost race.
+  final _exits = <GhostExit>[];
+
+  /// The player's best run on this board, raced as a ghost.
+  late final List<GhostExit>? ghost = GhostService.maybe?.best(boardKey);
+
+  /// Arrows the ghost has cleared by now.
+  final ghostCleared = 0.obs;
+
+  String get boardKey => Challenge.boardKey(args);
   final _watch = Stopwatch();
   Timer? _clock;
   Timer? _flashTimer;
@@ -126,14 +139,16 @@ class GameController extends GetxController {
   }
 
   /// Stable name for analytics, e.g. "shapes_87" or "daily_2026-12-02".
-  String get levelName => switch (args.mode) {
-    GameMode.campaign => 'shapes_${args.level}',
-    GameMode.daily =>
-      'daily_${args.date!.year}-${args.date!.month}-${args.date!.day}',
-    GameMode.weekly => 'cup_${args.level}_${args.index + 1}',
-    GameMode.event => 'event_${args.shapeId}',
-    _ => '${args.mode.name}_${args.index}',
-  };
+  String get levelName => args.isChallenge
+      ? 'challenge_$boardKey'
+      : switch (args.mode) {
+          GameMode.campaign => 'shapes_${args.level}',
+          GameMode.daily =>
+            'daily_${args.date!.year}-${args.date!.month}-${args.date!.day}',
+          GameMode.weekly => 'cup_${args.level}_${args.index + 1}',
+          GameMode.event => 'event_${args.shapeId}',
+          _ => '${args.mode.name}_${args.index}',
+        };
 
   void _logEnd({required bool success, int stars = 0}) => unawaited(
     AnalyticsService.maybe?.levelEnd(
@@ -148,6 +163,9 @@ class GameController extends GetxController {
   );
 
   String get _startMessage {
+    if (args.isChallenge) {
+      return 'challenge_beat'.trParams({'time': _fmt(args.challengeSeconds!)});
+    }
     if (args.mode == GameMode.campaign && args.level == 1) {
       return 'msg_first_level'.tr;
     }
@@ -179,15 +197,17 @@ class GameController extends GetxController {
   int get secondsLeft =>
       (timeLimit - elapsed.value.inSeconds).clamp(0, timeLimit);
 
-  String get title => switch (args.mode) {
-    GameMode.campaign => 'level_n'.trParams({'n': '${args.level}'}),
-    GameMode.daily => 'daily_challenge'.tr,
-    GameMode.endless => 'mode_endless'.tr,
-    GameMode.zen => 'mode_zen'.tr,
-    GameMode.timed => 'mode_timed'.tr,
-    GameMode.weekly => 'weekly_cup'.tr,
-    GameMode.event => shape.nameKey.tr,
-  };
+  String get title => args.isChallenge
+      ? 'challenge_title'.tr
+      : switch (args.mode) {
+          GameMode.campaign => 'level_n'.trParams({'n': '${args.level}'}),
+          GameMode.daily => 'daily_challenge'.tr,
+          GameMode.endless => 'mode_endless'.tr,
+          GameMode.zen => 'mode_zen'.tr,
+          GameMode.timed => 'mode_timed'.tr,
+          GameMode.weekly => 'weekly_cup'.tr,
+          GameMode.event => shape.nameKey.tr,
+        };
 
   /// "Hard · Heart · 19×19", "Expert · 18×26", "Normal · Board 3 of 5".
   String get subtitle {
@@ -212,14 +232,22 @@ class GameController extends GetxController {
       GameMode.daily => size,
       _ => 'game_sub_shape'.trParams({'shape': name, 'size': size}),
     };
+    if (args.isChallenge) {
+      return '$level · ${'challenge_beat'.trParams({'time': _fmt(args.challengeSeconds!)})}';
+    }
     return '$level · $detail';
   }
+
+  static String _fmt(int s) =>
+      '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
   void _reset({bool initial = false}) {
     remaining
       ..clear()
       ..addAll(puzzle.snakes.map((s) => s.id));
     _history.clear();
+    _exits.clear();
+    ghostCleared.value = 0;
     _moves.clear();
     cracked.clear();
     hearts.value = AppConfig.heartsPerLevel;
@@ -242,6 +270,14 @@ class GameController extends GetxController {
     if (status.value != GameStatus.playing) return;
     final e = _watch.elapsed;
     if (e.inSeconds != elapsed.value.inSeconds) elapsed.value = e;
+    final g = ghost;
+    if (g != null) {
+      var n = 0;
+      while (n < g.length && g[n].ms <= e.inMilliseconds) {
+        n++;
+      }
+      if (n != ghostCleared.value) ghostCleared.value = n;
+    }
     if (args.mode == GameMode.timed && e.inSeconds >= timeLimit) _timeUp();
   }
 
@@ -343,6 +379,7 @@ class GameController extends GetxController {
   void _clear(int id, RayResult ray) {
     remaining.remove(id);
     _history.add(id);
+    _exits.add((id: id, ms: _watch.elapsedMilliseconds));
     _unflushedArrows++;
     _fx.add(ExitFx(id, ray.cells.length + 1));
     final gone = [id];
@@ -350,6 +387,7 @@ class GameController extends GetxController {
       for (final other in BoardLogic.blast(puzzle, id, remaining)) {
         remaining.remove(other);
         _history.add(other);
+        _exits.add((id: other, ms: _watch.elapsedMilliseconds));
         _unflushedArrows++;
         _fx.add(PopFx(other));
         gone.add(other);
@@ -440,47 +478,54 @@ class GameController extends GetxController {
     var firstClear = false;
     var streak = 0;
     Duration? cupTotal;
-    switch (args.mode) {
-      case GameMode.campaign:
-        final o = await progress.recordLevelClear(
-          level: args.level,
-          starCount: stars,
-          usedHint: _hintsUsed > 0,
-        );
-        earnedHint = o.earnedHint;
-        firstClear = o.firstClear;
-        if (earnedHint) {
-          wallet.addHints(1);
-          unawaited(AnalyticsService.maybe?.hintEarned('perfect_clear', 1));
-        }
-      case GameMode.daily:
-        streak = await progress.recordDailySolve(args.date!);
-        unawaited(
-          AnalyticsService.maybe?.event('daily_solved', {'streak': streak}),
-        );
-        unawaited(ReminderService.maybe?.reschedule());
-      case GameMode.endless:
-        await stats.onEndlessWin();
-      case GameMode.zen:
-        await stats.onZenWin();
-      case GameMode.timed:
-        await stats.onTimedWin(_watch.elapsed);
-      case GameMode.weekly:
-        final t = await stats.onCupBoard(_watch.elapsed, crashes: _crashes);
-        if (t != null) {
-          cupTotal = Duration(milliseconds: t);
-          unawaited(
-            AnalyticsService.maybe?.event('post_score', {
-              'score': t,
-              'level_name': 'weekly_cup_${args.level}',
-            }),
+    // A friend's challenge never changes progress, streaks or the Cup.
+    if (!args.isChallenge) {
+      switch (args.mode) {
+        case GameMode.campaign:
+          final o = await progress.recordLevelClear(
+            level: args.level,
+            starCount: stars,
+            usedHint: _hintsUsed > 0,
           );
-        }
-      case GameMode.event:
-        break;
+          earnedHint = o.earnedHint;
+          firstClear = o.firstClear;
+          if (earnedHint) {
+            wallet.addHints(1);
+            unawaited(AnalyticsService.maybe?.hintEarned('perfect_clear', 1));
+          }
+        case GameMode.daily:
+          streak = await progress.recordDailySolve(args.date!);
+          unawaited(
+            AnalyticsService.maybe?.event('daily_solved', {'streak': streak}),
+          );
+          unawaited(ReminderService.maybe?.reschedule());
+        case GameMode.endless:
+          await stats.onEndlessWin();
+        case GameMode.zen:
+          await stats.onZenWin();
+        case GameMode.timed:
+          await stats.onTimedWin(_watch.elapsed);
+        case GameMode.weekly:
+          final t = await stats.onCupBoard(_watch.elapsed, crashes: _crashes);
+          if (t != null) {
+            cupTotal = Duration(milliseconds: t);
+            unawaited(
+              AnalyticsService.maybe?.event('post_score', {
+                'score': t,
+                'level_name': 'weekly_cup_${args.level}',
+              }),
+            );
+          }
+        case GameMode.event:
+          break;
+      }
     }
     _logEnd(success: true, stars: stars);
     await progress.recordWinInRow();
+    final previousBest = await GhostService.maybe?.offer(
+      boardKey,
+      List.of(_exits),
+    );
     final outcome = await stats.recordBoard(
       shapeId: puzzle.shapeId,
       size: puzzle.size,
@@ -510,6 +555,7 @@ class GameController extends GetxController {
         cupTotal: cupTotal,
         puzzle: puzzle,
         clearOrder: List.unmodifiable(_history),
+        previousBestMs: previousBest,
       ),
     );
   }
@@ -529,6 +575,7 @@ class GameController extends GetxController {
       for (final id in move.ids) {
         remaining.add(id);
         _history.remove(id);
+        _exits.removeWhere((e) => e.id == id);
       }
       _unflushedArrows = (_unflushedArrows - move.ids.length).clamp(0, 1 << 30);
       final id = move.ids.first;

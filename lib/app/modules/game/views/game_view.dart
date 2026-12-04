@@ -262,11 +262,12 @@ class _Clock extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     return Obx(() {
-      final timed = c.args.mode == GameMode.timed;
+      final timed = c.args.mode == GameMode.timed && !c.args.isChallenge;
       final secs = timed ? c.secondsLeft : c.elapsed.value.inSeconds;
-      final urgent = timed && secs <= 10;
+      final target = c.args.challengeSeconds;
+      final urgent = timed ? secs <= 10 : target != null && secs >= target;
       final text = Text(
-        fmt(secs),
+        target == null ? fmt(secs) : '${fmt(secs)} / ${fmt(target)}',
         style: displayStyle(big ? 22 : 16, color: urgent ? p.danger : p.ink),
       );
       if (big) return text;
@@ -305,6 +306,7 @@ class _ClearedBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.text.labelMedium?.copyWith(fontSize: big ? 14 : 12);
+    final p = context.pal;
     return Obx(
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -327,6 +329,27 @@ class _ClearedBar extends StatelessWidget {
             value: c.total == 0 ? 0 : c.cleared / c.total,
             height: big ? 10 : 8,
           ),
+          if (c.ghost != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(Icons.directions_run_rounded, size: 13, color: p.muted),
+                const SizedBox(width: 4),
+                Text(
+                  'ghost_best'.tr,
+                  style: style?.copyWith(fontSize: 11, color: p.muted),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: AppProgressBar(
+                    value: c.total == 0 ? 0 : c.ghostCleared.value / c.total,
+                    height: 4,
+                    color: p.muted.withValues(alpha: .55),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

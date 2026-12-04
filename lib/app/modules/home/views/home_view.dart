@@ -312,6 +312,14 @@ class _Modes extends StatelessWidget {
         Icons.timer_rounded,
         c.playTimed,
       ),
+      (
+        'challenge_friend'.tr,
+        'challenge_tile_sub'.tr,
+        const Color(0xFFF1E9FF),
+        const Color(0xFF7C3AED),
+        Icons.sports_kabaddi_rounded,
+        c.openChallenge,
+      ),
     ];
     Widget tile((String, String, Color, Color, IconData, VoidCallback) m) {
       final p = context.pal;
@@ -387,6 +395,8 @@ class _Modes extends StatelessWidget {
             Expanded(child: tile(items[3])),
           ],
         ),
+        const SizedBox(height: 10),
+        tile(items[4]),
       ],
     );
   }

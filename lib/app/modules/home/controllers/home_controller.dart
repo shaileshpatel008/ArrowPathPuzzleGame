@@ -14,6 +14,9 @@ import '../../../data/services/settings_service.dart';
 import '../../../data/services/wallet_service.dart';
 import '../../../routes/app_routes.dart';
 import '../../shell/controllers/shell_controller.dart';
+import '../../../data/models/challenge.dart';
+import '../../../data/services/link_service.dart';
+import '../views/challenge_sheet.dart';
 
 class HomeController extends GetxController {
   final ProgressService progress = Get.find();
@@ -24,6 +27,7 @@ class HomeController extends GetxController {
   /// "6h 42m" until the daily puzzle resets (local midnight).
   final resetsIn = ''.obs;
   Timer? _timer;
+  Worker? _links;
 
   @override
   void onInit() {
@@ -31,6 +35,27 @@ class HomeController extends GetxController {
     _tick();
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
   }
+
+  @override
+  void onReady() {
+    super.onReady();
+    final links = LinkService.maybe;
+    if (links == null) return;
+    _links = ever<Challenge?>(links.pending, (_) => _showIncoming());
+    _showIncoming();
+  }
+
+  /// A friend's challenge link opened the app: offer to play it.
+  void _showIncoming() {
+    final ch = LinkService.maybe?.pending.value;
+    if (ch == null || isClosed) return;
+    LinkService.maybe?.take();
+    // Leave a game or sheet that is open on top of Home first.
+    Get.until((r) => r.settings.name == Routes.shell || r.isFirst);
+    unawaited(ChallengeSheet.incoming(ch));
+  }
+
+  void openChallenge() => unawaited(ChallengeSheet.enter());
 
   void _tick() {
     final now = DateTime.now();
@@ -104,6 +129,7 @@ class HomeController extends GetxController {
   @override
   void onClose() {
     _timer?.cancel();
+    _links?.dispose();
     super.onClose();
   }
 }
