@@ -576,4 +576,7 @@ const Map<String, String> deDE = {
   'challenge_incoming_body':
       "Löse das Brett schneller als @time, um zu gewinnen.",
   'challenge_short': "Fordern",
+  'musical_arrows': "Musikalische Pfeile",
+  'musical_arrows_sub':
+      "Jeder Pfeil spielt einen Ton – jedes Brett wird zur Melodie",
 };

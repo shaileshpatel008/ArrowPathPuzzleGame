@@ -59,6 +59,10 @@ class SilentAudio extends AudioService {
   Future<AudioService> init() async => this;
   @override
   void play(Sfx sfx) {}
+  @override
+  void playAt(Sfx sfx, double volume) {}
+  @override
+  void playNote(int i, {double volume = 0.6}) {}
 }
 
 class NoAds extends AdsService {

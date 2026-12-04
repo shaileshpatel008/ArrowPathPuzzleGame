@@ -29,6 +29,23 @@ class AudioService extends GetxService with WidgetsBindingObserver {
 
   final SettingsService _settings;
   final _pools = <Sfx, AudioPool>{};
+
+  /// Notes for musical boards, loaded the first time one is needed.
+  final _notes = <int, AudioPool>{};
+  static const noteCount = 15;
+
+  /// Which note an arrow plays: the tune climbs with the board's progress
+  /// ([cleared] of [total]) and the last arrow lands on the top note.
+  static int noteFor(int cleared, int total) {
+    if (total <= 1 || cleared >= total) return noteCount - 1;
+    const wiggle = [0, 2, 1, 3, 2, 4];
+    final base = (cleared - 1).clamp(0, total) * 10 ~/ (total - 1);
+    return (base + wiggle[(cleared - 1) % wiggle.length]).clamp(
+      0,
+      noteCount - 2,
+    );
+  }
+
   AudioPlayer? _music;
   bool _inForeground = true;
 
@@ -65,6 +82,36 @@ class AudioService extends GetxService with WidgetsBindingObserver {
     unawaited(_start(pool, sfx.volume));
   }
 
+  /// Plays note [i] (0 = lowest) of the musical-board scale.
+  void playNote(int i, {double volume = 0.6}) {
+    if (!_settings.sound.value) return;
+    final n = i.clamp(0, noteCount - 1);
+    final pool = _notes[n];
+    if (pool != null) {
+      unawaited(_start(pool, volume));
+      return;
+    }
+    unawaited(() async {
+      try {
+        final p = _notes[n] ??= await AudioPool.create(
+          source: AssetSource('note_${n.toString().padLeft(2, '0')}.wav'),
+          maxPlayers: 2,
+          playerMode: PlayerMode.lowLatency,
+        );
+        await _start(p, volume);
+      } catch (e) {
+        debugPrint('note: $e');
+      }
+    }());
+  }
+
+  /// Like [play], at a different volume.
+  void playAt(Sfx sfx, double volume) {
+    if (!_settings.sound.value) return;
+    final pool = _pools[sfx];
+    if (pool != null) unawaited(_start(pool, volume));
+  }
+
   Future<void> _start(AudioPool pool, double volume) async {
     try {
       await pool.start(volume: volume);
@@ -98,7 +145,7 @@ class AudioService extends GetxService with WidgetsBindingObserver {
   @override
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
-    for (final p in _pools.values) {
+    for (final p in [..._pools.values, ..._notes.values]) {
       unawaited(p.dispose());
     }
     unawaited(_music?.dispose());

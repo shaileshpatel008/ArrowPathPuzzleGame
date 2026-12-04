@@ -15,6 +15,9 @@ class SettingsService extends GetxService {
   late final RxBool aimByDefault;
   late final RxBool sound;
   late final RxBool music;
+
+  /// Each arrow plays a note, so a board plays a little tune.
+  late final RxBool musical;
   late final RxBool haptics;
   late final RxBool colorBlind;
   late final RxBool reduceMotion;
@@ -34,6 +37,7 @@ class SettingsService extends GetxService {
     aimByDefault = _bool(StorageKeys.aimByDefault, false);
     sound = _bool(StorageKeys.sound, true);
     music = _bool(StorageKeys.music, false);
+    musical = _bool(StorageKeys.musical, true);
     haptics = _bool(StorageKeys.haptics, true);
     colorBlind = _bool(StorageKeys.colorBlind, false);
     reduceMotion = _bool(StorageKeys.reduceMotion, false);

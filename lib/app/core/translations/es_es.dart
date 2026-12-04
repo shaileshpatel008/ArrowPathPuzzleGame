@@ -580,4 +580,7 @@ const Map<String, String> esES = {
   'challenge_incoming_body':
       "Resuelve su tablero en menos de @time para ganar.",
   'challenge_short': "Retar",
+  'musical_arrows': "Flechas musicales",
+  'musical_arrows_sub':
+      "Cada flecha toca una nota: cada tablero suena como una melodía",
 };

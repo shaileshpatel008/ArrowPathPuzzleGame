@@ -8,6 +8,7 @@ abstract final class StorageKeys {
   static const aimByDefault = 'settings.aim';
   static const sound = 'settings.sound';
   static const music = 'settings.music';
+  static const musical = 'settings.musical';
   static const haptics = 'settings.haptics';
   static const colorBlind = 'settings.colorBlind';
   static const reduceMotion = 'settings.reduceMotion';

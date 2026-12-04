@@ -583,4 +583,7 @@ const Map<String, String> ptBR = {
   'challenge_incoming_body':
       "Resolva o tabuleiro em menos de @time para vencer.",
   'challenge_short': "Desafiar",
+  'musical_arrows': "Setas musicais",
+  'musical_arrows_sub':
+      "Cada seta toca uma nota: cada tabuleiro vira uma melodia",
 };

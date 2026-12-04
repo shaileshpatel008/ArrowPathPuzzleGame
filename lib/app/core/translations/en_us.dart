@@ -561,4 +561,6 @@ const Map<String, String> enUS = {
   'challenge_incoming_title': 'A friend challenged you!',
   'challenge_incoming_body': 'Clear their board faster than @time to win.',
   'challenge_short': 'Challenge',
+  'musical_arrows': 'Musical arrows',
+  'musical_arrows_sub': 'Each arrow plays a note, so every board plays a tune',
 };

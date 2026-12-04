@@ -582,4 +582,7 @@ const Map<String, String> frFR = {
   'challenge_incoming_body':
       "Résous son plateau en moins de @time pour gagner.",
   'challenge_short': "Défier",
+  'musical_arrows': "Flèches musicales",
+  'musical_arrows_sub':
+      "Chaque flèche joue une note : chaque plateau devient une mélodie",
 };

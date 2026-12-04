@@ -397,7 +397,13 @@ class GameController extends GetxController {
     }
     _moves.add((crack: false, ids: gone));
     flashIds.clear();
-    _audio.play(Sfx.whoosh);
+    if (settings.musical.value) {
+      _audio
+        ..playNote(AudioService.noteFor(cleared, total))
+        ..playAt(Sfx.whoosh, 0.22);
+    } else {
+      _audio.play(Sfx.whoosh);
+    }
     settings.lightImpact();
     if (remaining.isEmpty) {
       unawaited(_win());

@@ -80,6 +80,12 @@ class SettingsView extends GetView<SettingsController> {
                   onChanged: (v) => s.sound.value = v,
                 ),
                 _ToggleRow(
+                  label: 'musical_arrows'.tr,
+                  sub: 'musical_arrows_sub'.tr,
+                  value: s.musical.value,
+                  onChanged: (v) => s.musical.value = v,
+                ),
+                _ToggleRow(
                   label: 'music'.tr,
                   value: s.music.value,
                   onChanged: (v) => s.music.value = v,

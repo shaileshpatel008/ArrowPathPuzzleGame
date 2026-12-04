@@ -2,6 +2,7 @@
 import 'package:arrowpathpuzzle/app/data/game/board_logic.dart';
 import 'package:arrowpathpuzzle/app/data/models/challenge.dart';
 import 'package:arrowpathpuzzle/app/data/models/level_result.dart';
+import 'package:arrowpathpuzzle/app/data/services/audio_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/ghost_service.dart';
 import 'package:arrowpathpuzzle/app/data/services/progress_service.dart';
 import 'package:arrowpathpuzzle/app/modules/game/controllers/game_controller.dart';
@@ -77,6 +78,19 @@ void main() {
       expect(a.showsClock, isTrue);
       expect(a.plain.isChallenge, isFalse);
     });
+  });
+
+  test('musical boards climb the scale and end on the top note', () {
+    for (final total in [1, 2, 7, 23, 60, 140]) {
+      final notes = [
+        for (var c = 1; c <= total; c++) AudioService.noteFor(c, total),
+      ];
+      expect(notes.last, AudioService.noteCount - 1, reason: '$total');
+      expect(notes.every((n) => n >= 0 && n < AudioService.noteCount), isTrue);
+      if (total > 6) {
+        expect(notes[total - 2], greaterThan(notes.first), reason: '$total');
+      }
+    }
   });
 
   testWidgets('ghost keeps only the faster run', (t) async {

@@ -584,4 +584,7 @@ const Map<String, String> itIT = {
   'challenge_incoming_body':
       "Risolvi la sua griglia in meno di @time per vincere.",
   'challenge_short': "Sfida",
+  'musical_arrows': "Frecce musicali",
+  'musical_arrows_sub':
+      "Ogni freccia suona una nota: ogni griglia diventa una melodia",
 };
