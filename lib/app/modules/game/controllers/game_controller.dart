@@ -147,11 +147,13 @@ class GameController extends GetxController {
     GameMode.event => shape.nameKey.tr,
   };
 
+  /// "Hard · Heart · 19×19", "Expert · 18×26", "Normal · Board 3 of 5".
   String get subtitle {
-    final size = '${puzzle.size}×${puzzle.size}';
+    final size = puzzle.dims;
     final name = shape.nameKey.tr;
-    return switch (args.mode) {
-      GameMode.campaign => 'game_sub_shapes'.trParams({
+    final level = puzzle.difficulty.nameKey.tr;
+    final detail = switch (args.mode) {
+      GameMode.campaign => 'game_sub_shape'.trParams({
         'shape': puzzle.size >= 20
             ? 'big_shape'.trParams({'shape': name})
             : name,
@@ -165,9 +167,10 @@ class GameController extends GetxController {
         'n': '${args.index + 1}',
         'total': '${LevelCatalog.weeklyBoards}',
       }),
-      GameMode.event => 'game_sub_event'.trParams({'size': size}),
+      GameMode.daily => size,
       _ => 'game_sub_shape'.trParams({'shape': name, 'size': size}),
     };
+    return '$level · $detail';
   }
 
   void _reset({bool initial = false}) {
@@ -434,10 +437,21 @@ class GameController extends GetxController {
     _say('msg_undone'.tr, MsgTone.info);
   }
 
+  /// Out of hints but a rewarded ad is loaded: the hint button shows an
+  /// "AD" badge and one tap plays the ad and uses the earned hint.
+  bool get adHintReady =>
+      wallet.hints.value <= 0 && ads.eligible && ads.rewardedReady.value;
+
+  bool _watchingAd = false;
+
   void useHint() {
-    if (status.value != GameStatus.playing) return;
+    if (status.value != GameStatus.playing || _watchingAd) return;
     if (wallet.hints.value <= 0) {
-      unawaited(GameSheets.outOfHints(this));
+      if (adHintReady) {
+        unawaited(_hintFromAd());
+      } else {
+        unawaited(GameSheets.outOfHints(this));
+      }
       return;
     }
     final pick = BoardLogic.bestHint(puzzle, remaining);
@@ -453,6 +467,25 @@ class GameController extends GetxController {
     _audio.play(Sfx.hint);
     settings.tick();
     _say('msg_hint'.tr, MsgTone.warn);
+  }
+
+  Future<void> _hintFromAd() async {
+    _watchingAd = true;
+    final running = _watch.isRunning;
+    _watch.stop();
+    try {
+      final ok = await ads.showRewarded();
+      if (running && status.value == GameStatus.playing) _watch.start();
+      if (!ok) {
+        AppToast.show('ad_not_ready'.tr);
+        return;
+      }
+      wallet.addHints(1);
+      unawaited(AnalyticsService.maybe?.hintEarned('rewarded_ad_tap', 1));
+    } finally {
+      _watchingAd = false;
+    }
+    useHint();
   }
 
   void toggleAim() {

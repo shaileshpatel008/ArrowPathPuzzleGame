@@ -69,6 +69,11 @@ class SettingsView extends GetView<SettingsController> {
                   value: s.colourByDirection.value,
                   onChanged: (v) => s.colourByDirection.value = v,
                 ),
+                _LinkRow(
+                  label: 'line_thickness'.tr,
+                  value: c.thicknessLabel,
+                  onTap: c.cycleThickness,
+                ),
                 _ToggleRow(
                   label: 'sound_effects'.tr,
                   value: s.sound.value,

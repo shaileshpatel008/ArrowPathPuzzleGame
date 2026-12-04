@@ -72,6 +72,8 @@ class _SuccessSheet extends StatelessWidget {
         'n': '${IapConfig.hintPacks[productId]}',
         'total': '${wallet.hints.value}',
       });
+    } else if (productId == IapConfig.removeAds) {
+      body = 'purchase_remove_ads_body'.tr;
     } else if (productId == IapConfig.themePack) {
       body = 'purchase_theme_body'.tr;
     } else {

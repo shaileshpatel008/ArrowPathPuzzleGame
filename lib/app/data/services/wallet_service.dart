@@ -18,6 +18,10 @@ class WalletService extends GetxService {
   final hints = AppConfig.startingHints.obs;
   final themePack = false.obs;
   final plusLifetime = false.obs;
+
+  /// "Remove Ads" purchase: no interstitials or banners. Rewarded ads stay
+  /// available because the player chooses to watch them.
+  final removeAds = false.obs;
   final plusSubscription = false.obs;
 
   /// Product id of the active subscription (for "Manage subscription").
@@ -35,6 +39,7 @@ class WalletService extends GetxService {
     );
     themePack.value = _storage.readBool(StorageKeys.themePack);
     plusLifetime.value = _storage.readBool(StorageKeys.plusLifetime);
+    removeAds.value = _storage.readBool(StorageKeys.removeAds);
     plusSubscription.value = _storage.readBool(StorageKeys.plusSubscription);
     plusProductId.value = _storage.readString(StorageKeys.plusProductId);
     _credited.addAll(_storage.readStringList(StorageKeys.creditedPurchases));
@@ -46,6 +51,9 @@ class WalletService extends GetxService {
 
   void _syncPlus() =>
       isPlus.value = plusLifetime.value || plusSubscription.value;
+
+  /// No forced ads (interstitials, banners) for this player.
+  bool get adFree => isPlus.value || removeAds.value;
 
   bool get ownsAllThemes =>
       AppConfig.allThemesFree || themePack.value || isPlus.value;
@@ -73,6 +81,11 @@ class WalletService extends GetxService {
   Future<void> setThemePack(bool owned) async {
     themePack.value = owned;
     await _storage.write(StorageKeys.themePack, owned);
+  }
+
+  Future<void> setRemoveAds(bool owned) async {
+    removeAds.value = owned;
+    await _storage.write(StorageKeys.removeAds, owned);
   }
 
   Future<void> setPlusLifetime(bool owned) async {

@@ -41,7 +41,7 @@ class _AdBannerState extends State<AdBanner> {
 
   Future<void> _load() async {
     if (_loading || _banner != null || !mounted) return;
-    if (!_ads.sdkReady.value || !_ads.eligible) return;
+    if (!_ads.sdkReady.value || !_ads.forcedEligible) return;
     final width = _width;
     if (width == null) return;
     _loading = true;
@@ -103,7 +103,7 @@ class _AdBannerState extends State<AdBanner> {
     return Obx(() {
       // Read the observables first so Obx always has something to track.
       final ready = _ads.sdkReady.value;
-      final eligible = _ads.eligible;
+      final eligible = _ads.forcedEligible;
       final banner = _banner;
       if (!ready || !eligible || !_loaded || banner == null) {
         return const SizedBox.shrink();

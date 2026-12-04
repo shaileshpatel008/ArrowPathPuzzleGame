@@ -17,7 +17,8 @@ import 'analytics_service.dart';
 ///
 /// Player-first rules (also keeps the app inside AdMob/Play policy):
 ///  * no ads at all for levels 1..[AppConfig.freeLevelsWithoutAds];
-///  * no ads for Plus members;
+///  * no ads for Plus members; "Remove Ads" turns off interstitials and
+///    banners but keeps the optional rewarded ads;
 ///  * interstitials only on a natural break (after a WIN, before the next
 ///    level), never after a loss, never mid-level, rate limited;
 ///  * rewarded ads are always optional and the reward is stated up front;
@@ -51,13 +52,22 @@ class AdsService extends GetxService {
       ? const AdRequest(nonPersonalizedAds: true)
       : const AdRequest();
 
-  /// Ads may be shown to this player right now.
+  /// Opt-in rewarded ads may be offered to this player right now. Plus
+  /// members never see ads; "Remove Ads" owners can still choose to watch
+  /// one for a hint.
   bool get eligible =>
       !_wallet.isPlus.value &&
       _progress.highestCleared.value >= AppConfig.freeLevelsWithoutAds;
 
+  /// Forced ads (interstitials, banners) may be shown right now.
+  bool get forcedEligible => eligible && !_wallet.removeAds.value;
+
   AdsService init() {
-    everAll([_progress.highestCleared, _wallet.isPlus], (_) => _maybeStart());
+    everAll([
+      _progress.highestCleared,
+      _wallet.isPlus,
+      _wallet.removeAds,
+    ], (_) => _maybeStart());
     _maybeStart();
     return this;
   }
@@ -68,7 +78,14 @@ class AdsService extends GetxService {
       _disposeAds();
       return;
     }
-    if (sdkReady.value || _starting) return;
+    if (!forcedEligible) {
+      unawaited(_interstitial?.dispose());
+      _interstitial = null;
+    }
+    if (sdkReady.value || _starting) {
+      _loadRewarded();
+      return;
+    }
     _starting = true;
     try {
       log(
@@ -111,7 +128,8 @@ class AdsService extends GetxService {
   // ----- Interstitial ---------------------------------------------------------
 
   void _loadInterstitial() {
-    if (!_canLoad || _interstitial != null || _loadingInterstitial) return;
+    if (!_canLoad || !forcedEligible) return;
+    if (_interstitial != null || _loadingInterstitial) return;
     _loadingInterstitial = true;
     InterstitialAd.load(
       adUnitId: AdConfig.interstitial,
@@ -135,7 +153,7 @@ class AdsService extends GetxService {
   /// Call when the player leaves a WON level. Shows an interstitial only if
   /// the frequency rules allow it; always completes (never blocks the flow).
   Future<void> onLevelWon() async {
-    if (!eligible) return;
+    if (!forcedEligible) return;
     final count = _storage.readInt(StorageKeys.levelsSinceInterstitial) + 1;
     await _storage.write(StorageKeys.levelsSinceInterstitial, count);
     final gapOk =

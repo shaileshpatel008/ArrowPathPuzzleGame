@@ -1065,7 +1065,18 @@ abstract final class ShapeLibrary {
     ...harvest,
   ];
 
-  static final _byId = {for (final s in all) s.id: s};
+  /// The plain full-screen board used by Daily and the Weekly Cup. Not part
+  /// of the album.
+  static final board = ShapeDef(
+    id: 'board',
+    pack: 'board',
+    shades: _blue,
+    fn: (u, v) => true,
+  );
+
+  static final _byId = {
+    for (final s in [...all, board]) s.id: s,
+  };
 
   static ShapeDef byId(String id) => _byId[id] ?? classic.first;
 

@@ -127,7 +127,7 @@ const Map<String, String> enUS = {
   'next_month': 'Next month',
   'solved': 'Solved',
   'missed': 'Missed',
-  'daily_card_title': '@size×@size · Hard · @n arrows',
+  'daily_card_title': '@size · Expert · @n arrows',
   'month_badge': '@month badge',
   'daily_future': 'That puzzle is not out yet.',
   'archive_plus': 'Replaying past days is part of @plus.',
@@ -297,11 +297,9 @@ const Map<String, String> enUS = {
   'event_last_day': 'Limited event · last day',
 
   // ----- v2: game ---------------------------------------------------------
-  'game_sub_shapes': 'Shapes · @shape · @size',
   'game_sub_shape': '@shape · @size',
   'game_sub_endless': 'Board @n · @size',
   'game_sub_weekly': 'Board @n of @total',
-  'game_sub_event': 'Seasonal shape · @size',
   'big_shape': 'Big @shape',
   'msg_zen': 'Zen mode: no hearts, no clock. Take your time.',
   'msg_zen_crash': 'Blocked. No worries in Zen, try another.',
@@ -496,4 +494,24 @@ const Map<String, String> enUS = {
   'notif_channel_desc': 'One reminder a day when a new daily puzzle is ready',
   'language': 'Language',
   'language_system': 'Phone language',
+  'diff_easy': 'Easy',
+  'diff_normal': 'Normal',
+  'diff_hard': 'Hard',
+  'diff_expert': 'Expert',
+  'aim_tool': 'Aim',
+  'line_thickness': 'Line thickness',
+  'thickness_auto': 'Auto',
+  'thickness_thin': 'Thin',
+  'thickness_normal': 'Normal',
+  'thickness_bold': 'Bold',
+  'shape_board': 'Maze',
+  'remove_ads': 'Remove Ads',
+  'remove_ads_sub':
+      'No more ads between levels or banners. Hint videos stay optional.',
+  'remove_ads_owned':
+      'Ads are off. You can still watch a video for a free hint.',
+  'purchase_remove_ads_body':
+      'No more ads between levels. Thanks for supporting the game!',
+  'ad_badge': 'AD',
+  'watch_ad_for_hint': 'Watch a short video for a free hint',
 };

@@ -13,6 +13,7 @@ abstract final class StorageKeys {
   static const reduceMotion = 'settings.reduceMotion';
   static const colourByDirection = 'settings.colourByDirection';
   static const reminderOn = 'settings.reminderOn';
+  static const lineThickness = 'settings.lineThickness';
   static const reminderMinutes = 'settings.reminderMinutes';
   static const reminderAsked = 'settings.reminderAsked';
   static const languageCode = 'settings.language';
@@ -48,6 +49,7 @@ abstract final class StorageKeys {
   static const hints = 'wallet.hints';
   static const themePack = 'wallet.themePack';
   static const plusLifetime = 'wallet.plusLifetime';
+  static const removeAds = 'wallet.removeAds';
   static const plusSubscription = 'wallet.plusSubscription';
   static const plusProductId = 'wallet.plusProductId';
   static const creditedPurchases = 'wallet.creditedPurchases';

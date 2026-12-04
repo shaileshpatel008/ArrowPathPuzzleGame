@@ -154,6 +154,16 @@ class StoreView extends GetView<StoreController> {
                   ),
                 ),
               ),
+              if (!isPlus) ...[
+                const SizedBox(height: 18),
+                _RemoveAdsCard(
+                  owned: c.wallet.removeAds.value,
+                  price: c.priceOf(IapConfig.removeAds),
+                  enabled: c.canBuy(IapConfig.removeAds),
+                  busy: busy == IapConfig.removeAds,
+                  onBuy: () => c.buy(IapConfig.removeAds),
+                ),
+              ],
               SectionLabel('hint_packs'.tr),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,6 +326,84 @@ class StoreView extends GetView<StoreController> {
             ],
           );
         }),
+      ),
+    );
+  }
+}
+
+class _RemoveAdsCard extends StatelessWidget {
+  const _RemoveAdsCard({
+    required this.owned,
+    required this.price,
+    required this.enabled,
+    required this.busy,
+    required this.onBuy,
+  });
+
+  final bool owned;
+  final String price;
+  final bool enabled;
+  final bool busy;
+  final VoidCallback onBuy;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: p.primarySoft,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(Icons.block_rounded, color: p.primaryText, size: 28),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('remove_ads'.tr, style: context.text.titleMedium),
+                const SizedBox(height: 2),
+                Text(
+                  owned ? 'remove_ads_owned'.tr : 'remove_ads_sub'.tr,
+                  style: context.text.bodyMedium?.copyWith(fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          if (owned)
+            Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: p.successSoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'owned'.tr,
+                style: TextStyle(
+                  color: p.successText,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            )
+          else
+            _PriceButton(
+              price: price,
+              enabled: enabled,
+              busy: busy,
+              label: 'remove_ads'.tr,
+              onTap: onBuy,
+            ),
+        ],
       ),
     );
   }

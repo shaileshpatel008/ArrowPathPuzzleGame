@@ -169,6 +169,7 @@ Future<void> setupServices({
     'hints_15': pd('hints_15', '₹129'),
     'hints_40': pd('hints_40', '₹299'),
     'theme_pack': pd('theme_pack', '₹199'),
+    'remove_ads': pd('remove_ads', '₹249'),
     'plus_monthly': pd('plus_monthly', '₹149'),
     'plus_yearly': pd('plus_yearly', '₹999'),
     'plus_lifetime': pd('plus_lifetime', '₹1,999'),

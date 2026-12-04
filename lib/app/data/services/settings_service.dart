@@ -22,6 +22,10 @@ class SettingsService extends GetxService {
   /// Draw arrows in four colours, one per direction.
   late final RxBool colourByDirection;
 
+  /// Arrow line thickness: 0 = auto (by difficulty), 1 thin, 2 normal,
+  /// 3 bold.
+  late final RxInt lineThickness;
+
   /// Chosen language code ("de"), or null to follow the phone.
   late final RxnString languageCode;
 
@@ -34,6 +38,11 @@ class SettingsService extends GetxService {
     colorBlind = _bool(StorageKeys.colorBlind, false);
     reduceMotion = _bool(StorageKeys.reduceMotion, false);
     colourByDirection = _bool(StorageKeys.colourByDirection, false);
+    lineThickness = _storage.readInt(StorageKeys.lineThickness).obs;
+    ever<int>(
+      lineThickness,
+      (v) => _storage.write(StorageKeys.lineThickness, v),
+    );
     languageCode = RxnString(_storage.readString(StorageKeys.languageCode));
     ever<String?>(languageCode, (v) {
       if (v == null) {

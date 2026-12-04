@@ -65,6 +65,24 @@ class SettingsController extends GetxController {
     return MaterialLocalizations.of(context).formatTimeOfDay(r.time);
   }
 
+  // ----- Line thickness ---------------------------------------------------------
+
+  static const _thicknessKeys = [
+    'thickness_auto',
+    'thickness_thin',
+    'thickness_normal',
+    'thickness_bold',
+  ];
+
+  String get thicknessLabel =>
+      _thicknessKeys[settings.lineThickness.value.clamp(0, 3)].tr;
+
+  /// Auto → Thin → Normal → Bold → Auto.
+  void cycleThickness() {
+    settings.lineThickness.value = (settings.lineThickness.value + 1) % 4;
+    settings.tick();
+  }
+
   // ----- Language -------------------------------------------------------------
 
   String get languageLabel {

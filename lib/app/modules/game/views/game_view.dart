@@ -69,7 +69,7 @@ class _PhoneLayout extends StatelessWidget {
               const SizedBox(height: 12),
               _ColourToggle(c: c),
               const SizedBox(height: 12),
-              _Tools(c: c, height: 72, columns: 4),
+              _Tools(c: c, height: 72, columns: 5),
             ],
           ),
         ),
@@ -92,7 +92,10 @@ class _WideLayout extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AspectRatio(aspectRatio: 1, child: BoardView(controller: c)),
+          AspectRatio(
+            aspectRatio: c.puzzle.cols / c.puzzle.rows,
+            child: BoardView(controller: c),
+          ),
           const SizedBox(width: 32),
           Expanded(
             child: Align(
@@ -399,6 +402,7 @@ class _Tools extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final hints = c.wallet.hints.value;
+      final adHint = c.adHintReady;
       final tools = [
         _ToolButton(
           icon: Icons.undo_rounded,
@@ -409,12 +413,24 @@ class _Tools extends StatelessWidget {
         ),
         _ToolButton(
           icon: Icons.lightbulb_outline_rounded,
-          label: columns == 2 && hints > 0
-              ? '${'hint'.tr} · $hints'
+          label: columns == 2 && (hints > 0 || adHint)
+              ? '${'hint'.tr} · ${hints > 0 ? hints : 'ad_badge'.tr}'
               : 'hint'.tr,
           onTap: c.useHint,
-          badge: columns == 2 ? null : (hints > 0 ? '$hints' : '+'),
+          badge: columns == 2
+              ? null
+              : (hints > 0 ? '$hints' : (adHint ? 'ad_badge'.tr : '+')),
+          badgeWarm: hints <= 0 && adHint,
+          semanticsHint: adHint ? 'watch_ad_for_hint'.tr : null,
           active: columns == 2,
+          height: height,
+          horizontal: columns == 2,
+        ),
+        _ToolButton(
+          icon: Icons.straighten_rounded,
+          label: 'aim_tool'.tr,
+          onTap: c.toggleAim,
+          active: c.aim.value,
           height: height,
           horizontal: columns == 2,
         ),
@@ -543,6 +559,8 @@ class _ToolButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.badge,
+    this.badgeWarm = false,
+    this.semanticsHint,
     this.active = false,
     this.height = 74,
     this.horizontal = false,
@@ -552,6 +570,10 @@ class _ToolButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final String? badge;
+
+  /// Badge drawn in the warm accent (the "AD" badge).
+  final bool badgeWarm;
+  final String? semanticsHint;
   final bool active;
   final double height;
 
@@ -562,17 +584,21 @@ class _ToolButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     final fg = active ? p.onContrast : p.ink;
-    final labelText = Text(
-      label,
-      style: TextStyle(
-        fontSize: horizontal ? 16 : 13,
-        fontWeight: FontWeight.w600,
-        color: fg,
+    final labelText = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        label,
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: horizontal ? 16 : 13,
+          fontWeight: FontWeight.w600,
+          color: fg,
+        ),
       ),
     );
     return Pressable(
       onTap: onTap,
-      semanticLabel: badge == null ? label : '$label, $badge',
+      semanticLabel: [label, ?(semanticsHint ?? badge)].join(', '),
       selected: active,
       pressedScale: 0.92,
       child: AnimatedContainer(
@@ -620,13 +646,15 @@ class _ToolButton extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: p.primary,
+                      color: badgeWarm ? p.warn : p.primary,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       badge!,
                       style: TextStyle(
-                        color: p.onPrimary,
+                        color: badgeWarm
+                            ? const Color(0xFF10131C)
+                            : p.onPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),

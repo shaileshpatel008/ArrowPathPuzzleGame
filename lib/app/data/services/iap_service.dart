@@ -158,6 +158,7 @@ class IapService extends GetxService {
   bool isOwned(String productId) => switch (productId) {
     IapConfig.themePack => _wallet.themePack.value,
     IapConfig.plusLifetime => _wallet.plusLifetime.value,
+    IapConfig.removeAds => _wallet.removeAds.value,
     IapConfig.plusMonthly || IapConfig.plusYearly =>
       _wallet.plusSubscription.value &&
           _wallet.plusProductId.value == productId,
@@ -200,7 +201,9 @@ class IapService extends GetxService {
     if (!available.value) return false;
     await refreshEntitlements();
     if (!kIsWeb && Platform.isIOS) await _iap.restorePurchases();
-    return _wallet.isPlus.value || _wallet.themePack.value;
+    return _wallet.isPlus.value ||
+        _wallet.themePack.value ||
+        _wallet.removeAds.value;
   }
 
   /// Rebuilds entitlements from what the store says is currently owned.
@@ -218,6 +221,7 @@ class IapService extends GetxService {
     }
     var theme = false;
     var lifetime = false;
+    var noAds = false;
     String? subscription;
     for (final p in response.pastPurchases) {
       if (p.status != PurchaseStatus.purchased &&
@@ -226,6 +230,7 @@ class IapService extends GetxService {
       }
       if (p.productID == IapConfig.themePack) theme = true;
       if (p.productID == IapConfig.plusLifetime) lifetime = true;
+      if (p.productID == IapConfig.removeAds) noAds = true;
       if (IapConfig.subscriptions.contains(p.productID)) {
         subscription = p.productID;
       }
@@ -237,6 +242,7 @@ class IapService extends GetxService {
     }
     await _wallet.setThemePack(theme);
     await _wallet.setPlusLifetime(lifetime);
+    await _wallet.setRemoveAds(noAds);
     await _wallet.setPlusSubscription(
       subscription != null,
       productId: subscription,
@@ -288,6 +294,8 @@ class IapService extends GetxService {
       await _wallet.creditHintPack(id, key);
     } else if (id == IapConfig.themePack) {
       await _wallet.setThemePack(true);
+    } else if (id == IapConfig.removeAds) {
+      await _wallet.setRemoveAds(true);
     } else if (id == IapConfig.plusLifetime) {
       await _wallet.setPlusLifetime(true);
     } else if (IapConfig.subscriptions.contains(id)) {

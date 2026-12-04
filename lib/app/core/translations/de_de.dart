@@ -131,7 +131,7 @@ const Map<String, String> deDE = {
   'next_month': "Nächster Monat",
   'solved': "Gelöst",
   'missed': "Verpasst",
-  'daily_card_title': "@size×@size · Schwer · @n Pfeile",
+  'daily_card_title': "@size · Experte · @n Pfeile",
   'month_badge': "Abzeichen @month",
   'daily_future': "Dieses Rätsel ist noch nicht verfügbar.",
   'archive_plus': "Vergangene Tage nachspielen ist Teil von @plus.",
@@ -303,11 +303,9 @@ const Map<String, String> deDE = {
   'event_last_day': "Begrenztes Event · letzter Tag",
 
   // Game
-  'game_sub_shapes': "Formen · @shape · @size",
   'game_sub_shape': "@shape · @size",
   'game_sub_endless': "Brett @n · @size",
   'game_sub_weekly': "Brett @n von @total",
-  'game_sub_event': "Saisonform · @size",
   'big_shape': "Großes @shape",
   'msg_zen': "Zen-Modus: keine Herzen, keine Uhr. Lass dir Zeit.",
   'msg_zen_crash':
@@ -513,4 +511,22 @@ const Map<String, String> deDE = {
       "Eine Erinnerung pro Tag, wenn ein neues Tagesrätsel bereit ist",
   'language': "Sprache",
   'language_system': "Sprache des Handys",
+  'diff_easy': "Leicht",
+  'diff_normal': "Normal",
+  'diff_hard': "Schwer",
+  'diff_expert': "Experte",
+  'aim_tool': "Zielen",
+  'line_thickness': "Linienstärke",
+  'thickness_auto': "Auto",
+  'thickness_thin': "Dünn",
+  'thickness_normal': "Normal",
+  'thickness_bold': "Dick",
+  'shape_board': "Labyrinth",
+  'remove_ads': "Werbung entfernen",
+  'remove_ads_sub': "Keine Werbung zwischen Levels und keine Banner. Tipp-Videos bleiben freiwillig.",
+  'remove_ads_owned': "Werbung ist aus. Für einen Gratis-Tipp kannst du trotzdem ein Video ansehen.",
+  'purchase_remove_ads_body':
+      "Keine Werbung mehr zwischen Levels. Danke für deine Unterstützung!",
+  'ad_badge': "AD",
+  'watch_ad_for_hint': "Kurzes Video ansehen für einen Gratis-Tipp",
 };

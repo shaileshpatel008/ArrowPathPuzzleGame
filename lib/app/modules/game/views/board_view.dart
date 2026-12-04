@@ -21,6 +21,30 @@ Color directionColor(Direction d, AppPalette p) => switch (d) {
   Direction.left => p.ink,
 };
 
+/// Line width (share of a cell): thinner on harder boards, or the
+/// player's choice in Settings (1 thin, 2 normal, 3 bold).
+double strokeFor(Difficulty d, int setting) => switch (setting) {
+  1 => .13,
+  2 => .2,
+  3 => .27,
+  _ => switch (d) {
+    Difficulty.easy => .27,
+    Difficulty.normal => .22,
+    Difficulty.hard => .17,
+    Difficulty.expert => .13,
+  },
+};
+
+/// Empty-cell dots fade out on harder boards (always shown with bold).
+double dotAlphaFor(Difficulty d, int setting) => setting == 3
+    ? 1
+    : switch (d) {
+        Difficulty.easy => 1,
+        Difficulty.normal => .7,
+        Difficulty.hard => .3,
+        Difficulty.expert => 0,
+      };
+
 enum _Kind { exit, bump, back }
 
 class _Anim {
@@ -51,7 +75,15 @@ class BoardFrame {
     required this.aimBlocked,
     required this.flash,
     required this.pulse,
+    required this.stroke,
+    required this.dotAlpha,
   });
+
+  /// Line width as a share of one cell.
+  final double stroke;
+
+  /// Visibility of the empty-cell dots (0 hides them).
+  final double dotAlpha;
 
   final Puzzle puzzle;
 
@@ -124,6 +156,7 @@ class _BoardViewState extends State<BoardView>
       ever(c.aimRay, (_) => _kick()),
       ever(c.flashIds, (_) => _kick()),
       ever(c.settings.colourByDirection, (_) => _kick()),
+      ever(c.settings.lineThickness, (_) => _kick()),
     ]);
     _kick();
   }
@@ -314,6 +347,8 @@ class _BoardViewState extends State<BoardView>
       aimBlocked: c.aimBlocked.value,
       flash: c.flashIds.toSet(),
       pulse: (_now.inMilliseconds % 1400) / 1400,
+      stroke: strokeFor(p.difficulty, c.settings.lineThickness.value),
+      dotAlpha: dotAlphaFor(p.difficulty, c.settings.lineThickness.value),
     );
   }
 
@@ -328,16 +363,21 @@ class _BoardViewState extends State<BoardView>
     final puzzle = c.puzzle;
     return LayoutBuilder(
       builder: (context, box) {
-        final side = math.min(box.maxWidth, box.maxHeight);
-        final pad = (side * .035).clamp(8.0, 24.0);
-        final radius = (side * .085).clamp(20.0, 40.0);
-        final inner = side - pad * 2;
-        _childSize = Size.square(inner);
+        // Fit the board (square or portrait rectangle) into the space.
+        final shortest = math.min(box.maxWidth, box.maxHeight);
+        final pad = (shortest * .035).clamp(8.0, 24.0);
+        final radius = (shortest * .085).clamp(20.0, 40.0);
+        final cell = math.min(
+          (box.maxWidth - pad * 2) / puzzle.cols,
+          (box.maxHeight - pad * 2) / puzzle.rows,
+        );
+        final inner = Size(cell * puzzle.cols, cell * puzzle.rows);
+        _childSize = inner;
         final maxScale = (puzzle.size / 7).clamp(2.2, 4.0);
         return Center(
           child: Container(
-            width: side,
-            height: side,
+            width: inner.width + pad * 2,
+            height: inner.height + pad * 2,
             padding: EdgeInsets.all(pad),
             decoration: BoxDecoration(
               color: p.surface,
@@ -369,7 +409,7 @@ class _BoardViewState extends State<BoardView>
                         }),
                         child: RepaintBoundary(
                           child: CustomPaint(
-                            size: Size.square(inner),
+                            size: inner,
                             painter: _BoardPainter(
                               frame: _buildFrame,
                               repaint: _frame,
@@ -436,8 +476,13 @@ class _BoardPainter extends CustomPainter {
     }
 
     // Empty cells of the shape show as soft dots.
-    final dot = Paint()..color = Color.lerp(pal.line, pal.muted, .25)!;
-    for (var r = 0; r < p.rows; r++) {
+    final dot = Paint()
+      ..color = Color.lerp(
+        pal.line,
+        pal.muted,
+        .25,
+      )!.withValues(alpha: f.dotAlpha);
+    for (var r = 0; r < p.rows && f.dotAlpha > 0; r++) {
       for (var c = 0; c < p.cols; c++) {
         if (!p.mask.contains(r, c) || occupied.contains(r * p.cols + c)) {
           continue;
@@ -478,6 +523,9 @@ class _BoardPainter extends CustomPainter {
       }
       if (f.flash.contains(snake.id) || f.bumping.contains(snake.id)) {
         colour = pal.danger;
+      } else if (!alive) {
+        // The arrow the player just sent out lights up as it leaves.
+        colour = pal.primary;
       }
       final opacity = (f.opacity[snake.id] ?? 1).clamp(0.0, 1.0);
       if (opacity <= 0) continue;
@@ -491,6 +539,7 @@ class _BoardPainter extends CustomPainter {
         window,
         colour.withValues(alpha: colour.a * opacity),
         glow ? .35 + .3 * math.sin(f.pulse * math.pi * 2).abs() : null,
+        f.stroke,
       );
     }
   }
@@ -508,7 +557,10 @@ class _BoardPainter extends CustomPainter {
     double window,
     Color colour,
     double? glow,
+    double stroke,
   ) {
+    // Arrowheads shrink a little with thinner lines.
+    final headScale = .6 + stroke * 1.5;
     // Track: tail → head, then straight on past the edge.
     final body = snake.cells.reversed.map((c) => _centre(c, s)).toList();
     final dir = Offset(
@@ -552,7 +604,7 @@ class _BoardPainter extends CustomPainter {
         path,
         Paint()
           ..color = const Color(0xFFF5B700).withValues(alpha: glow)
-          ..strokeWidth = s * .95
+          ..strokeWidth = s * (stroke * 3.5).clamp(.6, .95)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke
@@ -563,18 +615,24 @@ class _BoardPainter extends CustomPainter {
       path,
       Paint()
         ..color = colour
-        ..strokeWidth = s * .27
+        ..strokeWidth = s * stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke,
     );
-    final tip = head + u * (s * .46);
-    final back = head - u * (s * .06);
+    final tip = head + u * (s * .46 * headScale);
+    final back = head - u * (s * .06 * headScale);
     canvas.drawPath(
       Path()
         ..moveTo(tip.dx, tip.dy)
-        ..lineTo(back.dx + perp.dx * s * .33, back.dy + perp.dy * s * .33)
-        ..lineTo(back.dx - perp.dx * s * .33, back.dy - perp.dy * s * .33)
+        ..lineTo(
+          back.dx + perp.dx * s * .33 * headScale,
+          back.dy + perp.dy * s * .33 * headScale,
+        )
+        ..lineTo(
+          back.dx - perp.dx * s * .33 * headScale,
+          back.dy - perp.dy * s * .33 * headScale,
+        )
         ..close(),
       Paint()..color = colour,
     );
@@ -676,7 +734,7 @@ class _MiniMapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / puzzle.cols;
+    final s = math.min(size.width / puzzle.cols, size.height / puzzle.rows);
     final occupied = <int>{
       for (final sn in puzzle.snakes)
         if (alive.contains(sn.id))

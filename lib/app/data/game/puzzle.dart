@@ -42,6 +42,17 @@ class Snake {
       '${direction.code}${cells.map((c) => '${c.row}.${c.col}').join(' ')}';
 }
 
+/// How hard a board looks and plays. Harder tiers pack the board fuller,
+/// with wigglier arrows drawn in thinner lines.
+enum Difficulty {
+  easy,
+  normal,
+  hard,
+  expert;
+
+  String get nameKey => 'diff_$name';
+}
+
 /// A complete puzzle: a shaped board covered by long arrows.
 class Puzzle {
   const Puzzle({
@@ -49,6 +60,7 @@ class Puzzle {
     required this.snakes,
     required this.seed,
     required this.shapeId,
+    this.difficulty = Difficulty.normal,
   });
 
   final ShapeMask mask;
@@ -57,6 +69,11 @@ class Puzzle {
 
   /// Id of the picture the board is shaped like (see `ShapeLibrary`).
   final String shapeId;
+
+  final Difficulty difficulty;
+
+  /// "16×22" (columns × rows).
+  String get dims => '$cols×$rows';
 
   int get rows => mask.rows;
   int get cols => mask.cols;

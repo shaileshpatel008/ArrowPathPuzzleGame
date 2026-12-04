@@ -254,7 +254,7 @@ class DailyView extends GetView<DailyController> {
                             const SizedBox(height: 4),
                             Text(
                               'daily_card_title'.trParams({
-                                'size': '${LevelCatalog.dailySize}',
+                                'size': LevelCatalog.daily(today).dims,
                                 'n':
                                     '${LevelCatalog.daily(today).snakes.length}',
                               }),

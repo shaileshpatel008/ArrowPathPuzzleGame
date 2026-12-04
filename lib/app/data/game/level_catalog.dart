@@ -3,6 +3,7 @@ import 'puzzle.dart';
 import 'puzzle_generator.dart';
 import 'seeded_random.dart';
 import 'shape_library.dart';
+import 'shape_mask.dart';
 
 /// A group of levels that ramps board size and arrow length together.
 class Chapter {
@@ -36,25 +37,36 @@ class Chapter {
 
 /// How a board should be generated.
 class BoardRecipe {
-  const BoardRecipe({
+  BoardRecipe({
     required this.shape,
     required this.size,
     required this.seed,
-    this.coverage = .84,
+    this.difficulty = Difficulty.normal,
+    int? rows,
+    int? cols,
+    double? coverage,
     this.minLength = 3,
     this.maxLength = 8,
     this.minDepth = 2,
-  });
+  }) : rows = rows ?? size,
+       cols = cols ?? size,
+       coverage = coverage ?? LevelCatalog.coverageFor(difficulty);
 
   final ShapeDef shape;
   final int size;
+  final int rows;
+  final int cols;
   final int seed;
+  final Difficulty difficulty;
   final double coverage;
   final int minLength;
   final int maxLength;
 
   /// Boards that clear in fewer rounds are regenerated with the next seed.
   final int minDepth;
+
+  /// A plain rectangle filling the screen (Daily, Weekly Cup).
+  bool get isRectangle => shape.id == ShapeLibrary.board.id;
 }
 
 /// Every board in the game, generated on demand and cached. Generation is
@@ -137,8 +149,40 @@ abstract final class LevelCatalog {
 
   static int get totalLevels => chapters.last.lastLevel;
 
-  static const dailySize = 14;
   static const weeklyBoards = 5;
+
+  /// Daily board: a full-screen portrait rectangle (columns × rows).
+  static const dailyCols = 18;
+  static const dailyRows = 26;
+
+  // ----- Difficulty tiers ----------------------------------------------------
+
+  /// Levels 1-20 easy, 21-60 normal, 61-140 hard, then expert.
+  static Difficulty tierFor(int level) => level <= 20
+      ? Difficulty.easy
+      : level <= 60
+      ? Difficulty.normal
+      : level <= 140
+      ? Difficulty.hard
+      : Difficulty.expert;
+
+  static double coverageFor(Difficulty d) => switch (d) {
+    Difficulty.easy => .72,
+    Difficulty.normal => .84,
+    Difficulty.hard => .93,
+    Difficulty.expert => .97,
+  };
+
+  /// How much arrows prefer going straight (lower = wigglier).
+  static int straightBiasFor(Difficulty d) => switch (d) {
+    Difficulty.easy => 4,
+    Difficulty.normal => 3,
+    Difficulty.hard => 2,
+    Difficulty.expert => 1,
+  };
+
+  /// Hard and expert boards are filled edge to edge.
+  static bool fillsFor(Difficulty d) => d.index >= Difficulty.hard.index;
 
   static final _cache = <String, Puzzle>{};
 
@@ -164,15 +208,23 @@ abstract final class LevelCatalog {
     final ch = chapterOf(level);
     final t = ch.progressOf(level);
     final overall = (level - 1) / (totalLevels - 1);
+    final tier = tierFor(level);
     return BoardRecipe(
       shape: shapeFor(level),
       size: sizeFor(level),
       seed: SeededRandom.hash(level * 7919 + 104729),
-      coverage: level <= 3 ? .62 : .74 + .14 * overall,
+      difficulty: tier,
+      coverage: level <= 3
+          ? .62
+          : (coverageFor(tier) + .04 * overall).clamp(0, .98),
       minLength: level <= 3 ? 2 : 3,
+      // Hard tiers get many medium arrows rather than a few huge ones.
       maxLength: level <= 3
           ? 3
-          : (ch.lengthFrom + (ch.lengthTo - ch.lengthFrom) * t).round(),
+          : (ch.lengthFrom + (ch.lengthTo - ch.lengthFrom) * t).round().clamp(
+              3,
+              tier.index >= Difficulty.hard.index ? 9 : 14,
+            ),
       minDepth: level <= 3 ? 1 : (level < 20 ? 2 : 3),
     );
   }
@@ -195,11 +247,12 @@ abstract final class LevelCatalog {
     return _cached(
       'D$key',
       () => BoardRecipe(
-        shape: _pickShape(seed),
-        size: dailySize,
+        shape: ShapeLibrary.board,
+        size: dailyRows,
+        rows: dailyRows,
+        cols: dailyCols,
         seed: seed,
-        coverage: .86,
-        maxLength: 9,
+        difficulty: Difficulty.expert,
         minDepth: 3,
       ),
     );
@@ -214,6 +267,9 @@ abstract final class LevelCatalog {
         shape: _pickShape(seed),
         size: 10 + (index ~/ 3).clamp(0, 10),
         seed: seed,
+        difficulty: index < 6
+            ? Difficulty.normal
+            : (index < 15 ? Difficulty.hard : Difficulty.expert),
         maxLength: 6 + (index ~/ 4).clamp(0, 6),
       ),
     );
@@ -228,7 +284,6 @@ abstract final class LevelCatalog {
         shape: _pickShape(seed),
         size: 12 + SeededRandom(seed ^ 0x55).nextInt(5),
         seed: seed,
-        coverage: .8,
       ),
     );
   }
@@ -242,6 +297,7 @@ abstract final class LevelCatalog {
         shape: _pickShape(seed),
         size: 11 + (index ~/ 5).clamp(0, 3),
         seed: seed,
+        difficulty: index < 10 ? Difficulty.normal : Difficulty.hard,
         maxLength: 7,
       ),
     );
@@ -256,15 +312,19 @@ abstract final class LevelCatalog {
   /// The five Weekly Cup boards, identical for every player that week.
   static Puzzle weekly(int weekIndex, int board) {
     final seed = SeededRandom.hash(weekIndex * 7307 + board * 131 + 0xC0FFEE);
-    return _cached(
-      'W$weekIndex.$board',
-      () => BoardRecipe(
-        shape: _pickShape(seed),
-        size: 10 + board * 2,
+    return _cached('W$weekIndex.$board', () {
+      const sizes = [(11, 15), (12, 17), (13, 18), (14, 20), (16, 22)];
+      final (cols, rows) = sizes[board.clamp(0, sizes.length - 1)];
+      return BoardRecipe(
+        shape: ShapeLibrary.board,
+        size: rows,
+        rows: rows,
+        cols: cols,
         seed: seed,
-        maxLength: 6 + board,
-      ),
-    );
+        difficulty: board < 2 ? Difficulty.hard : Difficulty.expert,
+        maxLength: 6 + board ~/ 2,
+      );
+    });
   }
 
   /// A seasonal event picture.
@@ -275,7 +335,13 @@ abstract final class LevelCatalog {
     );
     return _cached(
       'S$shapeId',
-      () => BoardRecipe(shape: shape, size: 16, seed: seed, maxLength: 10),
+      () => BoardRecipe(
+        shape: shape,
+        size: 16,
+        seed: seed,
+        difficulty: Difficulty.hard,
+        maxLength: 10,
+      ),
     );
   }
 
@@ -290,7 +356,9 @@ abstract final class LevelCatalog {
 
   /// Builds a board for [r]: the most layered of a few candidates.
   static Puzzle build(BoardRecipe r) {
-    final mask = r.shape.mask(r.size);
+    final mask = r.isRectangle
+        ? ShapeMask.build(r.rows, r.cols, (_, _) => true)
+        : r.shape.mask(r.size);
     Puzzle? best;
     var bestScore = -1;
     for (var attempt = 0; attempt < 8; attempt++) {
@@ -301,6 +369,9 @@ abstract final class LevelCatalog {
         coverage: r.coverage,
         minLength: r.minLength,
         maxLength: r.maxLength,
+        straightBias: straightBiasFor(r.difficulty),
+        fill: fillsFor(r.difficulty),
+        difficulty: r.difficulty,
       );
       final depth = BoardLogic.solveDepth(p);
       if (depth < 0 || p.snakes.length < 3) continue;
@@ -315,6 +386,11 @@ abstract final class LevelCatalog {
       if (attempt >= 3 && depth >= r.minDepth && best != null) break;
     }
     return best ??
-        PuzzleGenerator.generate(mask: mask, seed: r.seed, shapeId: r.shape.id);
+        PuzzleGenerator.generate(
+          mask: mask,
+          seed: r.seed,
+          shapeId: r.shape.id,
+          difficulty: r.difficulty,
+        );
   }
 }
