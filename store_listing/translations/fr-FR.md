@@ -1,61 +1,79 @@
 # Arrow Path Puzzle · Français (fr-FR, aussi fr-CA)
 
-## Titre (30 max.)
-Arrow Path Puzzle
+## Titre (max. 30)
+Arrow Path : Puzzle de flèches
 
-## Description courte (80 max.)
-Faites sortir les longues flèches dans le bon ordre et révélez une image !
+## Description courte (max. 80)
+Fais sortir les flèches dans le bon ordre, révèle des images, défie tes amis !
 
 ## Description complète
-De longues flèches sinueuses remplissent un plateau en forme de dessin. Touchez-en une : elle sort en suivant son propre chemin. Si la voie est libre, elle quitte le plateau. Si une autre flèche barre la route… collision ! Anticipez, trouvez le bon ordre et videz le plateau : il devient une image pour votre Album de formes.
+De longues flèches sinueuses remplissent un plateau en forme. Touche une flèche et elle glisse le long de son propre chemin. Si la voie est libre, elle quitte le plateau. Si une autre flèche est sur son passage… collision ! Anticipe, trouve le bon ordre et vide le plateau : il devient une image pour ton album.
 
-Arrow Path Puzzle est un jeu de logique calme et malin, facile à prendre en main et difficile à lâcher.
+Arrow Path Puzzle est un jeu de logique calme et malin : facile à apprendre, difficile à lâcher.
 
 🧩 COMMENT JOUER
-• Touchez une flèche : elle sort par son propre chemin
-• Seule la voie devant sa pointe doit être libre
-• Si elle heurte une autre flèche, vous perdez un cœur
-• Faites sortir toutes les flèches pour révéler l'image et gagner jusqu'à 3 étoiles
+• Touche une flèche et elle glisse le long de son chemin
+• Seul le chemin devant sa pointe doit être libre
+• Si elle heurte une autre flèche, tu perds un cœur
+• Fais sortir toutes les flèches, révèle l'image et gagne jusqu'à 3 étoiles
 
-🎮 SIX FAÇONS DE JOUER
-• Formes : 200 niveaux, de 7×7 à d'immenses plateaux de 24×24
-• Défi du jour : un nouveau puzzle chaque jour, gardez votre série
-• Sans fin : des plateaux à l'infini
-• Zen : pas de cœurs, pas de chrono, détendez-vous
-• Chrono : battez le temps
-• Coupe Étoile hebdo : les mêmes 5 plateaux pour tous
+🧊 NOUVELLES FLÈCHES
+• Flèches de glace : brise d'abord la glace, puis fais-les sortir
+• Flèches cadenassées : libère la flèche clé dorée pour ouvrir le cadenas
+• Flèches bombes : dégagent d'un coup les flèches autour
 
-🖼️ ALBUM DE FORMES
-• Collectionnez plus de 80 images : cœurs, étoiles, fusées, chats et plus
-• Un nouveau pack de saison toute l'année
-• Partagez vos images sur WhatsApp, Instagram et ailleurs
+🎮 HUIT FAÇONS DE JOUER
+• Formes : 200 niveaux, des échauffements faciles aux plateaux géants
+• Défi du jour : un nouveau puzzle chaque jour ; garde ta série
+• Infini, Zen (sans cœurs ni chrono) et Contre la montre
+• Coupe hebdo : les mêmes 5 plateaux pour tous ; grimpe au classement
+• Défier un ami : envoie n'importe quel plateau avec ton temps
+• Puzzle photo : transforme ta propre photo en plateau et révèle-la en pixel art
 
-✨ FONCTIONNALITÉS
-• Indices qui éclairent une flèche sûre et annulation illimitée
-• Appui long sur une flèche pour voir sa sortie
-• Zoom avec mini-carte pour les grands plateaux
-• Mode « Couleur par direction »
-• Stats cérébrales : anticipation, vitesse, assiduité
-• Succès, classements et sauvegarde cloud avec Google Play Jeux
+🏁 BATS TON RECORD
+Chaque plateau garde ta meilleure partie. Rejoue-le et affronte ton propre fantôme.
+
+🖼️ MONDE DES IMAGES
+• Collectionne plus de 80 images : cœurs, étoiles, lunes, fusées, chats et plus
+• Chacune trouve sa place dans ton propre Monde des images
+• Un nouveau pack saisonnier toute l'année
+• Partage une image ou une vidéo de ta partie avec tes amis
+
+🧠 ENTRAÎNE TON CERVEAU
+• Statistiques : planification, vitesse, série de concentration et formes résolues
+• Un bilan hebdomadaire montre tes progrès, avec un conseil pour la semaine suivante
+• Succès et classements avec Google Play Jeux
+
+✨ ET AUSSI
+• Flèches musicales : chaque plateau joue sa petite mélodie
+• Widget d'écran d'accueil avec le défi du jour et ta série
+• Indices, annulation illimitée et appui long pour voir la sortie d'une flèche
+• Zoom avec mini-carte et « Couleur par direction » pour les plateaux chargés
 • Tous les thèmes gratuits, mode sombre compris
-• Rappel quotidien facultatif
-• Pour téléphones et tablettes · Jouable hors ligne
+• En français, anglais, espagnol, portugais, allemand et italien
+• Pour téléphones et tablettes ; hors ligne, sans compte
 
-💎 ARROW PATH PLUS (facultatif)
-Sans pub, 3 indices gratuits par jour, rejouez les défis passés et une protection de série chaque semaine. Abonnement mensuel ou annuel (avec essai gratuit si disponible) ou achat unique à vie.
-
-Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période. Gérez-les dans Google Play › Paiements et abonnements.
+💎 DES PRIX SIMPLES (tout est facultatif, paiement unique)
+• Supprimer les pubs : un seul achat, plus de coupures publicitaires
+• Packs d'indices quand tu veux
+• Arrow Path Plus à vie : sans pubs, 3 indices gratuits par jour, anciens défis du jour et une protection de série chaque semaine
+Tu peux aussi regarder une courte vidéo pour un indice gratuit.
 
 Arrow Path Puzzle est gratuit et contient des publicités. Achats intégrés facultatifs.
 
 Confidentialité : https://shaileshpatel008.github.io/ArrowPathPuzzleGame/privacy.html
 Conditions : https://shaileshpatel008.github.io/ArrowPathPuzzleGame/terms.html
 
-## Nouveautés (500 max.)
+## Nouveautés v2.2 (max. 500)
 <fr-FR>
-• Désormais en français, espagnol, portugais, allemand et italien !
-• Tous les thèmes sont gratuits
-• Rappel quotidien facultatif pour garder votre série
-• Essai gratuit d'Arrow Path Plus (si disponible)
-• Améliorations et corrections
+Notre plus grosse mise à jour ! 🎉
+• Nouvelles flèches : glace, cadenas et clé, bombes
+• Défier un ami : partage un plateau et bats son temps
+• Affronte ta meilleure partie sur chaque plateau
+• Puzzle photo : joue avec ta propre photo
+• Flèches musicales, Monde des images et bilan hebdo
+• Widget du défi du jour
+• Partage une vidéo de ta partie
+• Supprimer les pubs en un seul achat
+• Premiers niveaux plus accessibles
 </fr-FR>

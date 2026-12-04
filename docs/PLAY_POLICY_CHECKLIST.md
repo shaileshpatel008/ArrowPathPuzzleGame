@@ -57,5 +57,7 @@
 | Is data encrypted in transit? | **Yes** |
 | Can users request deletion? | Progress is local only (Reset progress); ad data via Google's controls |
 | Game progress | Stored **on device only** (not collected) |
+| Photos (Photo Puzzle) | **Not collected.** The player picks one photo in Android's photo picker; it is shrunk on the device to a small colour grid and never leaves the phone (Play counts on-device-only processing as not collected) |
+| Challenge links | **Not collected.** A link holds only a board code and a time; nothing is sent to a server |
 
 Re-check Google's current AdMob data-disclosure guidance before you submit.

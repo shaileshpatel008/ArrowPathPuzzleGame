@@ -1,61 +1,79 @@
 # Arrow Path Puzzle · Español (es-ES, también es-419)
 
 ## Título (máx. 30)
-Arrow Path Puzzle
+Arrow Path: Puzle de flechas
 
 ## Descripción breve (máx. 80)
-Saca las flechas largas en el orden correcto y descubre un dibujo. ¡Relájate!
+Saca las flechas en el orden correcto, revela dibujos y reta a tus amigos.
 
 ## Descripción completa
-Flechas largas y curvas llenan un tablero con forma. Toca una y saldrá por su propio camino. Si la salida está libre, abandona el tablero. Si otra flecha se cruza… ¡choque! Piensa con antelación, encuentra el orden correcto y despeja el tablero: se convertirá en un dibujo para tu Álbum de figuras.
+Largas flechas curvas llenan un tablero con forma. Toca una y se desliza por su propio camino. Si el camino está libre, sale del tablero. Si otra flecha se cruza… ¡choque! Piensa con antelación, encuentra el orden correcto y despeja el tablero: se convertirá en un dibujo para tu álbum.
 
-Arrow Path Puzzle es un juego de lógica tranquilo y lleno de ingenio, fácil de aprender y difícil de soltar.
+Arrow Path Puzzle es un juego de lógica tranquilo e ingenioso: fácil de aprender y difícil de dejar.
 
 🧩 CÓMO SE JUEGA
-• Toca una flecha y saldrá por su propio camino
-• Solo importa que el paso delante de su punta esté libre
+• Toca una flecha y se desliza por su propio camino
+• Solo tiene que estar libre el camino delante de su punta
 • Si choca con otra flecha, pierdes un corazón
-• Despeja todas las flechas para revelar el dibujo y ganar hasta 3 estrellas
+• Despeja todas las flechas, revela el dibujo y gana hasta 3 estrellas
 
-🎮 SEIS FORMAS DE JUGAR
-• Figuras: 200 niveles, de 7×7 a enormes tableros de 24×24
+🧊 NUEVAS FLECHAS
+• Flechas de hielo: primero rompe el hielo, luego sácalas
+• Flechas con candado: libera la flecha llave dorada para abrirlo
+• Flechas bomba: despejan de golpe las flechas de alrededor
+
+🎮 OCHO FORMAS DE JUGAR
+• Formas: 200 niveles, de calentamientos fáciles a tableros gigantes
 • Diario: un puzle nuevo cada día; mantén tu racha
-• Sin fin: tableros nuevos sin parar
-• Zen: sin corazones ni reloj, solo relájate
-• Contrarreloj: gánale al reloj
-• Copa Estrella semanal: los mismos 5 tableros para todos
+• Infinito, Zen (sin corazones ni reloj) y Contrarreloj
+• Copa semanal: los mismos 5 tableros para todos; sube en la clasificación
+• Reta a un amigo: envía cualquier tablero con tu tiempo y compite
+• Puzle de foto: convierte tu propia foto en un tablero y revélala en pixel art
 
-🖼️ ÁLBUM DE FIGURAS
-• Colecciona más de 80 dibujos: corazones, estrellas, cohetes, gatos y más
+🏁 SUPERA TU RÉCORD
+Cada tablero recuerda tu mejor partida. Vuelve a jugarlo y compite contra tu propio fantasma.
+
+🖼️ MUNDO DE DIBUJOS
+• Colecciona más de 80 dibujos: corazones, estrellas, lunas, cohetes, gatos y más
+• Cada uno encuentra su sitio en tu propio Mundo de dibujos
 • Un nuevo pack de temporada durante todo el año
-• Comparte tus dibujos por WhatsApp, Instagram y más
+• Comparte un dibujo o un vídeo de tu partida con tus amigos
 
-✨ FUNCIONES
-• Pistas que iluminan una flecha segura y deshacer ilimitado
-• Mantén pulsada una flecha para ver su salida
-• Zoom con minimapa para los tableros grandes
-• Modo «Color por dirección»
-• Estadísticas mentales: planificación, velocidad, constancia
-• Logros, clasificaciones y copia en la nube con Google Play Juegos
-• Todos los temas gratis, incluido el modo oscuro
-• Recordatorio diario opcional
-• Para móviles y tabletas · Juega sin conexión
+🧠 ENTRENA TU MENTE
+• Estadísticas: planificación, velocidad, racha de concentración y formas resueltas
+• Un informe semanal muestra cómo mejoras, con un consejo para la próxima semana
+• Logros y clasificaciones con Google Play Juegos
 
-💎 ARROW PATH PLUS (opcional)
-Sin anuncios, 3 pistas gratis cada día, repite retos pasados y un protector de racha cada semana. Suscripción mensual o anual (con prueba gratuita cuando esté disponible) o compra única de por vida.
+✨ Y ADEMÁS
+• Flechas musicales: cada tablero toca su propia melodía
+• Widget para la pantalla de inicio con el reto de hoy y tu racha
+• Pistas, deshacer ilimitado y mantén pulsado para ver la salida de una flecha
+• Zoom con minimapa y «Color por dirección» para tableros llenos
+• Todos los temas gratis, también el modo oscuro
+• En español, inglés, portugués, alemán, francés e italiano
+• Para móviles y tablets; funciona sin conexión y sin cuenta
 
-Las suscripciones se renuevan automáticamente salvo que las canceles al menos 24 horas antes del final del periodo. Gestiónalas en Google Play › Pagos y suscripciones.
+💎 PRECIOS SENCILLOS (todo opcional, pago único)
+• Quitar anuncios: una sola compra, sin más pausas publicitarias
+• Packs de pistas cuando los quieras
+• Arrow Path Plus de por vida: sin anuncios, 3 pistas gratis al día, retos diarios pasados y una protección de racha cada semana
+También puedes ver un vídeo corto para conseguir una pista gratis.
 
 Arrow Path Puzzle es gratis y contiene anuncios. Incluye compras opcionales.
 
 Privacidad: https://shaileshpatel008.github.io/ArrowPathPuzzleGame/privacy.html
 Condiciones: https://shaileshpatel008.github.io/ArrowPathPuzzleGame/terms.html
 
-## Novedades (máx. 500)
+## Novedades v2.2 (máx. 500)
 <es-ES>
-• ¡Ahora en español, portugués, alemán, francés e italiano!
-• Todos los temas son gratis
-• Recordatorio diario opcional para no perder tu racha
-• Prueba gratuita de Arrow Path Plus (cuando esté disponible)
-• Mejoras y correcciones
+¡Nuestra mayor actualización! 🎉
+• Nuevas flechas: hielo, candado y llave, y bombas
+• Reta a un amigo: comparte un tablero y supera su tiempo
+• Compite contra tu mejor partida en cada tablero
+• Puzle de foto: juega con tu propia foto
+• Flechas musicales, Mundo de dibujos e informe semanal
+• Widget del reto diario
+• Comparte un vídeo de tu partida
+• Quitar anuncios con un único pago
+• Primeros niveles más fáciles
 </es-ES>

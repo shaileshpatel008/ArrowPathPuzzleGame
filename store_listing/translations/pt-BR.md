@@ -1,61 +1,79 @@
-# Arrow Path Puzzle · Português (pt-BR, também pt-PT)
+# Arrow Path Puzzle · Português (pt-BR)
 
 ## Título (máx. 30)
-Arrow Path Puzzle
+Arrow Path: Quebra-cabeça
 
 ## Descrição curta (máx. 80)
-Tire as setas longas na ordem certa e revele uma imagem. Lógica relaxante!
+Tire as setas na ordem certa, revele desenhos e desafie seus amigos!
 
 ## Descrição completa
-Setas longas e curvas preenchem um tabuleiro com forma. Toque numa seta e ela sai pelo próprio caminho. Se a saída estiver livre, ela deixa o tabuleiro. Se outra seta estiver no caminho… batida! Planeje, encontre a ordem certa e limpe o tabuleiro: ele vira uma imagem para o seu Álbum de formas.
+Setas longas e curvas preenchem um tabuleiro com forma. Toque em uma e ela desliza pelo próprio caminho. Se o caminho estiver livre, ela sai do tabuleiro. Se outra seta estiver no caminho… batida! Pense antes, encontre a ordem certa e limpe o tabuleiro: ele vira um desenho para o seu álbum.
 
-Arrow Path Puzzle é um jogo de lógica tranquilo e inteligente, fácil de aprender e difícil de largar.
+Arrow Path Puzzle é um jogo de lógica calmo e inteligente: fácil de aprender e difícil de largar.
 
 🧩 COMO JOGAR
-• Toque numa seta e ela sai pelo próprio caminho
-• Só importa que o espaço à frente da ponta esteja livre
+• Toque em uma seta e ela desliza pelo próprio caminho
+• Só o caminho à frente da ponta precisa estar livre
 • Se ela bater em outra seta, você perde um coração
-• Tire todas as setas para revelar a imagem e ganhar até 3 estrelas
+• Limpe todas as setas, revele o desenho e ganhe até 3 estrelas
 
-🎮 SEIS MODOS DE JOGO
-• Formas: 200 níveis, de 7×7 a tabuleiros gigantes de 24×24
+🧊 NOVAS SETAS
+• Setas de gelo: quebre o gelo primeiro, depois tire a seta
+• Setas com cadeado: libere a seta-chave dourada para abrir
+• Setas-bomba: limpam de uma vez as setas ao redor
+
+🎮 OITO JEITOS DE JOGAR
+• Formas: 200 níveis, do aquecimento fácil a tabuleiros gigantes
 • Diário: um desafio novo todo dia; mantenha sua sequência
-• Infinito: tabuleiros novos sem parar
-• Zen: sem corações e sem relógio, só relaxe
-• Contra o tempo: vença o relógio
-• Copa Estrela semanal: os mesmos 5 tabuleiros para todos
+• Infinito, Zen (sem corações nem relógio) e Contra o tempo
+• Copa semanal: os mesmos 5 tabuleiros para todos; suba no ranking
+• Desafie um amigo: envie qualquer tabuleiro com seu tempo e dispute
+• Quebra-cabeça de foto: transforme sua foto em um tabuleiro e revele em pixel art
 
-🖼️ ÁLBUM DE FORMAS
-• Colecione mais de 80 imagens: corações, estrelas, foguetes, gatos e mais
-• Um novo pacote da temporada o ano todo
-• Compartilhe suas imagens no WhatsApp, Instagram e mais
+🏁 BATA SEU RECORDE
+Cada tabuleiro lembra sua melhor partida. Jogue de novo e corra contra o seu próprio fantasma.
 
-✨ RECURSOS
-• Dicas que destacam uma seta segura e desfazer ilimitado
-• Toque e segure uma seta para ver a saída
-• Zoom com minimapa nos tabuleiros grandes
-• Modo "Cor por direção"
-• Estatísticas mentais: planejamento, velocidade, foco
-• Conquistas, rankings e backup na nuvem com o Google Play Games
+🖼️ MUNDO DE DESENHOS
+• Colecione mais de 80 desenhos: corações, estrelas, luas, foguetes, gatos e mais
+• Cada um ganha seu lugar no seu próprio Mundo de desenhos
+• Um novo pacote sazonal o ano todo
+• Compartilhe um desenho ou um vídeo da sua partida com os amigos
+
+🧠 TREINE SEU CÉREBRO
+• Estatísticas: planejamento, velocidade, sequência de foco e formas resolvidas
+• Um relatório semanal mostra sua evolução, com uma dica para a próxima semana
+• Conquistas e rankings com o Google Play Games
+
+✨ E MAIS
+• Setas musicais: cada tabuleiro toca sua própria melodia
+• Widget na tela inicial com o desafio de hoje e sua sequência
+• Dicas, desfazer ilimitado e toque e segure para ver a saída de uma seta
+• Zoom com minimapa e "Cor por direção" para tabuleiros cheios
 • Todos os temas grátis, incluindo o modo escuro
-• Lembrete diário opcional
-• Para celulares e tablets · Jogue sem internet
+• Em português, inglês, espanhol, alemão, francês e italiano
+• Para celulares e tablets; funciona offline e sem conta
 
-💎 ARROW PATH PLUS (opcional)
-Sem anúncios, 3 dicas grátis por dia, jogue desafios passados e um protetor de sequência por semana. Assinatura mensal ou anual (com teste grátis quando disponível) ou compra única vitalícia.
+💎 PREÇOS SIMPLES (tudo opcional, pagamento único)
+• Remover anúncios: uma compra, sem mais intervalos
+• Pacotes de dicas quando quiser
+• Arrow Path Plus vitalício: sem anúncios, 3 dicas grátis por dia, desafios diários anteriores e uma proteção de sequência por semana
+Você também pode assistir a um vídeo curto para ganhar uma dica grátis.
 
-As assinaturas são renovadas automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período. Gerencie em Google Play › Pagamentos e assinaturas.
-
-Arrow Path Puzzle é gratuito e contém anúncios. Há compras opcionais no app.
+Arrow Path Puzzle é gratuito e contém anúncios. Compras opcionais disponíveis.
 
 Privacidade: https://shaileshpatel008.github.io/ArrowPathPuzzleGame/privacy.html
 Termos: https://shaileshpatel008.github.io/ArrowPathPuzzleGame/terms.html
 
-## Novidades (máx. 500)
+## Novidades v2.2 (máx. 500)
 <pt-BR>
-• Agora em português, espanhol, alemão, francês e italiano!
-• Todos os temas estão grátis
-• Lembrete diário opcional para manter sua sequência
-• Teste grátis do Arrow Path Plus (quando disponível)
-• Melhorias e correções
+Nossa maior atualização! 🎉
+• Novas setas: gelo, cadeado e chave, e bombas
+• Desafie um amigo: compartilhe um tabuleiro e bata o tempo dele
+• Corra contra sua melhor partida em cada tabuleiro
+• Quebra-cabeça de foto: jogue com a sua foto
+• Setas musicais, Mundo de desenhos e relatório semanal
+• Widget do desafio diário
+• Compartilhe um vídeo da sua partida
+• Remover anúncios com um único pagamento
+• Primeiros níveis mais amigáveis
 </pt-BR>

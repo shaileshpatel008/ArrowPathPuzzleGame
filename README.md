@@ -12,6 +12,12 @@ packs all year round (Sweetheart, Bloom, Ocean, Sunshine, Space, Harvest,
 Festival of Lights, Holiday); share card (WhatsApp, Instagram…); brain stats and
 achievements; phone and tablet layouts (side rail, two-panel game).
 
+**v2.2 features:** ice, lock-and-key and bomb arrows; Challenge a friend
+(links + codes) and a ghost race against your own best; Photo Puzzle (your
+own photo as a board, revealed as pixel art); musical arrows; Picture World
+in the Album; weekly brain report (+ Sunday notification); home-screen
+widget; replay video sharing; one-time Remove Ads; no hearts on levels 1–20.
+
 - **Package:** `com.shaileshpatel008.arrowpathpuzzle`
 - **Flutter:** 3.47 or newer (built and tested on 3.50.1) · **Dart:** 3.13+ · **minSdk:** 24 · **targetSdk:** Flutter default (latest)
 
@@ -108,8 +114,15 @@ Play Console › your app › **Monetize › Products**
 | In-app (one-time) | `theme_pack` | Forest + Neon + future themes |
 | In-app (one-time) | `remove_ads` | No interstitials or banners (rewarded hint videos stay optional) |
 | In-app (one-time) | `plus_lifetime` | Plus forever |
-| Subscription | `plus_monthly` (1 base plan, monthly, auto-renewing) | Plus |
-| Subscription | `plus_yearly` (1 base plan, yearly, auto-renewing) | Plus |
+| Subscription | `plus_monthly` (1 base plan, monthly, auto-renewing) | Plus *(hidden, see below)* |
+| Subscription | `plus_yearly` (1 base plan, yearly, auto-renewing) | Plus *(hidden, see below)* |
+
+**Simple pricing (v2.2):** the Shop shows only **Remove Ads**, hint packs
+and **Plus Lifetime** (all one-time). The subscriptions are hidden with
+`AppConfig.showSubscriptions = false`; existing subscribers keep Plus and
+can still manage it in Google Play. Set it to `true` to show them again.
+You only need `remove_ads`, `plus_lifetime`, the three hint packs and
+`theme_pack` active in Play Console.
 
 Then:
 1. Upload a signed **App Bundle** to the **Internal testing** track (billing
@@ -217,6 +230,36 @@ match `en_us.dart`). Translated store listings: `store_listing/translations/`.
   Frames are drawn in Dart (`modules/result/replay_video.dart`) and encoded
   on the phone with MediaCodec (`android/.../ReplayEncoder.kt`). No extra
   permissions or plugins. If encoding fails, the picture is shared instead.
+
+## 4g. v2.2: challenges, Photo Puzzle, widget and more
+
+* **Friendlier start:** no hearts on campaign levels 1–20
+  (`AppConfig.noHeartsUntilLevel`); the review prompt comes after 3 wins
+  in a row (`reviewWinsInRow`), at most 3 times, 30 levels apart.
+* **Special arrows** (`LevelCatalog.iceFrom/locksFrom/bombsFrom` = 25 / 45
+  / 70): ice needs two taps; a locked arrow waits for its golden key arrow
+  (a locked tap costs no heart); a bomb also clears the arrows around its
+  tail. Every board stays solvable; each type is explained once with a
+  sheet.
+* **Challenge a friend:** a board + time packs into a short code
+  (`L112.83`, `D20261204.95`, …; see `data/models/challenge.dart`). The
+  result screen shares
+  `https://shaileshpatel008.github.io/ArrowPathPuzzleGame/c.html?c=CODE`;
+  that page (`docs/c.html`) opens `arrowpath://challenge/CODE` in the app,
+  or the Play Store. Friends can also type the code on Home → Challenge.
+  Challenges never change progress, streaks or the Cup.
+* **Ghost race:** the fastest run on each board is kept on the device
+  (`GhostService`) and shown as a thin "Your best" bar while you play.
+* **Photo Puzzle:** Android's own photo picker (no storage permission). The
+  photo is shrunk on the device to a 16-column colour grid; only that grid
+  is kept. The board is shaped like the photo and clearing it reveals the
+  photo as pixel art (result, share picture and replay video).
+* **Musical arrows:** 15 marimba notes on a pentatonic scale
+  (`tool/audio/make_notes.py`); Settings → *Musical arrows*.
+* **Picture World** (Album) and the **weekly brain report** (Profile, plus a
+  Sunday 18:30 notification for players who played that week).
+* **Home-screen widget** (`DailyWidget.kt`): today's puzzle, solved or not,
+  and the streak; tap to play. Settings → *Add daily widget to home screen*.
 
 ## 4b. In-app updates (Google Play)
 
