@@ -179,7 +179,24 @@ abstract final class PuzzleGenerator {
       return list;
     }
 
-    for (var round = 0; round < 3; round++) {
+    /// Highest id of an arrow whose way out crosses [cell] (-1 = none).
+    int maxRayId(int cell, {int exclude = -1}) {
+      final r = cell ~/ cols, c = cell % cols;
+      var best = -1;
+      for (var k = bodies.length - 1; k > best; k--) {
+        if (k == exclude) continue;
+        final h = bodies[k].first;
+        final hr = h ~/ cols, hc = h % cols;
+        final d = dirs[k];
+        final ahead = d.dRow != 0
+            ? hc == c && (r - hr) * d.dRow > 0
+            : hr == r && (c - hc) * d.dCol > 0;
+        if (ahead) best = k;
+      }
+      return best;
+    }
+
+    for (var round = 0; round < 4; round++) {
       // 1) New short arrows (2-4 cells) where a way out is free.
       for (final head in empties()) {
         if (occ[head] >= 0) continue;
@@ -239,7 +256,148 @@ abstract final class PuzzleGenerator {
         }
       }
 
-      // 2) Grow tails into the cells that are still empty.
+      // 2) Pockets: from each empty cell, search through neighbouring empty
+      //    cells for one with a free way out, and lay a short arrow from
+      //    there back to the pocket. New arrows leave first, so they may
+      //    sit on older arrows' ways out.
+      for (final start in empties()) {
+        if (occ[start] >= 0) continue;
+        final prev = <int, int>{start: -1};
+        final queue = [start];
+        int? head;
+        Direction? headDir;
+        for (var q = 0; q < queue.length && head == null; q++) {
+          final cur = queue[q];
+          // Path from cur back to the pocket.
+          final path = <int>{};
+          for (var k = cur; k >= 0; k = prev[k]!) {
+            path.add(k);
+          }
+          if (path.length > maxLength) continue;
+          final cr = cur ~/ cols, cc = cur % cols;
+          for (final dir in Direction.values) {
+            var r = cr + dir.dRow, c = cc + dir.dCol;
+            var clear = true;
+            while (inBounds(r, c)) {
+              final i = r * cols + c;
+              if (occ[i] >= 0 || path.contains(i)) {
+                clear = false;
+                break;
+              }
+              r += dir.dRow;
+              c += dir.dCol;
+            }
+            if (clear) {
+              head = cur;
+              headDir = dir;
+              break;
+            }
+          }
+          if (head != null) break;
+          for (final d in Direction.values) {
+            final nr = cr + d.dRow, nc = cc + d.dCol;
+            if (!mask.contains(nr, nc)) continue;
+            final ni = nr * cols + nc;
+            if (occ[ni] >= 0 || prev.containsKey(ni)) continue;
+            prev[ni] = cur;
+            queue.add(ni);
+          }
+        }
+        if (head == null || headDir == null) continue;
+        final body = <int>[];
+        for (var k = head; k >= 0; k = prev[k]!) {
+          body.add(k);
+        }
+        // A lone arrowhead gets one more cell when there is room.
+        if (body.length == 1) {
+          final ray = <int>{};
+          var r = head ~/ cols + headDir.dRow, c = head % cols + headDir.dCol;
+          while (inBounds(r, c)) {
+            ray.add(r * cols + c);
+            r += headDir.dRow;
+            c += headDir.dCol;
+          }
+          final hr = head ~/ cols, hc = head % cols;
+          for (final d in Direction.values) {
+            final nr = hr + d.dRow, nc = hc + d.dCol;
+            if (!mask.contains(nr, nc)) continue;
+            final ni = nr * cols + nc;
+            if (occ[ni] < 0 && !ray.contains(ni)) {
+              body.add(ni);
+              break;
+            }
+          }
+        }
+        final id = bodies.length;
+        for (final i in body) {
+          occ[i] = id;
+        }
+        var r = head ~/ cols + headDir.dRow, c = head % cols + headDir.dCol;
+        while (inBounds(r, c)) {
+          rayOwner[r * cols + c] = id;
+          r += headDir.dRow;
+          c += headDir.dCol;
+        }
+        bodies.add(body);
+        dirs.add(headDir);
+      }
+
+      // 3) Heads step forward into their own empty way out, as long as no
+      //    arrow that leaves earlier (higher id) needs that cell.
+      for (var id = bodies.length - 1; id >= 0; id--) {
+        final d = dirs[id];
+        while (bodies[id].length < maxLength) {
+          final h = bodies[id].first;
+          final nr = h ~/ cols + d.dRow, nc = h % cols + d.dCol;
+          if (!mask.contains(nr, nc)) break;
+          final next = nr * cols + nc;
+          if (occ[next] >= 0 || maxRayId(next, exclude: id) > id) break;
+          bodies[id].insert(0, next);
+          occ[next] = id;
+        }
+      }
+
+      // 4) Detours: an arrow running past two empty neighbouring cells
+      //    bends out through them (a-b becomes a-e1-e2-b). Allowed only
+      //    where no arrow that leaves before it needs those cells.
+      for (final e1 in empties()) {
+        if (occ[e1] >= 0) continue;
+        final r1 = e1 ~/ cols, c1 = e1 % cols;
+        var done = false;
+        for (final d in Direction.values) {
+          if (done) break;
+          final r2 = r1 + d.dRow, c2 = c1 + d.dCol;
+          if (!mask.contains(r2, c2)) continue;
+          final e2 = r2 * cols + c2;
+          if (occ[e2] >= 0) continue;
+          // Body cells beside the pair, on either side.
+          for (final side in Direction.values) {
+            if (side == d || side == d.opposite) continue;
+            final ar = r1 + side.dRow, ac = c1 + side.dCol;
+            final br = r2 + side.dRow, bc = c2 + side.dCol;
+            if (!inBounds(ar, ac) || !inBounds(br, bc)) continue;
+            final a = ar * cols + ac, b = br * cols + bc;
+            final id = occ[a];
+            if (id < 0 || occ[b] != id) continue;
+            final body = bodies[id];
+            if (body.length + 2 > maxLength) continue;
+            final ia = body.indexOf(a), ib = body.indexOf(b);
+            if ((ia - ib).abs() != 1) continue;
+            if (maxRayId(e1) >= id || maxRayId(e2) >= id) continue;
+            if (ia < ib) {
+              body.insertAll(ib, [e1, e2]);
+            } else {
+              body.insertAll(ia, [e2, e1]);
+            }
+            occ[e1] = id;
+            occ[e2] = id;
+            done = true;
+            break;
+          }
+        }
+      }
+
+      // 5) Grow tails into the cells that are still empty.
       var grew = true;
       while (grew) {
         grew = false;
@@ -253,7 +411,7 @@ abstract final class PuzzleGenerator {
             if (id < 0 || bodies[id].last != nr * cols + nc) continue;
             if (bodies[id].length >= maxLength) continue;
             // No later arrow (and not this one) may need this cell.
-            if (rayOwner[cell] >= id) continue;
+            if (rayOwner[cell] >= id && maxRayId(cell) >= id) continue;
             bodies[id].add(cell);
             occ[cell] = id;
             grew = true;

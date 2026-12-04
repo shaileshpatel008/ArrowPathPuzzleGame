@@ -378,9 +378,12 @@ abstract final class LevelCatalog {
       );
       final depth = BoardLogic.solveDepth(p);
       if (depth < 0 || p.snakes.length < 3) continue;
-      // Intro levels want the gentlest candidate, later ones the deepest.
+      // Intro levels want the gentlest candidate, later ones the deepest;
+      // filled boards the fullest one that is deep enough.
       final score = r.minDepth <= 1
           ? (100 - depth) * 1000 + p.snakes.length
+          : fillsFor(r.difficulty)
+          ? (depth >= r.minDepth ? 1000000 : 0) + p.arrowCells * 100 + depth
           : depth * 1000 + p.snakes.length;
       if (score > bestScore) {
         best = p;
