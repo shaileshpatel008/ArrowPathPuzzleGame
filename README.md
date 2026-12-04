@@ -106,6 +106,7 @@ Play Console › your app › **Monetize › Products**
 |---|---|---|
 | In-app (consumable) | `hints_5`, `hints_15`, `hints_40` | 5 / 15 / 40 hints |
 | In-app (one-time) | `theme_pack` | Forest + Neon + future themes |
+| In-app (one-time) | `remove_ads` | No interstitials or banners (rewarded hint videos stay optional) |
 | In-app (one-time) | `plus_lifetime` | Plus forever |
 | Subscription | `plus_monthly` (1 base plan, monthly, auto-renewing) | Plus |
 | Subscription | `plus_yearly` (1 base plan, yearly, auto-renewing) | Plus |
@@ -197,6 +198,25 @@ match `en_us.dart`). Translated store listings: `store_listing/translations/`.
   → **Add offer → Free trial**. The app finds it automatically, shows
   "7-day free trial" and buys through it; players who already used a trial
   see the normal price.
+
+## 4f. Difficulty, Remove Ads, AD hint, replay video
+
+* **Difficulty tiers:** levels 1–20 Easy, 21–60 Normal, 61–140 Hard, 141+
+  Expert (`LevelCatalog.tierFor`). Harder tiers fill the board more, use
+  wigglier arrows and thinner lines with fewer grid dots. Daily (18×26) and
+  the Weekly Cup are full rectangle mazes. Players can override the line
+  width in Settings → *Line thickness*.
+* **Remove Ads** (`remove_ads`): create it in Play Console as a one-time
+  product. It turns off interstitials and banners; Plus members already
+  see no ads at all.
+* **One-tap AD hint:** with 0 hints and a rewarded video loaded, the Hint
+  button shows an *AD* badge. One tap plays the video and uses the hint.
+* **Replay video:** Share → *Share replay video* renders a 576×1024, 24 fps
+  MP4 of the solve (arrows leaving in the player's order, then the picture
+  reveal) and shares it to WhatsApp, Instagram Reels, TikTok and so on.
+  Frames are drawn in Dart (`modules/result/replay_video.dart`) and encoded
+  on the phone with MediaCodec (`android/.../ReplayEncoder.kt`). No extra
+  permissions or plugins. If encoding fails, the picture is shared instead.
 
 ## 4b. In-app updates (Google Play)
 

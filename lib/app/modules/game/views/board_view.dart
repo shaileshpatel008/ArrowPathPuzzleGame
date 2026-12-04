@@ -531,7 +531,7 @@ class _BoardPainter extends CustomPainter {
       if (opacity <= 0) continue;
       final window = f.windows[snake.id] ?? 1;
       final glow = snake.id == f.hintId;
-      _drawSnake(
+      paintSnake(
         canvas,
         snake,
         s,
@@ -546,97 +546,6 @@ class _BoardPainter extends CustomPainter {
 
   static Offset _centre(Cell c, double s) =>
       Offset((c.col + .5) * s, (c.row + .5) * s);
-
-  /// Draws [snake] moved [offset] cells along its own path. [window] is the
-  /// visible share of its length, measured from the head.
-  void _drawSnake(
-    Canvas canvas,
-    Snake snake,
-    double s,
-    double offset,
-    double window,
-    Color colour,
-    double? glow,
-    double stroke,
-  ) {
-    // Arrowheads shrink a little with thinner lines.
-    final headScale = .6 + stroke * 1.5;
-    // Track: tail → head, then straight on past the edge.
-    final body = snake.cells.reversed.map((c) => _centre(c, s)).toList();
-    final dir = Offset(
-      snake.direction.dCol.toDouble(),
-      snake.direction.dRow.toDouble(),
-    );
-    final extra = offset.ceil() + 2;
-    final track = [
-      ...body,
-      for (var k = 1; k <= extra; k++) body.last + dir * (s * k),
-    ];
-    final len = (body.length - 1).toDouble();
-    final end = offset + len;
-    final start = offset + len * (1 - window.clamp(0.0, 1.0));
-
-    Offset at(double d) {
-      final i = d.floor().clamp(0, track.length - 2);
-      final t = d - i;
-      return Offset.lerp(track[i], track[i + 1], t)!;
-    }
-
-    final path = Path();
-    final first = at(start);
-    path.moveTo(first.dx, first.dy);
-    for (var i = start.floor() + 1; i < end; i++) {
-      if (i <= start) continue;
-      path.lineTo(track[i].dx, track[i].dy);
-    }
-    final head = at(end);
-    path.lineTo(head.dx, head.dy);
-
-    // Direction the head is moving in.
-    final seg = end.floor().clamp(0, track.length - 2);
-    var u = track[seg + 1] - track[seg];
-    if (u.distance == 0) u = dir;
-    u = u / u.distance;
-    final perp = Offset(-u.dy, u.dx);
-
-    if (glow != null) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0xFFF5B700).withValues(alpha: glow)
-          ..strokeWidth = s * (stroke * 3.5).clamp(.6, .95)
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..style = PaintingStyle.stroke
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * .12),
-      );
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = colour
-        ..strokeWidth = s * stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..style = PaintingStyle.stroke,
-    );
-    final tip = head + u * (s * .46 * headScale);
-    final back = head - u * (s * .06 * headScale);
-    canvas.drawPath(
-      Path()
-        ..moveTo(tip.dx, tip.dy)
-        ..lineTo(
-          back.dx + perp.dx * s * .33 * headScale,
-          back.dy + perp.dy * s * .33 * headScale,
-        )
-        ..lineTo(
-          back.dx - perp.dx * s * .33 * headScale,
-          back.dy - perp.dy * s * .33 * headScale,
-        )
-        ..close(),
-      Paint()..color = colour,
-    );
-  }
 
   static void _dashed(
     Canvas canvas,
@@ -659,6 +568,100 @@ class _BoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BoardPainter old) => old.pal != pal;
+}
+
+/// Draws [snake] moved [offset] cells along its own path. [window] is the
+/// visible share of its length, measured from the head. [s] is the cell
+/// size and [stroke] the line width as a share of it.
+void paintSnake(
+  Canvas canvas,
+  Snake snake,
+  double s,
+  double offset,
+  double window,
+  Color colour,
+  double? glow,
+  double stroke,
+) {
+  // Arrowheads shrink a little with thinner lines.
+  final headScale = .6 + stroke * 1.5;
+  // Track: tail → head, then straight on past the edge.
+  final body = snake.cells.reversed
+      .map((c) => Offset((c.col + .5) * s, (c.row + .5) * s))
+      .toList();
+  final dir = Offset(
+    snake.direction.dCol.toDouble(),
+    snake.direction.dRow.toDouble(),
+  );
+  final extra = offset.ceil() + 2;
+  final track = [
+    ...body,
+    for (var k = 1; k <= extra; k++) body.last + dir * (s * k),
+  ];
+  final len = (body.length - 1).toDouble();
+  final end = offset + len;
+  final start = offset + len * (1 - window.clamp(0.0, 1.0));
+
+  Offset at(double d) {
+    final i = d.floor().clamp(0, track.length - 2);
+    final t = d - i;
+    return Offset.lerp(track[i], track[i + 1], t)!;
+  }
+
+  final path = Path();
+  final first = at(start);
+  path.moveTo(first.dx, first.dy);
+  for (var i = start.floor() + 1; i < end; i++) {
+    if (i <= start) continue;
+    path.lineTo(track[i].dx, track[i].dy);
+  }
+  final head = at(end);
+  path.lineTo(head.dx, head.dy);
+
+  // Direction the head is moving in.
+  final seg = end.floor().clamp(0, track.length - 2);
+  var u = track[seg + 1] - track[seg];
+  if (u.distance == 0) u = dir;
+  u = u / u.distance;
+  final perp = Offset(-u.dy, u.dx);
+
+  if (glow != null) {
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFF5B700).withValues(alpha: glow)
+        ..strokeWidth = s * (stroke * 3.5).clamp(.6, .95)
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * .12),
+    );
+  }
+  canvas.drawPath(
+    path,
+    Paint()
+      ..color = colour
+      ..strokeWidth = s * stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke,
+  );
+  final tip = head + u * (s * .46 * headScale);
+  final back = head - u * (s * .06 * headScale);
+  canvas.drawPath(
+    Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(
+        back.dx + perp.dx * s * .33 * headScale,
+        back.dy + perp.dy * s * .33 * headScale,
+      )
+      ..lineTo(
+        back.dx - perp.dx * s * .33 * headScale,
+        back.dy - perp.dy * s * .33 * headScale,
+      )
+      ..close(),
+    Paint()..color = colour,
+  );
 }
 
 // ----- Mini-map --------------------------------------------------------------

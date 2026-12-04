@@ -534,4 +534,10 @@ const Map<String, String> frFR = {
       "Plus de pubs entre les niveaux. Merci de soutenir le jeu !",
   'ad_badge': "PUB",
   'watch_ad_for_hint': "Regarde une courte vidéo pour un indice gratuit",
+  'share_video': "Partager la vidéo",
+  'share_picture': "Partager l’image",
+  'video_making': "Création de ta vidéo… @p %",
+  'video_failed':
+      "Impossible de créer la vidéo, partage de l’image à la place.",
+  'replay_solved_in': "Résolu en @time",
 };

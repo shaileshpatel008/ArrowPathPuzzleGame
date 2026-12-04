@@ -538,4 +538,9 @@ const Map<String, String> itIT = {
       "Niente più pubblicità tra i livelli. Grazie per il supporto!",
   'ad_badge': "AD",
   'watch_ad_for_hint': "Guarda un breve video per un aiuto gratis",
+  'share_video': "Condividi il video",
+  'share_picture': "Condividi immagine",
+  'video_making': "Creo il tuo video… @p%",
+  'video_failed': "Impossibile creare il video, condivido l’immagine.",
+  'replay_solved_in': "Risolto in @time",
 };

@@ -514,4 +514,9 @@ const Map<String, String> enUS = {
       'No more ads between levels. Thanks for supporting the game!',
   'ad_badge': 'AD',
   'watch_ad_for_hint': 'Watch a short video for a free hint',
+  'share_video': 'Share replay video',
+  'share_picture': 'Share picture',
+  'video_making': 'Making your video… @p%',
+  'video_failed': 'Could not make the video, sharing the picture instead.',
+  'replay_solved_in': 'Solved in @time',
 };

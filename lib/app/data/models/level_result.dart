@@ -109,6 +109,8 @@ class LevelResult {
     required this.arrows,
     required this.outcome,
     this.cupTotal,
+    this.puzzle,
+    this.clearOrder = const [],
   });
 
   final GameArgs args;
@@ -130,6 +132,13 @@ class LevelResult {
 
   /// Weekly Cup total once all five boards are done.
   final Duration? cupTotal;
+
+  /// The solved board and the order its arrows left in, for the replay
+  /// video. Null for results that were not played (tests, screenshots).
+  final Puzzle? puzzle;
+  final List<int> clearOrder;
+
+  bool get canReplay => puzzle != null && clearOrder.isNotEmpty;
 
   bool get perfect => crashes == 0 && hintsUsed == 0;
 

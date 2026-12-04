@@ -13,7 +13,9 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/painters.dart';
 import '../../../core/widgets/shape_picture.dart';
+import '../../../data/models/level_result.dart';
 import '../controllers/result_controller.dart';
+import '../replay_video.dart';
 import '../../../data/services/analytics_service.dart';
 
 /// Preview of the share image, with a button that sends it to WhatsApp,
@@ -36,15 +38,102 @@ class _ShareSheetState extends State<_ShareSheet> {
   final _key = GlobalKey();
   bool _busy = false;
 
-  Future<void> _share() async {
-    if (_busy) return;
-    setState(() => _busy = true);
+  /// Video export progress (0..1), null when not exporting.
+  double? _video;
+  bool _closed = false;
+
+  bool get _canVideo => ReplayVideo.supported && widget.c.result.canReplay;
+
+  @override
+  void dispose() {
+    _closed = true;
+    super.dispose();
+  }
+
+  ReplayScene _scene() {
     final c = widget.c;
-    final text = 'share_text'.trParams({
+    final r = c.result;
+    final p = r.puzzle!;
+    final title = switch (r.args.mode) {
+      GameMode.campaign => 'level_n'.trParams({'n': '${r.args.level}'}),
+      _ => c.topLabel,
+    };
+    final what = c.shape.id == 'board' ? p.dims : c.shape.nameKey.tr;
+    return ReplayScene(
+      puzzle: p,
+      order: r.clearOrder,
+      shape: c.shape,
+      title: title,
+      subtitle: '${p.difficulty.nameKey.tr} · $what',
+      duration: r.duration,
+      stars: r.stars,
+      clearedLabel: 'cleared'.tr,
+      solvedLabel: 'replay_solved_in'.trParams({'time': c.time}),
+      challenge: 'share_challenge'.tr,
+      storeBadge: 'free_on_play'.tr,
+    );
+  }
+
+  Future<void> _shareVideo() async {
+    if (_busy || _video != null) return;
+    setState(() => _video = 0);
+    final c = widget.c;
+    final box = context.findRenderObject() as RenderBox?;
+    String? path;
+    try {
+      path = await ReplayVideo.make(
+        _scene(),
+        onProgress: (v) {
+          if (mounted) setState(() => _video = v);
+        },
+        cancelled: () => _closed,
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Replay] $e');
+    }
+    if (_closed) return;
+    setState(() => _video = null);
+    if (path == null) {
+      AppToast.show('video_failed'.tr);
+      return _share();
+    }
+    unawaited(
+      AnalyticsService.maybe?.event('share', {
+        'content_type': 'replay_video',
+        'item_id': c.shape.id,
+        'method': 'system_sheet',
+      }),
+    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: _text(),
+          files: [XFile(path, mimeType: 'video/mp4')],
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Share] $e');
+      AppToast.show('share_failed'.tr);
+    }
+  }
+
+  String _text() {
+    final c = widget.c;
+    return 'share_text'.trParams({
       'shape': c.shape.nameKey.tr,
       'time': c.time,
       'url': AppConfig.playStoreUrl,
     });
+  }
+
+  Future<void> _share() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final c = widget.c;
+    final text = _text();
     final box = context.findRenderObject() as RenderBox?;
     try {
       final bytes = await _capture();
@@ -125,12 +214,41 @@ class _ShareSheetState extends State<_ShareSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        AppButton(
-          label: 'share_now'.tr,
-          icon: Icons.share_rounded,
-          loading: _busy,
-          onTap: _share,
-        ),
+        if (_video != null) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: _video,
+              minHeight: 8,
+              color: context.pal.primary,
+              backgroundColor: context.pal.line,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'video_making'.trParams({'p': '${(_video! * 100).round()}'}),
+            textAlign: TextAlign.center,
+            style: context.text.bodyMedium,
+          ),
+        ] else ...[
+          if (_canVideo) ...[
+            AppButton(
+              label: 'share_video'.tr,
+              icon: Icons.movie_creation_outlined,
+              onTap: _busy ? null : _shareVideo,
+            ),
+            const SizedBox(height: 10),
+          ],
+          AppButton(
+            label: _canVideo ? 'share_picture'.tr : 'share_now'.tr,
+            icon: _canVideo ? Icons.image_outlined : Icons.share_rounded,
+            style: _canVideo
+                ? AppButtonStyle.secondary
+                : AppButtonStyle.primary,
+            loading: _busy,
+            onTap: _share,
+          ),
+        ],
       ],
     );
   }

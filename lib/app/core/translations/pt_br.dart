@@ -534,4 +534,9 @@ const Map<String, String> ptBR = {
       "Chega de anúncios entre fases. Obrigado por apoiar o jogo!",
   'ad_badge': "AD",
   'watch_ad_for_hint': "Assista a um vídeo curto para ganhar uma dica",
+  'share_video': "Compartilhar vídeo da partida",
+  'share_picture': "Compartilhar imagem",
+  'video_making': "Criando seu vídeo… @p%",
+  'video_failed': "Não foi possível criar o vídeo, compartilhando a imagem.",
+  'replay_solved_in': "Resolvido em @time",
 };

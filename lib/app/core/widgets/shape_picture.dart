@@ -75,7 +75,7 @@ class _ShapePictureState extends State<ShapePicture>
   @override
   Widget build(BuildContext context) {
     final mask = widget.shape.mask(widget.grid);
-    _PicturePainter painter(double t) => _PicturePainter(
+    PicturePainter painter(double t) => PicturePainter(
       mask: mask,
       shades: widget.shape.shades.map(Color.new).toList(),
       silhouette: widget.style == PictureStyle.silhouette
@@ -95,8 +95,9 @@ class _ShapePictureState extends State<ShapePicture>
   }
 }
 
-class _PicturePainter extends CustomPainter {
-  _PicturePainter({
+/// Paints a shape as rounded pixels; [t] is the reveal progress (0..1).
+class PicturePainter extends CustomPainter {
+  PicturePainter({
     required this.mask,
     required this.shades,
     required this.silhouette,
@@ -167,6 +168,6 @@ class _PicturePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PicturePainter old) =>
+  bool shouldRepaint(PicturePainter old) =>
       old.t != t || old.mask != mask || old.silhouette != silhouette;
 }

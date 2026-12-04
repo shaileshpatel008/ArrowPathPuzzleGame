@@ -114,13 +114,14 @@ class LogoMark extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
     child: CustomPaint(
-      painter: _LogoPainter(progress, lightTile ?? const Color(0xFFF2F4F8)),
+      painter: LogoPainter(progress, lightTile ?? const Color(0xFFF2F4F8)),
     ),
   );
 }
 
-class _LogoPainter extends CustomPainter {
-  _LogoPainter(this.t, this.light);
+/// Paints the brand mark (also used directly by the replay video).
+class LogoPainter extends CustomPainter {
+  LogoPainter(this.t, this.light);
 
   final double t;
   final Color light;
@@ -165,7 +166,7 @@ class _LogoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LogoPainter old) => old.t != t || old.light != light;
+  bool shouldRepaint(LogoPainter old) => old.t != t || old.light != light;
 }
 
 /// Static preview of a puzzle (home hero card, theme previews, album).

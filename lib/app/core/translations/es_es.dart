@@ -533,4 +533,9 @@ const Map<String, String> esES = {
       "Se acabaron los anuncios entre niveles. ¡Gracias por apoyar el juego!",
   'ad_badge': "AD",
   'watch_ad_for_hint': "Mira un vídeo corto para una pista gratis",
+  'share_video': "Compartir vídeo de la partida",
+  'share_picture': "Compartir imagen",
+  'video_making': "Creando tu vídeo… @p%",
+  'video_failed': "No se pudo crear el vídeo, compartimos la imagen.",
+  'replay_solved_in': "Resuelto en @time",
 };

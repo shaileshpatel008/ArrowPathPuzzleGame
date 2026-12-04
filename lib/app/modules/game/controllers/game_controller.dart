@@ -416,6 +416,8 @@ class GameController extends GetxController {
         arrows: total,
         outcome: outcome,
         cupTotal: cupTotal,
+        puzzle: puzzle,
+        clearOrder: List.unmodifiable(_history),
       ),
     );
   }

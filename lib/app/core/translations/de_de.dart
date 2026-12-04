@@ -529,4 +529,9 @@ const Map<String, String> deDE = {
       "Keine Werbung mehr zwischen Levels. Danke für deine Unterstützung!",
   'ad_badge': "AD",
   'watch_ad_for_hint': "Kurzes Video ansehen für einen Gratis-Tipp",
+  'share_video': "Replay-Video teilen",
+  'share_picture': "Bild teilen",
+  'video_making': "Video wird erstellt … @p %",
+  'video_failed': "Das Video konnte nicht erstellt werden, stattdessen wird das Bild geteilt.",
+  'replay_solved_in': "Gelöst in @time",
 };
