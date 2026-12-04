@@ -598,4 +598,24 @@ const Map<String, String> ptBR = {
   'photo_private': "Sua foto fica no seu celular. Só uma versão minúscula em pixels é guardada.",
   'photo_failed': "Não foi possível abrir essa foto. Tente outra.",
   'photo_short': "Foto",
+  'world_title': "Mundo de desenhos",
+  'world_placed': "@n de @total",
+  'world_body': "Cada desenho que você completa ganha seu lugar aqui. Use dois dedos para ampliar.",
+  'report_title': "Relatório cerebral semanal",
+  'report_sub': "Esta semana comparada com a anterior",
+  'report_card_sub':
+      "@n tabuleiros esta semana · veja como você está melhorando",
+  'report_boards': "Tabuleiros resolvidos",
+  'report_arrows': "Setas removidas",
+  'report_time': "Tempo jogado",
+  'tip_start':
+      "Jogue alguns tabuleiros esta semana e seu relatório vai se completar.",
+  'tip_planning': "Dica: antes de tocar, siga com os olhos o caminho da seta até a borda. Menos batidas, mais estrelas.",
+  'tip_speed': "Dica: comece pelas setas das bordas. Elas costumam estar livres e abrem o meio.",
+  'tip_more': "Você jogou menos que na semana passada. Um desafio diário mantém sua sequência e sua mente afiadas.",
+  'tip_great': "Ótima semana! Seu planejamento e sua velocidade estão fortes. Tente um tabuleiro da Copa semanal.",
+  'notif_report_title': "Seu relatório cerebral semanal está pronto",
+  'notif_report_body': "@n tabuleiros esta semana com @p% de jogadas seguras. Veja como você melhorou.",
+  'notif_report_body_boards':
+      "Você resolveu @n tabuleiros esta semana. Veja como você melhorou.",
 };

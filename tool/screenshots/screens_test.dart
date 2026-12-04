@@ -16,6 +16,7 @@ import 'package:arrowpathpuzzle/app/data/models/player_stats.dart';
 import 'package:arrowpathpuzzle/app/data/services/player_stats_service.dart';
 import 'package:arrowpathpuzzle/app/modules/game/controllers/game_controller.dart';
 import 'package:arrowpathpuzzle/app/modules/shell/controllers/shell_controller.dart';
+import 'package:arrowpathpuzzle/app/modules/profile/views/weekly_report_sheet.dart';
 import 'package:arrowpathpuzzle/app/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -388,6 +389,17 @@ final shots = <Shot>[
         ),
       );
       await settle(t, 2400);
+    },
+  ),
+  (
+    name: '27_weekly_report',
+    route: Routes.shell,
+    skin: 'daylight',
+    tweak: seedV2,
+    act: (t) async {
+      Get.find<ShellController>().select(ShellTab.profile);
+      await settle(t, 600);
+      WeeklyReportSheet.show();
     },
   ),
 ];

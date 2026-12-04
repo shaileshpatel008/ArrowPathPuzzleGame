@@ -9,6 +9,8 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/constants/storage_keys.dart';
+import '../models/weekly_report.dart';
+import 'player_stats_service.dart';
 import 'progress_service.dart';
 import 'storage_service.dart';
 
@@ -37,6 +39,10 @@ class ReminderService extends GetxService with WidgetsBindingObserver {
 
   /// True when Android allows our notifications.
   final permitted = false.obs;
+
+  /// Set when the player opened the weekly report notification; Home
+  /// shows the report and clears it.
+  final openReport = false.obs;
 
   bool _ready = false;
   static const _days = 7;
@@ -82,7 +88,16 @@ class ReminderService extends GetxService with WidgetsBindingObserver {
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('ic_notification'),
         ),
+        onDidReceiveNotificationResponse: (r) {
+          if (r.payload == 'report') openReport.value = true;
+        },
       );
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        if (launch!.notificationResponse?.payload == 'report') {
+          openReport.value = true;
+        }
+      }
       _ready = true;
       WidgetsBinding.instance.addObserver(this);
       permitted.value = await _android?.areNotificationsEnabled() ?? false;
@@ -140,6 +155,7 @@ class ReminderService extends GetxService with WidgetsBindingObserver {
       for (var i = 0; i < _days; i++) {
         await _plugin.cancel(id: 100 + i);
       }
+      await _plugin.cancel(id: _reportId);
       if (!enabled.value || !permitted.value) return;
       final now = tz.TZDateTime.now(tz.local);
       final streak = _progress.currentStreak;
@@ -177,10 +193,51 @@ class ReminderService extends GetxService with WidgetsBindingObserver {
         );
       }
       _log('scheduled $_days reminders at ${time.hour}:${time.minute}');
+      await _scheduleReport(now);
     } catch (e) {
       _log('schedule failed: $e');
     }
   }
+
+  /// "Your weekly brain report is ready", on Sunday evening, for players
+  /// who played this week.
+  Future<void> _scheduleReport(tz.TZDateTime now) async {
+    await _plugin.cancel(id: _reportId);
+    final stats = Get.isRegistered<PlayerStatsService>()
+        ? Get.find<PlayerStatsService>()
+        : null;
+    if (stats == null) return;
+    final report = WeeklyReport(stats.weekNow, stats.weekBefore);
+    if (!report.hasPlay) return;
+    var day = tz.TZDateTime(tz.local, now.year, now.month, now.day, 18, 30);
+    while (day.weekday != DateTime.sunday || !day.isAfter(now)) {
+      day = tz.TZDateTime(tz.local, day.year, day.month, day.day + 1, 18, 30);
+    }
+    final p = report.now.planning;
+    await _plugin.zonedSchedule(
+      id: _reportId,
+      title: 'notif_report_title'.tr,
+      body: p == null
+          ? 'notif_report_body_boards'.trParams({'n': '${report.now.boards}'})
+          : 'notif_report_body'.trParams({
+              'n': '${report.now.boards}',
+              'p': '${(p * 100).round()}',
+            }),
+      scheduledDate: day,
+      payload: 'report',
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          'notif_channel'.tr,
+          channelDescription: 'notif_channel_desc'.tr,
+          color: const Color(0xFF2E4BFF),
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
+
+  static const _reportId = 200;
 
   @override
   void onClose() {

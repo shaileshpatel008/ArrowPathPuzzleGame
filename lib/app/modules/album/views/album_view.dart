@@ -8,6 +8,7 @@ import '../../../core/widgets/painters.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/shape_picture.dart';
 import '../../../data/game/seasonal_event.dart';
+import 'picture_world.dart';
 import '../controllers/album_controller.dart';
 
 class AlbumView extends GetView<AlbumController> {
@@ -62,6 +63,8 @@ class AlbumView extends GetView<AlbumController> {
                       AppProgressBar(value: total == 0 ? 0 : count / total),
                       const SizedBox(height: 16),
                       _EventCard(c: c, event: c.event),
+                      const SizedBox(height: 12),
+                      PictureWorldCard(collected: c.stats.s.album.toSet()),
                       const SizedBox(height: 16),
                       _Tabs(c: c),
                       const SizedBox(height: 14),

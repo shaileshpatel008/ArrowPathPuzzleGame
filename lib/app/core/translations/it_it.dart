@@ -599,4 +599,24 @@ const Map<String, String> itIT = {
   'photo_private': "La tua foto resta sul telefono. Viene salvata solo una minuscola versione in pixel.",
   'photo_failed': "Impossibile aprire la foto. Provane un'altra.",
   'photo_short': "Foto",
+  'world_title': "Mondo dei disegni",
+  'world_placed': "@n di @total",
+  'world_body':
+      "Ogni disegno completato trova il suo posto qui. Pizzica per ingrandire.",
+  'report_title': "Report cerebrale settimanale",
+  'report_sub': "Questa settimana rispetto alla precedente",
+  'report_card_sub': "@n griglie questa settimana · guarda i tuoi progressi",
+  'report_boards': "Griglie risolte",
+  'report_arrows': "Frecce liberate",
+  'report_time': "Tempo di gioco",
+  'tip_start':
+      "Gioca qualche griglia questa settimana e il report si riempirà.",
+  'tip_planning': "Consiglio: prima di toccare, segui con lo sguardo il percorso della freccia fino al bordo. Meno scontri, più stelle.",
+  'tip_speed': "Consiglio: inizia dalle frecce ai bordi. Di solito sono libere e liberano il centro.",
+  'tip_more': "Hai giocato meno della settimana scorsa. Una sfida al giorno mantiene la serie e la mente allenate.",
+  'tip_great': "Ottima settimana! Pianificazione e velocità sono forti. Prova una griglia della Coppa settimanale.",
+  'notif_report_title': "Il tuo report cerebrale settimanale è pronto",
+  'notif_report_body': "@n griglie questa settimana con il @p% di mosse sicure. Guarda i tuoi progressi.",
+  'notif_report_body_boards':
+      "Hai risolto @n griglie questa settimana. Guarda i tuoi progressi.",
 };

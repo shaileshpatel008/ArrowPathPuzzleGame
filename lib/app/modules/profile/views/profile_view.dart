@@ -8,6 +8,7 @@ import '../../../data/game/level_catalog.dart';
 import '../../../data/models/achievement.dart';
 import '../../result/controllers/result_controller.dart';
 import '../controllers/profile_controller.dart';
+import 'weekly_report_sheet.dart';
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
@@ -94,6 +95,47 @@ class ProfileView extends GetView<ProfileController> {
             ],
           );
         },
+      ),
+      const SizedBox(height: 12),
+      AppCard(
+        onTap: WeeklyReportSheet.show,
+        semanticLabel: 'report_title'.tr,
+        padding: const EdgeInsets.all(14),
+        radius: 20,
+        child: Row(
+          children: [
+            IconBadge(
+              icon: Icons.psychology_rounded,
+              color: p.primary,
+              background: p.primary.withValues(alpha: .12),
+              size: 44,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'report_title'.tr,
+                    style: TextStyle(
+                      color: p.ink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'report_card_sub'.trParams({
+                      'n': '${c.stats.weekNow.boards}',
+                    }),
+                    style: TextStyle(color: p.muted, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: p.muted),
+          ],
+        ),
       ),
       const SizedBox(height: 20),
       Row(

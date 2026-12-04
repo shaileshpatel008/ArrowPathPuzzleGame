@@ -597,4 +597,23 @@ const Map<String, String> frFR = {
   'photo_private': "Ta photo reste sur ton téléphone. Seule une minuscule version en pixels est gardée.",
   'photo_failed': "Impossible d'ouvrir cette photo. Essaie-en une autre.",
   'photo_short': "Photo",
+  'world_title': "Monde des images",
+  'world_placed': "@n sur @total",
+  'world_body': "Chaque image terminée trouve sa place ici. Pince pour zoomer.",
+  'report_title': "Bilan cérébral de la semaine",
+  'report_sub': "Cette semaine comparée à la précédente",
+  'report_card_sub': "@n plateaux cette semaine · vois tes progrès",
+  'report_boards': "Plateaux résolus",
+  'report_arrows': "Flèches dégagées",
+  'report_time': "Temps de jeu",
+  'tip_start': "Joue quelques plateaux cette semaine et ton bilan se remplira.",
+  'tip_planning': "Astuce : avant de toucher, suis des yeux le chemin de la flèche jusqu'au bord. Moins de chocs, plus d'étoiles.",
+  'tip_speed': "Astuce : commence par les flèches au bord. Elles sont souvent libres et dégagent le centre.",
+  'tip_more': "Tu as moins joué que la semaine dernière. Un défi par jour garde ta série et ton esprit en forme.",
+  'tip_great': "Super semaine ! Ta planification et ta vitesse sont solides. Essaie un plateau de la Coupe hebdo.",
+  'notif_report_title': "Ton bilan cérébral de la semaine est prêt",
+  'notif_report_body':
+      "@n plateaux cette semaine avec @p % de coups sûrs. Vois tes progrès.",
+  'notif_report_body_boards':
+      "Tu as résolu @n plateaux cette semaine. Vois tes progrès.",
 };

@@ -589,6 +589,26 @@ const Map<String, String> deDE = {
   'photo_pick': "Foto auswählen",
   'photo_play_again': "Letztes Foto nochmal spielen",
   'photo_private': "Dein Foto bleibt auf deinem Handy. Gespeichert wird nur eine winzige Pixelversion.",
-  'photo_failed': "Das Foto ließ sich nicht öffnen. Bitte versuche ein anderes.",
+  'photo_failed':
+      "Das Foto ließ sich nicht öffnen. Bitte versuche ein anderes.",
   'photo_short': "Foto",
+  'world_title': "Bilderwelt",
+  'world_placed': "@n von @total",
+  'world_body': "Jedes fertige Bild bekommt hier seinen Platz. Zum Zoomen mit zwei Fingern ziehen.",
+  'report_title': "Wöchentlicher Denk-Bericht",
+  'report_sub': "Diese Woche im Vergleich zur letzten",
+  'report_card_sub': "@n Bretter diese Woche · sieh deine Fortschritte",
+  'report_boards': "Gelöste Bretter",
+  'report_arrows': "Entfernte Pfeile",
+  'report_time': "Spielzeit",
+  'tip_start':
+      "Spiel diese Woche ein paar Bretter, dann füllt sich dein Bericht.",
+  'tip_planning': "Tipp: Folge vor dem Tippen dem Weg des Pfeils bis zum Rand. Weniger Crashs, mehr Sterne.",
+  'tip_speed': "Tipp: Fang mit Pfeilen am Rand an. Sie sind meist frei und machen die Mitte frei.",
+  'tip_more': "Du hast weniger gespielt als letzte Woche. Ein Tagesrätsel pro Tag hält Serie und Kopf fit.",
+  'tip_great': "Starke Woche! Planung und Tempo sitzen. Versuch ein Brett im Wochen-Cup.",
+  'notif_report_title': "Dein wöchentlicher Denk-Bericht ist da",
+  'notif_report_body': "@n Bretter diese Woche mit @p % sicheren Zügen. Sieh deine Fortschritte.",
+  'notif_report_body_boards':
+      "Du hast diese Woche @n Bretter gelöst. Sieh deine Fortschritte.",
 };

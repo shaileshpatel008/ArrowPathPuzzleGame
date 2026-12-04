@@ -572,7 +572,27 @@ const Map<String, String> enUS = {
   'photo_body': 'Pick any photo. It becomes a board, and clearing it reveals your photo as pixel art.',
   'photo_pick': 'Pick a photo',
   'photo_play_again': 'Play my last photo again',
-  'photo_private': 'Your photo stays on your phone. Only a tiny pixel version is kept.',
+  'photo_private':
+      'Your photo stays on your phone. Only a tiny pixel version is kept.',
   'photo_failed': 'Couldn\'t open that photo. Please try another one.',
   'photo_short': 'Photo',
+  'world_title': 'Picture World',
+  'world_placed': '@n of @total',
+  'world_body': 'Every picture you finish finds its place here. Pinch to zoom.',
+  'report_title': 'Weekly brain report',
+  'report_sub': 'This week compared with last week',
+  'report_card_sub': '@n boards this week · see how you\'re improving',
+  'report_boards': 'Boards solved',
+  'report_arrows': 'Arrows cleared',
+  'report_time': 'Time played',
+  'tip_start': 'Play a few boards this week and your report fills in.',
+  'tip_planning': 'Tip: before you tap, follow the arrow\'s path to the edge with your eyes. Fewer crashes means more stars.',
+  'tip_speed': 'Tip: start with arrows at the edges. They\'re usually free, and clearing them opens up the middle.',
+  'tip_more': 'You played less than last week. A daily puzzle a day keeps your streak and your brain sharp.',
+  'tip_great': 'Great week! Your planning and speed are strong. Try a Weekly Cup board to test them.',
+  'notif_report_title': 'Your weekly brain report is ready',
+  'notif_report_body':
+      '@n boards this week with @p% safe moves. See how you improved.',
+  'notif_report_body_boards':
+      'You solved @n boards this week. See how you improved.',
 };

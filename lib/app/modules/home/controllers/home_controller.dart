@@ -18,6 +18,8 @@ import '../../../data/models/challenge.dart';
 import '../../../data/services/link_service.dart';
 import '../views/challenge_sheet.dart';
 import '../views/photo_flow.dart';
+import '../../profile/views/weekly_report_sheet.dart';
+import '../../../data/services/reminder_service.dart';
 
 class HomeController extends GetxController {
   final ProgressService progress = Get.find();
@@ -37,13 +39,32 @@ class HomeController extends GetxController {
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
   }
 
+  Worker? _report;
+
   @override
   void onReady() {
     super.onReady();
+    final reminders = ReminderService.maybe;
+    if (reminders != null) {
+      _report = ever<bool>(reminders.openReport, (_) => _showReport());
+      _showReport();
+    }
     final links = LinkService.maybe;
     if (links == null) return;
     _links = ever<Challenge?>(links.pending, (_) => _showIncoming());
     _showIncoming();
+  }
+
+  /// The weekly report notification was tapped: show the report.
+  void _showReport() {
+    final reminders = ReminderService.maybe;
+    if (reminders == null || !reminders.openReport.value || isClosed) return;
+    reminders.openReport.value = false;
+    Get.until((r) => r.settings.name == Routes.shell || r.isFirst);
+    if (Get.isRegistered<ShellController>()) {
+      Get.find<ShellController>().select(ShellTab.profile);
+    }
+    unawaited(WeeklyReportSheet.show());
   }
 
   /// A friend's challenge link opened the app: offer to play it.
@@ -132,6 +153,7 @@ class HomeController extends GetxController {
   void onClose() {
     _timer?.cancel();
     _links?.dispose();
+    _report?.dispose();
     super.onClose();
   }
 }
