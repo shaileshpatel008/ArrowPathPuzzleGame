@@ -619,4 +619,13 @@ const Map<String, String> itIT = {
   'notif_report_body': "@n griglie questa settimana con il @p% di mosse sicure. Guarda i tuoi progressi.",
   'notif_report_body_boards':
       "Hai risolto @n griglie questa settimana. Guarda i tuoi progressi.",
+  'widget_title': "Sfida del giorno",
+  'widget_ready': "La sfida di oggi è pronta",
+  'widget_done': "Risolta oggi ✓ Nuova a mezzanotte",
+  'widget_play': "Gioca",
+  'widget_open': "Apri",
+  'widget_streak': "🔥 Serie di {n} giorni",
+  'widget_add': "Aggiungi il widget giornaliero alla schermata Home",
+  'widget_how':
+      "Tieni premuto sulla schermata Home, tocca Widget e scegli Arrow Path.",
 };

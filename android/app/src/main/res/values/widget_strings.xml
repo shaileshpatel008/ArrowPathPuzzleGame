@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown until the app has run once; after that the app sends the texts
+     in the player's language. -->
+<resources>
+    <string name="widget_title">Daily puzzle</string>
+    <string name="widget_ready">Today\'s puzzle is ready</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_description">Today\'s daily puzzle and your streak</string>
+</resources>

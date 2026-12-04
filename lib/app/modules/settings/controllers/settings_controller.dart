@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/services/widget_service.dart';
 import '../../../config/app_config.dart';
 import '../../../core/translations/app_translations.dart';
 import '../../../core/widgets/feedback.dart';
@@ -147,5 +148,11 @@ class SettingsController extends GetxController {
       await Get.find<PlayerStatsService>().resetAll();
       AppToast.show('reset_done'.tr);
     }
+  }
+
+  /// Adds the daily-puzzle widget to the home screen (or explains how).
+  Future<void> addWidget() async {
+    final ok = await WidgetService.maybe?.pin() ?? false;
+    if (!ok) AppToast.show('widget_how'.tr);
   }
 }

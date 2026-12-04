@@ -35,6 +35,29 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arrowpath/widget")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "update" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        DailyWidget.save(this, call.arguments as Map<String, Any?>)
+                        result.success(null)
+                    }
+                    "pin" -> {
+                        // Android 8+: ask the launcher to place the widget.
+                        val manager = getSystemService(android.appwidget.AppWidgetManager::class.java)
+                        val ok = Build.VERSION.SDK_INT >= 26 &&
+                            manager?.isRequestPinAppWidgetSupported == true &&
+                            manager.requestPinAppWidget(
+                                android.content.ComponentName(this, DailyWidget::class.java),
+                                null,
+                                null,
+                            )
+                        result.success(ok)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arrowpath/photo")
             .setMethodCallHandler { call, result ->
                 if (call.method != "pick") return@setMethodCallHandler result.notImplemented()

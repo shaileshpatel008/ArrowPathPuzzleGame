@@ -2,7 +2,13 @@
 import 'package:arrowpathpuzzle/app/data/models/player_stats.dart';
 import 'package:arrowpathpuzzle/app/data/models/weekly_report.dart';
 import 'package:arrowpathpuzzle/app/modules/album/views/picture_world.dart';
+import 'package:arrowpathpuzzle/app/core/constants/storage_keys.dart';
+import 'package:arrowpathpuzzle/app/data/services/progress_service.dart';
+import 'package:arrowpathpuzzle/app/data/services/widget_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+
+import 'helpers/test_app.dart';
 
 void main() {
   test('every picture has its own place inside the world', () {
@@ -52,5 +58,21 @@ void main() {
     );
     expect(WeeklyReport(WeekStats(), WeekStats()).tipKey, 'tip_start');
     expect(WeeklyReport.minutes(5400000), '1 h 30 min');
+  });
+
+  testWidgets('widget gets the latest solved day, streak and texts', (t) async {
+    await setupServices(
+      tweak: (s) => s.m[StorageKeys.dailySolved] = [
+        '2026-12-01',
+        '2026-12-03',
+        '2026-11-30',
+      ],
+    );
+    final w = WidgetService(Get.find<ProgressService>());
+    final data = w.payload;
+    expect(data['solved'], '2026-12-03');
+    expect(data['streak'], isA<int>());
+    expect(data.keys, containsAll(['title', 'ready', 'done', 'streakText']));
+    Get.reset();
   });
 }

@@ -40,6 +40,16 @@ class HomeController extends GetxController {
   }
 
   Worker? _report;
+  Worker? _widget;
+
+  /// The home-screen widget was tapped.
+  void _openDailyFromWidget() {
+    final links = LinkService.maybe;
+    if (links == null || !links.openDaily.value || isClosed) return;
+    links.openDaily.value = false;
+    Get.until((r) => r.settings.name == Routes.shell || r.isFirst);
+    playDaily();
+  }
 
   @override
   void onReady() {
@@ -53,6 +63,8 @@ class HomeController extends GetxController {
     if (links == null) return;
     _links = ever<Challenge?>(links.pending, (_) => _showIncoming());
     _showIncoming();
+    _widget = ever<bool>(links.openDaily, (_) => _openDailyFromWidget());
+    _openDailyFromWidget();
   }
 
   /// The weekly report notification was tapped: show the report.
@@ -154,6 +166,7 @@ class HomeController extends GetxController {
     _timer?.cancel();
     _links?.dispose();
     _report?.dispose();
+    _widget?.dispose();
     super.onClose();
   }
 }

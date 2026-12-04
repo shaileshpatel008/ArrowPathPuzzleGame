@@ -618,4 +618,13 @@ const Map<String, String> ptBR = {
   'notif_report_body': "@n tabuleiros esta semana com @p% de jogadas seguras. Veja como você melhorou.",
   'notif_report_body_boards':
       "Você resolveu @n tabuleiros esta semana. Veja como você melhorou.",
+  'widget_title': "Desafio diário",
+  'widget_ready': "O desafio de hoje está pronto",
+  'widget_done': "Resolvido hoje ✓ Novo à meia-noite",
+  'widget_play': "Jogar",
+  'widget_open': "Abrir",
+  'widget_streak': "🔥 Sequência de {n} dias",
+  'widget_add': "Adicionar widget diário à tela inicial",
+  'widget_how':
+      "Toque e segure a tela inicial, toque em Widgets e escolha Arrow Path.",
 };

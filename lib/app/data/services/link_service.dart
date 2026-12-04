@@ -17,6 +17,9 @@ class LinkService extends GetxService {
 
   final pending = Rxn<Challenge>();
 
+  /// The home-screen widget was tapped: open today's puzzle.
+  final openDaily = false.obs;
+
   Future<LinkService> init() async {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'link') _handle(call.arguments as String?);
@@ -33,6 +36,10 @@ class LinkService extends GetxService {
 
   void _handle(String? link) {
     if (link == null || link.isEmpty) return;
+    if (Uri.tryParse(link)?.host == 'daily') {
+      openDaily.value = true;
+      return;
+    }
     final c = Challenge.parse(link);
     debugPrint('[Links] $link -> ${c?.code}');
     if (c != null) pending.value = c;

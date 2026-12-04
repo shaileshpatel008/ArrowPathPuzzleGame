@@ -616,4 +616,12 @@ const Map<String, String> frFR = {
       "@n plateaux cette semaine avec @p % de coups sûrs. Vois tes progrès.",
   'notif_report_body_boards':
       "Tu as résolu @n plateaux cette semaine. Vois tes progrès.",
+  'widget_title': "Défi du jour",
+  'widget_ready': "Le défi du jour est prêt",
+  'widget_done': "Résolu aujourd'hui ✓ Nouveau à minuit",
+  'widget_play': "Jouer",
+  'widget_open': "Ouvrir",
+  'widget_streak': "🔥 Série de {n} jours",
+  'widget_add': "Ajouter le widget du jour à l'écran d'accueil",
+  'widget_how': "Appuie longuement sur l'écran d'accueil, touche Widgets et choisis Arrow Path.",
 };

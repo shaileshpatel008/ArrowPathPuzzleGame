@@ -611,4 +611,12 @@ const Map<String, String> deDE = {
   'notif_report_body': "@n Bretter diese Woche mit @p % sicheren Zügen. Sieh deine Fortschritte.",
   'notif_report_body_boards':
       "Du hast diese Woche @n Bretter gelöst. Sieh deine Fortschritte.",
+  'widget_title': "Tagesrätsel",
+  'widget_ready': "Das heutige Rätsel ist bereit",
+  'widget_done': "Heute gelöst ✓ Neues um Mitternacht",
+  'widget_play': "Spielen",
+  'widget_open': "Öffnen",
+  'widget_streak': "🔥 {n}-Tage-Serie",
+  'widget_add': "Tages-Widget zum Startbildschirm hinzufügen",
+  'widget_how': "Halte den Startbildschirm gedrückt, tippe auf Widgets und wähle Arrow Path.",
 };

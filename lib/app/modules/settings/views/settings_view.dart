@@ -113,6 +113,7 @@ class SettingsView extends GetView<SettingsController> {
                   value: c.reminderTimeLabel,
                   onTap: c.pickReminderTime,
                 ),
+                _LinkRow(label: 'widget_add'.tr, onTap: c.addWidget),
               ],
             ),
             SectionLabel('language'.tr),

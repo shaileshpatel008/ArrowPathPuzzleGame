@@ -613,4 +613,13 @@ const Map<String, String> esES = {
   'notif_report_body': "@n tableros esta semana con un @p% de jugadas seguras. Mira cuánto has mejorado.",
   'notif_report_body_boards':
       "Has resuelto @n tableros esta semana. Mira cuánto has mejorado.",
+  'widget_title': "Reto diario",
+  'widget_ready': "El reto de hoy está listo",
+  'widget_done': "Resuelto hoy ✓ Nuevo a medianoche",
+  'widget_play': "Jugar",
+  'widget_open': "Abrir",
+  'widget_streak': "🔥 Racha de {n} días",
+  'widget_add': "Añadir widget diario a la pantalla de inicio",
+  'widget_how':
+      "Mantén pulsada la pantalla de inicio, toca Widgets y elige Arrow Path.",
 };

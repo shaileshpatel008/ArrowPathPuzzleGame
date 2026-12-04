@@ -595,4 +595,12 @@ const Map<String, String> enUS = {
       '@n boards this week with @p% safe moves. See how you improved.',
   'notif_report_body_boards':
       'You solved @n boards this week. See how you improved.',
+  'widget_title': 'Daily puzzle',
+  'widget_ready': 'Today\'s puzzle is ready',
+  'widget_done': 'Solved today ✓ New one at midnight',
+  'widget_play': 'Play',
+  'widget_open': 'Open',
+  'widget_streak': '🔥 {n}-day streak',
+  'widget_add': 'Add daily widget to home screen',
+  'widget_how': 'Long-press your home screen, tap Widgets and pick Arrow Path.',
 };
