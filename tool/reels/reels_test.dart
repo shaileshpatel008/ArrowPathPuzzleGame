@@ -495,6 +495,7 @@ Future<void> loadFile(String family, List<String> paths) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final out = Platform.environment['REEL_OUT'];
   final ids = (Platform.environment['REEL_IDS'] ?? '')
       .split(',')
