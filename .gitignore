@@ -50,3 +50,4 @@ app.*.map.json
 # Generated screenshots (re-create with: flutter test tool/screenshots/screens_test.dart --update-goldens)
 /tool/screenshots/out/
 /android/build/
+release/
