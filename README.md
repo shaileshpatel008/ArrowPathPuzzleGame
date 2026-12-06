@@ -193,8 +193,11 @@ from release builds only. Consent mode v2 follows the AdMob/UMP consent.
 
 ## 4d. Languages
 
-English, Spanish, Portuguese (Brazil), German, French and Italian, picked from
-the phone language (Settings → Language to override). Strings live in
+14 languages: English, Spanish, Portuguese (Brazil), German, French, Italian,
+Turkish, Indonesian, Vietnamese, Russian, Hindi, Japanese, Korean and Chinese
+(Traditional, used for every Chinese phone). The game follows the phone
+language (Settings → Language to override). Japanese, Korean, Chinese and Hindi
+text uses the phone's own system font, since the bundled fonts are Latin only. Strings live in
 `lib/app/core/translations/`. After editing, run
 `python3 tool/i18n/check_translations.py` (every key and @placeholder must
 match `en_us.dart`). Translated store listings: `store_listing/translations/`.

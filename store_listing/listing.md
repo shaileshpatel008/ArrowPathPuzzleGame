@@ -55,7 +55,7 @@ Every board remembers your fastest run. Play it again and race your own ghost to
 • Hints, unlimited undo, and press-and-hold to see an arrow's way out
 • Zoom with a mini-map and "Colour by direction" for busy boards
 • Every theme free, including dark mode
-• Plays in English, Spanish, Portuguese, German, French and Italian
+• Plays in 14 languages: English, Spanish, Portuguese, German, French, Italian, Turkish, Indonesian, Vietnamese, Russian, Hindi, Japanese, Korean and Chinese
 • Made for phones and tablets; plays offline, no account needed
 
 💎 SIMPLE, FAIR PRICES (all optional, pay once)
@@ -122,8 +122,10 @@ Arrow Path 2.0 is here! 🎉
 • Improvements and fixes
 </en-US>
 
-Translated listings (short + full description + release notes) for es-ES,
-pt-BR, de-DE, fr-FR and it-IT are in `translations/`.
+Translated listings (title + short + full description + release notes) are in
+`translations/`: es-ES, pt-BR, de-DE, fr-FR, it-IT, tr-TR, id (Indonesian),
+vi (Vietnamese), ru-RU, hi-IN, ja-JP, ko-KR and zh-TW (Traditional Chinese).
+Each file name is the Play Console language code.
 
 ## Graphics (this folder)
 - App icon 512×512: `icon_512.png`

@@ -50,7 +50,7 @@ Cada tabuleiro lembra sua melhor partida. Jogue de novo e corra contra o seu pr�
 • Dicas, desfazer ilimitado e toque e segure para ver a saída de uma seta
 • Zoom com minimapa e "Cor por direção" para tabuleiros cheios
 • Todos os temas grátis, incluindo o modo escuro
-• Em português, inglês, espanhol, alemão, francês e italiano
+• Em 14 idiomas, incluindo português, inglês, espanhol, japonês e coreano
 • Para celulares e tablets; funciona offline e sem conta
 
 💎 PREÇOS SIMPLES (tudo opcional, pagamento único)

@@ -391,8 +391,8 @@ class _LanguageSheet extends StatelessWidget {
         semanticLabel: label,
         selected: selected,
         child: Container(
-          height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           margin: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
             color: selected ? p.primarySoft : p.surface,
@@ -402,12 +402,17 @@ class _LanguageSheet extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: p.ink,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
                   ),
                 ),
               ),
@@ -428,8 +433,23 @@ class _LanguageSheet extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         row(null, 'language_system'.tr),
-        for (final (code, _, name) in AppTranslations.languages)
-          row(code, name),
+        // Two columns so every language fits on a small phone.
+        for (var i = 0; i < AppTranslations.languages.length; i += 2)
+          Row(
+            children: [
+              for (final j in [i, i + 1]) ...[
+                if (j == i + 1) const SizedBox(width: 8),
+                Expanded(
+                  child: j < AppTranslations.languages.length
+                      ? row(
+                          AppTranslations.languages[j].$1,
+                          AppTranslations.languages[j].$3,
+                        )
+                      : const SizedBox(),
+                ),
+              ],
+            ],
+          ),
       ],
     );
   }

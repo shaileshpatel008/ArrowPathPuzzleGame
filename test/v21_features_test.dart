@@ -27,6 +27,15 @@ void main() {
     );
     expect(
       AppTranslations.resolve(null, const Locale('ja')),
+      const Locale('ja', 'JP'),
+    );
+    // Any Chinese phone gets the Traditional Chinese text.
+    expect(
+      AppTranslations.resolve(null, const Locale('zh', 'HK')),
+      const Locale('zh', 'TW'),
+    );
+    expect(
+      AppTranslations.resolve(null, const Locale('sw')),
       AppTranslations.fallback,
     );
   });

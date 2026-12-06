@@ -50,7 +50,7 @@ Chaque plateau garde ta meilleure partie. Rejoue-le et affronte ton propre fant�
 • Indices, annulation illimitée et appui long pour voir la sortie d'une flèche
 • Zoom avec mini-carte et « Couleur par direction » pour les plateaux chargés
 • Tous les thèmes gratuits, mode sombre compris
-• En français, anglais, espagnol, portugais, allemand et italien
+• En 14 langues, dont le français, l’anglais, l’espagnol, le japonais et le coréen
 • Pour téléphones et tablettes ; hors ligne, sans compte
 
 💎 DES PRIX SIMPLES (tout est facultatif, paiement unique)

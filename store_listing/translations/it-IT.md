@@ -50,7 +50,7 @@ Ogni griglia ricorda la tua partita migliore. Rigiocala e sfida il tuo fantasma.
 • Suggerimenti, annulla illimitato e tieni premuto per vedere l'uscita di una freccia
 • Zoom con minimappa e «Colore per direzione» per le griglie piene
 • Tutti i temi gratis, anche la modalità scura
-• In italiano, inglese, spagnolo, portoghese, tedesco e francese
+• In 14 lingue, tra cui italiano, inglese, spagnolo, giapponese e coreano
 • Per telefoni e tablet; funziona offline, senza account
 
 💎 PREZZI SEMPLICI (tutto facoltativo, pagamento unico)

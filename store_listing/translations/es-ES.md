@@ -50,7 +50,7 @@ Cada tablero recuerda tu mejor partida. Vuelve a jugarlo y compite contra tu pro
 • Pistas, deshacer ilimitado y mantén pulsado para ver la salida de una flecha
 • Zoom con minimapa y «Color por dirección» para tableros llenos
 • Todos los temas gratis, también el modo oscuro
-• En español, inglés, portugués, alemán, francés e italiano
+• En 14 idiomas, entre ellos español, inglés, portugués, japonés y coreano
 • Para móviles y tablets; funciona sin conexión y sin cuenta
 
 💎 PRECIOS SENCILLOS (todo opcional, pago único)

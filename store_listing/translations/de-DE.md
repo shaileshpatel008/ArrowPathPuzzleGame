@@ -50,7 +50,7 @@ Jedes Brett merkt sich deinen schnellsten Lauf. Spiel es erneut und tritt gegen 
 • Hinweise, unbegrenztes Rückgängig und Gedrückthalten zeigt den Weg eines Pfeils
 • Zoom mit Minikarte und „Farbe nach Richtung“ für volle Bretter
 • Alle Designs gratis, auch der Dunkelmodus
-• Auf Deutsch, Englisch, Spanisch, Portugiesisch, Französisch und Italienisch
+• In 14 Sprachen, darunter Deutsch, Englisch, Spanisch, Französisch, Japanisch und Koreanisch
 • Für Handys und Tablets; offline spielbar, kein Konto nötig
 
 💎 EINFACHE PREISE (alles freiwillig, einmal zahlen)
