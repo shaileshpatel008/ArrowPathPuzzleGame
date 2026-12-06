@@ -63,7 +63,7 @@ def main():
     wanted = sys.argv[1:]
     specs = open(os.path.join(ROOT, 'tool', 'reels', 'reel_specs.dart')).read()
     import re
-    ids = re.findall(r"ReelSpec\('([0-9a-z_]+)'", specs)
+    ids = re.findall(r"ReelSpec\(\s*'([0-9a-z_]+)'", specs)
     if wanted:
         ids = [i for i in ids if any(i.startswith(w) for w in wanted)]
     if not ids:
