@@ -51,3 +51,6 @@ app.*.map.json
 /tool/screenshots/out/
 /android/build/
 release/
+
+# Rendered Instagram reels (make with tool/reels/make_reels.py)
+marketing/reels/
