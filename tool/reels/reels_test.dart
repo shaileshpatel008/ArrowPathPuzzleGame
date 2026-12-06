@@ -222,7 +222,7 @@ ui.Paragraph para(
 
 double ease(double k) => Curves.easeInOut.transform(k.clamp(0.0, 1.0));
 
-void paintReel(Canvas canvas, Timeline tl, double t) {
+void paintReel(Canvas canvas, Timeline tl, double t, {bool progress = true}) {
   final spec = tl.spec;
   final p = tl.puzzle;
   canvas.drawRect(
@@ -359,7 +359,7 @@ void paintReel(Canvas canvas, Timeline tl, double t) {
   }
 
   // --- Progress line under the board while playing -------------------------------
-  if (t < tl.clearEnd) {
+  if (progress && t < tl.clearEnd) {
     final total = tl.order.length;
     final done = math.min(total, tl.clearedAt(t));
     final line = para([('$done', gold), (' / $total', muted)], 40);
@@ -494,6 +494,18 @@ Future<void> loadFile(String family, List<String> paths) async {
   if (any) await loader.load();
 }
 
+/// App fonts plus Devanagari and colour emoji (Linux font paths).
+Future<void> loadReelFonts() async {
+  await loadFonts();
+  await loadFile('NotoDeva', [
+    '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf',
+    '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf',
+  ]);
+  await loadFile('Emoji', [
+    '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',
+  ]);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final out = Platform.environment['REEL_OUT'];
@@ -502,16 +514,7 @@ void main() {
       .where((s) => s.isNotEmpty)
       .toSet();
 
-  setUpAll(() async {
-    await loadFonts();
-    await loadFile('NotoDeva', [
-      '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf',
-      '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf',
-    ]);
-    await loadFile('Emoji', [
-      '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',
-    ]);
-  });
+  setUpAll(loadReelFonts);
 
   test('every reel has a solvable board and a sensible length', () {
     for (final spec in reels) {
@@ -531,55 +534,44 @@ void main() {
         File('$out/${spec.id}.json').writeAsStringSync(
           jsonEncode({'length': tl.length, 'sounds': tl.sounds()}),
         );
-        final ff = await Process.start('ffmpeg', [
-          '-y',
-          '-loglevel',
-          'error',
-          '-f',
-          'rawvideo',
-          '-pix_fmt',
-          'rgba',
-          '-s',
-          '${w}x$h',
-          '-r',
-          '$fps',
-          '-i',
-          '-',
-          '-c:v',
-          'libx264',
-          '-preset',
-          'medium',
-          '-crf',
-          '19',
-          '-pix_fmt',
-          'yuv420p',
-          '$out/${spec.id}.video.mp4',
-        ]);
-        final frames = (tl.length * fps).ceil();
-        for (var f = 0; f < frames; f++) {
-          final rec = ui.PictureRecorder();
-          paintReel(Canvas(rec), tl, f / fps);
-          final pic = rec.endRecording();
-          final img = await pic.toImage(w, h);
-          pic.dispose();
-          final data = await img.toByteData();
-          img.dispose();
-          ff.stdin.add(data!.buffer.asUint8List());
-          await ff.stdin.flush();
-          if (f == fps) {
-            // A still for the cover / quick checks.
-            final r2 = ui.PictureRecorder();
-            paintReel(Canvas(r2), tl, f / fps);
-            final i2 = await r2.endRecording().toImage(w, h);
-            final png = await i2.toByteData(format: ui.ImageByteFormat.png);
-            File('$out/${spec.id}.cover.png')
-                .writeAsBytesSync(png!.buffer.asUint8List());
-          }
-        }
-        await ff.stdin.close();
-        final code = await ff.exitCode;
-        expect(code, 0);
+        await encode(out, spec.id, tl.length, (c, t) => paintReel(c, tl, t));
       });
     }, timeout: const Timeout(Duration(minutes: 10)));
   }
+}
+
+/// Pipes frames of [paint] into an H.264 file and saves a cover still.
+Future<void> encode(
+  String out,
+  String id,
+  double length,
+  void Function(Canvas canvas, double t) paint, {
+  double coverAt = 1,
+}) async {
+  final ff = await Process.start('ffmpeg', [
+    '-y', '-loglevel', 'error', //
+    '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '${w}x$h', '-r', '$fps',
+    '-i', '-', //
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
+    '-pix_fmt', 'yuv420p', '$out/$id.video.mp4',
+  ]);
+  Future<ui.Image> frame(double t) {
+    final rec = ui.PictureRecorder();
+    paint(Canvas(rec), t);
+    return rec.endRecording().toImage(w, h);
+  }
+
+  final frames = (length * fps).ceil();
+  for (var f = 0; f < frames; f++) {
+    final img = await frame(f / fps);
+    final data = await img.toByteData();
+    img.dispose();
+    ff.stdin.add(data!.buffer.asUint8List());
+    await ff.stdin.flush();
+  }
+  await ff.stdin.close();
+  expect(await ff.exitCode, 0);
+  final cover = await frame(coverAt);
+  final png = await cover.toByteData(format: ui.ImageByteFormat.png);
+  File('$out/$id.cover.png').writeAsBytesSync(png!.buffer.asUint8List());
 }

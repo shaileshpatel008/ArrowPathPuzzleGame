@@ -39,7 +39,7 @@ New ideas are added in `tool/reels/reel_specs.dart`. Pick a board shape, a seed,
    https://play.google.com/store/apps/details?id=com.shaileshpatel008.arrowpathpuzzle&referrer=utm_source%3Dinstagram%26utm_medium%3Dbio
    ```
 6. **Facebook Page:** create one with the same name and icon, then link it (Settings → Accounts Centre). Paid ads later need this. Use **Meta Business Suite** (app or business.facebook.com) to schedule reels a week ahead.
-7. **Before reel 1, post 3 starter reels** (01, 03, 05) so new visitors see a full profile, not an empty one.
+7. **Post the launch reel first** (`launch_en.mp4`, or `launch_hi.mp4` a few hours later) and **pin it** to the top of your profile (⋯ → Pin to your profile). Then post starter reels 01, 03 and 05 so new visitors see a full profile, not an empty one. See §9 for the launch captions and the clickable Install button.
 8. **Highlights:**
    - "How to play": reel 03 shared to your story.
    - "Pictures": reel-end frames.
@@ -403,3 +403,98 @@ Free on Google Play: link in bio
 | Copying competitors | Use our own boards, art and sound only. Never their names, characters or calf/animal-rescue stories |
 | Ad money wasted on a weak store page | Check Play listing conversion (Play Console → Store listing performance) before raising budgets; aim for 25%+ |
 | Running out of ideas | Formats to rotate: "Guess the picture", "Rate 1–10", "Which arrow first?", "Level X be like", seasonal shapes, players' comments turned into challenges |
+
+## 9. Launch reel (post first, pin to the profile)
+
+Files:
+- `marketing/reels/launch_en.mp4` (English)
+- `marketing/reels/launch_hi.mp4` (Hindi)
+
+Each is about 30 s:
+1. "NEW GAME" intro
+2. Real gameplay with a crash and the picture reveal
+3. Six feature cards
+4. "Not just another arrow game" checklist
+5. End card where a finger taps a green **Install now** button
+
+Render again with:
+```
+python3 tool/reels/make_reels.py launch
+```
+
+### Caption: English
+```
+🚀 Arrow Path Puzzle is now LIVE on Google Play!
+
+A new kind of arrow puzzle: tap the arrows in the right order and every board turns into a picture 🎨
+
+✨ What's inside
+🎨 80+ pictures to collect
+🎵 Musical arrows: every board plays its own tune
+📸 Turn your own photo into a puzzle
+⚔️ Challenge a friend and race their time
+🧊 Ice, lock and bomb arrows
+📅 Daily puzzle + 8 ways to play, Zen mode included
+🌍 14 languages · plays offline · no account needed
+
+Not just another arrow game: shaped boards, music and a picture at the end of every level.
+
+📲 Free: tap the link in bio
+💬 Comment "PLAY" and we'll DM you the link
+
+#ArrowPathPuzzle #newgame #puzzlegame #brainteaser #androidgames
+```
+
+### Caption: Hindi
+```
+🚀 Arrow Path Puzzle अब Google Play पर लाइव है!
+
+नए तरह की एरो पहेली: तीरों को सही क्रम में टैप करो और हर बोर्ड एक तस्वीर बन जाता है 🎨
+
+✨ क्या है ख़ास
+🎨 80+ तस्वीरें इकट्ठा करो
+🎵 म्यूज़िकल तीर: हर बोर्ड की अपनी धुन
+📸 अपनी फ़ोटो को पज़ल बनाओ
+⚔️ दोस्त को चैलेंज करो, उनका टाइम हराओ
+🧊 बर्फ़, ताले और बम वाले तीर
+📅 रोज़ नई पहेली + 8 मोड, ज़ेन मोड भी
+🌍 14 भाषाएँ · ऑफ़लाइन · अकाउंट की ज़रूरत नहीं
+
+बाक़ी एरो गेम्स से अलग: आकार वाले बोर्ड, संगीत और हर लेवल के अंत में एक तस्वीर।
+
+📲 मुफ़्त: बायो के लिंक पर टैप करें
+💬 कमेंट में "PLAY" लिखो, हम लिंक DM कर देंगे
+
+#ArrowPathPuzzle #newgame #paheli #puzzlegame #indiangamer
+```
+
+When someone comments "PLAY", reply to the comment and send the Play link by DM within a few hours. Those comments and DMs also push the reel to more people.
+
+### Making the Install button clickable
+
+A normal (free) reel **can't have a clickable button inside the video**, and links in captions don't work. The green button in the video shows people what to do. These are the ways to give them a real button that opens Google Play:
+
+| Way | Cost | How |
+|---|---|---|
+| **Story + link sticker** (best free option) | Free | Upload `launch_en.mp4` as a **Story** → sticker icon → **Link** → paste the Play link below → tap the sticker until it shows the white style → set its text to **INSTALL NOW** → drag it **on top of the green button** in the middle of the screen. Then add the story to a highlight called **"Download"**, so it stays on your profile permanently. |
+| **Link in bio** | Free | Already set up in §1. Every caption says "link in bio" |
+| **Comment → DM** | Free | Captions above ask people to comment "PLAY"; you DM the link. Tools such as ManyChat can automate this |
+| **Run it as an ad** | Paid | Ads Manager → **App promotion** → Android app installs → use `launch_en.mp4` as the creative. Instagram then shows a real **Install now** button under the reel, and tapping it opens the Play Store. (Setup is in §7) |
+| **Boost the reel** | Paid | On the reel tap **Boost** → goal **More website visits** → paste the Play link → choose the button label offered (e.g. "Learn more"). The button works only while the boost runs |
+| **Clickable link in the reel** | Paid | Meta lets some paid **Meta Verified / Meta One** business subscribers add a link to a few reels a month. Check the current price and limits in the app before paying |
+
+Links to use (the tag shows where installs came from in Play Console):
+```
+Story:  https://play.google.com/store/apps/details?id=com.shaileshpatel008.arrowpathpuzzle&referrer=utm_source%3Dinstagram%26utm_medium%3Dstory
+Bio:    https://play.google.com/store/apps/details?id=com.shaileshpatel008.arrowpathpuzzle&referrer=utm_source%3Dinstagram%26utm_medium%3Dbio
+DM:     https://play.google.com/store/apps/details?id=com.shaileshpatel008.arrowpathpuzzle&referrer=utm_source%3Dinstagram%26utm_medium%3Ddm
+```
+
+**Launch day checklist**
+1. 7:30 PM: post `launch_en.mp4` with the English caption. Tick "Share to Facebook". Pin it.
+2. Right after: post it as a Story with the INSTALL NOW link sticker on the button. Save it to the "Download" highlight.
+3. Next day, 1 PM: post `launch_hi.mp4` with the Hindi caption, plus its own Story with the link sticker.
+4. Upload both to YouTube Shorts (title: "Arrow Path Puzzle is out now! #shorts #puzzlegame") and put the Play link in the Shorts description.
+5. Send the reel to friends, family and WhatsApp groups and ask them to like, comment and share in the first hour. Early engagement decides how far a reel travels.
+6. Day 1 of the 30-day calendar starts the day after.
+

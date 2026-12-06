@@ -3,6 +3,7 @@
 
     python3 tool/reels/make_reels.py              # all 30
     python3 tool/reels/make_reels.py 01 05 07     # just some (id prefixes)
+    python3 tool/reels/make_reels.py launch       # the two launch reels
 
 Needs flutter, ffmpeg and numpy. For the Hindi hooks and the hand emoji install
 fonts-noto-core and fonts-noto-color-emoji (Linux) first.
@@ -22,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 AUDIO = os.path.join(ROOT, 'assets', 'audio')
 OUT = os.path.join(ROOT, 'marketing', 'reels')
 RATE = 44100
+LAUNCH = ['launch_en', 'launch_hi']
 
 
 def load(name):
@@ -63,18 +65,27 @@ def main():
     wanted = sys.argv[1:]
     specs = open(os.path.join(ROOT, 'tool', 'reels', 'reel_specs.dart')).read()
     import re
-    ids = re.findall(r"ReelSpec\(\s*'([0-9a-z_]+)'", specs)
+    daily = re.findall(r"ReelSpec\(\s*'([0-9a-z_]+)'", specs)
+    groups = {'tool/reels/reels_test.dart': daily,
+              'tool/reels/launch_test.dart': LAUNCH}
     if wanted:
-        ids = [i for i in ids if any(i.startswith(w) for w in wanted)]
+        groups = {f: [i for i in g if any(i.startswith(w) for w in wanted)]
+                  for f, g in groups.items()}
+    else:
+        groups['tool/reels/launch_test.dart'] = []
+    ids = [i for g in groups.values() for i in g]
     if not ids:
         sys.exit('No reels match ' + ' '.join(wanted))
     os.makedirs(OUT, exist_ok=True)
     work = tempfile.mkdtemp(prefix='reels_')
-    env = dict(os.environ, REEL_OUT=work, REEL_IDS=','.join(ids))
-    subprocess.run(
-        ['flutter', 'test', '--no-pub', 'tool/reels/reels_test.dart',
-         '--concurrency=1', '-r', 'expanded'],
-        cwd=ROOT, env=env, check=True)
+    for test, group in groups.items():
+        if not group:
+            continue
+        env = dict(os.environ, REEL_OUT=work, REEL_IDS=','.join(group))
+        subprocess.run(
+            ['flutter', 'test', '--no-pub', test,
+             '--concurrency=1', '-r', 'expanded'],
+            cwd=ROOT, env=env, check=True)
     for i in ids:
         info = json.load(open(os.path.join(work, i + '.json')))
         wav = os.path.join(work, i + '.wav')
