@@ -494,7 +494,7 @@ DM:     https://play.google.com/store/apps/details?id=com.shaileshpatel008.arrow
 1. 7:30 PM: post `launch_en.mp4` with the English caption. Tick "Share to Facebook". Pin it.
 2. Right after: post it as a Story with the INSTALL NOW link sticker on the button. Save it to the "Download" highlight.
 3. Next day, 1 PM: post `launch_hi.mp4` with the Hindi caption, plus its own Story with the link sticker.
-4. Upload both to YouTube Shorts (title: "Arrow Path Puzzle is out now! #shorts #puzzlegame") and put the Play link in the Shorts description.
+4. Upload both to YouTube Shorts (title: "Arrow Path Puzzle is out now! #shorts #puzzlegame"). Links in Shorts descriptions aren't clickable, so the Play link goes in the channel's Links section (see `marketing/youtube/CHANNEL.md`).
 5. Send the reel to friends, family and WhatsApp groups and ask them to like, comment and share in the first hour. Early engagement decides how far a reel travels.
 6. Day 1 of the 30-day calendar starts the day after.
 
