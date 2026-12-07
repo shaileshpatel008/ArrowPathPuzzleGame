@@ -10,6 +10,13 @@
    - The logo and text sit inside the phone-safe centre; the pictures show on desktop and TV.
    - To redo it: `flutter test --no-pub tool/reels/banner_test.dart`
 
+## 1b. Video watermark (Customisation → Branding → Video watermark)
+- Upload **`marketing/youtube/watermark.png`**: 150×150 PNG, 9 KB, the logo on a dark rounded tile, so it's readable on any frame.
+- `watermark_clear.png` (transparent background) is a spare. Its white tile fades on light footage.
+- **Display time:** *Entire video*.
+- On desktop, viewers who hover over it and click get a **Subscribe** button.
+- It shows in the regular video player (long videos), not in the Shorts feed.
+
 ## 2. Description (Customisation → Basic info → Description)
 
 **English (835/1000 characters):**

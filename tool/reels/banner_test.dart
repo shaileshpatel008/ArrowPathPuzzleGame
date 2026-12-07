@@ -2,7 +2,9 @@
 //
 //   flutter test --no-pub tool/reels/banner_test.dart
 //
-// Writes marketing/youtube/banner.png. YouTube shows:
+// Writes marketing/youtube/banner.png and the 150×150 video watermarks
+// (watermark.png on a dark tile, watermark_clear.png transparent).
+// YouTube shows the banner like this:
 //   * TV: the whole image
 //   * desktop: the middle strip, 2560×423
 //   * phones: the centre "safe area", 1546×423
@@ -157,6 +159,45 @@ void main() {
         ..parent.createSync(recursive: true)
         ..writeAsBytesSync(png!.buffer.asUint8List());
       expect(f.lengthSync(), lessThan(6 * 1024 * 1024));
+    });
+  });
+
+  testWidgets('render watermarks', (t) async {
+    await t.runAsync(() async {
+      for (final (name, tile) in [
+        ('watermark', true),
+        ('watermark_clear', false),
+      ]) {
+        final rec = ui.PictureRecorder();
+        final c = Canvas(rec);
+        const side = 150.0;
+        if (tile) {
+          // Dark rounded tile with a thin light rim: readable on any frame.
+          final r = RRect.fromRectAndRadius(
+            const Rect.fromLTWH(3, 3, side - 6, side - 6),
+            const Radius.circular(34),
+          );
+          c.drawRRect(r, Paint()..color = bg);
+          c.drawRRect(
+            r,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3
+              ..color = ink.withValues(alpha: .35),
+          );
+        }
+        final logo = tile ? 104.0 : 140.0;
+        c.translate((side - logo) / 2, (side - logo) / 2);
+        LogoPainter(1, ink).paint(c, Size(logo, logo));
+        final img = await rec.endRecording().toImage(
+          side.toInt(),
+          side.toInt(),
+        );
+        final png = await img.toByteData(format: ui.ImageByteFormat.png);
+        final f = File('marketing/youtube/$name.png')
+          ..writeAsBytesSync(png!.buffer.asUint8List());
+        expect(f.lengthSync(), lessThan(1024 * 1024));
+      }
     });
   });
 }
