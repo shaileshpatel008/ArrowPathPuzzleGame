@@ -4,14 +4,14 @@ Eight general videos filmed from the real app. They are in `marketing/promo/`:
 
 | # | File | Idea | Length |
 |---|---|---|---|
-| 1 | `01_trailer.mp4` | App trailer: gameplay, picture, then a feature montage | ~30 s |
-| 2 | `02_how_to_play.mp4` | How to play in 5 steps | ~18 s |
-| 3 | `03_every_level_a_picture.mp4` | Four boards turn into pictures, then Picture World | ~25 s |
-| 4 | `04_photo_puzzle.mp4` | Your own photo becomes a puzzle | ~20 s |
-| 5 | `05_challenge_a_friend.mp4` | Challenge a friend, race their ghost | ~22 s |
-| 6 | `06_ice_locks_bombs.mp4` | Ice, lock and bomb arrows + 200 levels | ~25 s |
-| 7 | `07_zen_and_music.mp4` | Zen mode, musical arrows, free themes | ~24 s |
-| 8 | `08_ways_to_play.mp4` | Daily, Timed, Endless, brain stats, weekly report | ~22 s |
+| 1 | `01_trailer.mp4` | App trailer: gameplay, picture, then a feature montage | 26 s |
+| 2 | `02_how_to_play.mp4` | How to play in 5 steps | 18 s |
+| 3 | `03_every_level_a_picture.mp4` | Four boards turn into pictures, then Picture World | 23 s |
+| 4 | `04_photo_puzzle.mp4` | Your own photo becomes a puzzle | 18 s |
+| 5 | `05_challenge_a_friend.mp4` | Challenge a friend, race their ghost | 18 s |
+| 6 | `06_ice_locks_bombs.mp4` | Ice, lock and bomb arrows + 200 levels | 17 s |
+| 7 | `07_zen_and_music.mp4` | Zen mode, musical arrows, free themes | 21 s |
+| 8 | `08_ways_to_play.mp4` | Daily, Timed, Endless, brain stats, weekly report | 17 s |
 
 To film them again (e.g. after an app update):
 ```
