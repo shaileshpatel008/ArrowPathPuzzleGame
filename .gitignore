@@ -54,3 +54,5 @@ release/
 
 # Rendered Instagram reels (make with tool/reels/make_reels.py)
 marketing/reels/
+# Rendered promo videos (make with tool/promo/make_promos.py)
+marketing/promo/

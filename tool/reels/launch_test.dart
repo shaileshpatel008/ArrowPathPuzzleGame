@@ -400,6 +400,9 @@ class Launch {
     });
   }
 
+  /// The Install-button end card, [e] seconds in (see [pressAt]).
+  void endCard(Canvas c, double e) => _end(c, e);
+
   void _end(Canvas c, double e) {
     final inK = (e / .3).clamp(0.0, 1.0);
     fade(c, inK, () {
